@@ -14,6 +14,7 @@ import { AlertsPage } from './routes/AlertsPage';
 import { ErrorPage } from './routes/ErrorPage';
 import { GuestMenuPage } from './routes/GuestMenuPage';
 import { KitchenPage } from './routes/KitchenPage';
+import { LegalPage } from './legal/LegalPage';
 import { LandingPage } from './routes/LandingPage';
 import { LoginPage } from './routes/LoginPage';
 import { PlatformPage } from './routes/PlatformPage';
@@ -70,6 +71,7 @@ export const router = createBrowserRouter([
       { path: 'login', element: <LoginPage /> },
       { path: 'kitchen', element: <KitchenPage /> },
       { path: 'menu/:slug', element: <GuestMenuPage /> },
+      { path: 'legal/:doc', element: <LegalPage /> },
       { path: 'platform', element: <PlatformPage /> },
       { path: '*', element: <ErrorPage /> },
     ],

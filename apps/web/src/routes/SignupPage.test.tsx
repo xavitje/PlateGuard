@@ -36,6 +36,9 @@ describe('Free start', () => {
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'r@x.nl' } });
     expect(create.hasAttribute('disabled')).toBe(true);
     fireEvent.change(screen.getByLabelText('Choose a PIN'), { target: { value: '48a26' } });
+    // No account without agreeing to the terms.
+    expect(create.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /terms and conditions/ }));
     fireEvent.click(create);
     expect(await screen.findByText('Start screen')).toBeTruthy();
     expect(router.state.location.pathname).toBe('/admin/start');

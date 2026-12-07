@@ -170,11 +170,16 @@ export type PinLogin = z.infer<typeof PinLoginZ>;
  * POST /auth/signup: the free start. A restaurant owner creates the restaurant and signs in
  * as its owner, with first name and PIN like everyone else. The email is the owner's contact.
  */
+/** Version of the terms, data processing agreement and privacy statement on the site. */
+export const TERMS_VERSION = '2026-12-07';
+
 export const SignupZ = z.strictObject({
   restaurant: z.string().trim().min(2).max(120),
   name: z.string().trim().min(1).max(80),
   email: z.string().trim().toLowerCase().max(200).pipe(z.email()),
   pin: z.string().regex(/^\d{4,6}$/),
+  /** The owner ticked "I agree": only the current version is accepted. */
+  terms: z.literal(TERMS_VERSION),
 });
 export type Signup = z.infer<typeof SignupZ>;
 
@@ -241,8 +246,13 @@ export function maxLocations(plan: string): number | null {
 /** PUT /platform/restaurants/:id/plan */
 export const PlatformPlanZ = z.strictObject({ plan: PlanZ });
 
-/** POST /platform/restaurants: a restaurant made on request, same fields as the free start. */
-export const PlatformNewRestaurantZ = SignupZ.extend({ plan: PlanZ.default('free') });
+/**
+ * POST /platform/restaurants: a restaurant made on request, same fields as the free start but
+ * without the terms tick box: the terms are then agreed on the signed offer.
+ */
+export const PlatformNewRestaurantZ = SignupZ.omit({ terms: true }).extend({
+  plan: PlanZ.default('free'),
+});
 export type PlatformNewRestaurant = z.input<typeof PlatformNewRestaurantZ>;
 
 /** GET /platform/restaurants: one row per restaurant (organization). Names and counts, no guest data. */

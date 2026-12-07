@@ -146,6 +146,9 @@ model Organization {
   name      String
   plan      String
   createdAt DateTime @default(now()) @map("created_at")
+  /// The terms and data processing agreement the owner accepted at sign-up, and when.
+  termsVersion    String?   @map("terms_version")
+  termsAcceptedAt DateTime? @map("terms_accepted_at")
 
   locations   Location[]
   roles       RoleAssignment[]

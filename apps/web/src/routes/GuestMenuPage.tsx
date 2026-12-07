@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
 import { Logo } from '../components/icons';
 import { OutcomeBadge } from '../components/OutcomeBadge';
+import { LegalLinks } from '../legal/LegalPage';
 import { ALLERGEN_NAMES } from '../allergens';
 import { ApiError } from '../api/client';
 import { useClient } from '../service/ServiceProvider';
@@ -107,6 +108,7 @@ export function GuestMenuPage() {
         </a>
       )}
       <p className="mt-6 text-[13px] text-soft">{t('guest:disclaimer')}</p>
+      <LegalLinks className="mt-3" />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { TERMS_VERSION } from '@plateguard/contracts';
 import { hashPin, verifyPin } from '@plateguard/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/common/prisma.service.js';
@@ -60,6 +61,7 @@ describe.skipIf(!process.env.DATABASE_URL)('free start', () => {
       name: 'Rafi',
       email,
       pin: '4826',
+      terms: TERMS_VERSION,
     });
     const here = res.me.locations[0]!;
     expect(here.slug).toBe(`bistro-${tag}`);
@@ -69,6 +71,8 @@ describe.skipIf(!process.env.DATABASE_URL)('free start', () => {
       .system()
       .organization.findUnique({ where: { id: here.organizationId } });
     expect(org?.plan).toBe('free');
+    expect(org?.termsVersion).toBe(TERMS_VERSION);
+    expect(org?.termsAcceptedAt).toBeInstanceOf(Date);
     const again = await auth.loginWithPin({ locationId: here.id, name: 'rafi', pin: '4826' });
     expect(again.me.user.id).toBe(res.me.user.id);
 
@@ -77,10 +81,11 @@ describe.skipIf(!process.env.DATABASE_URL)('free start', () => {
       name: 'Sam',
       email: `other-${tag}@example.com`,
       pin: '1111',
+      terms: TERMS_VERSION,
     });
     expect(second.me.locations[0]?.slug).toBe(`bistro-${tag}-2`);
     await expect(
-      auth.signup({ restaurant: 'X', name: 'Kim', email, pin: '1111' }),
+      auth.signup({ restaurant: 'X', name: 'Kim', email, pin: '1111', terms: TERMS_VERSION }),
     ).rejects.toMatchObject({ status: 409, response: { code: 'EMAIL_TAKEN' } });
   });
 });

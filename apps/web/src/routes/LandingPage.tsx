@@ -3,6 +3,7 @@ import type { Locale } from '@plateguard/i18n';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Logo } from '../components/icons';
+import { LegalLinks } from '../legal/LegalPage';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { rememberLocale } from '../i18n';
 
@@ -183,6 +184,7 @@ export function LandingPage() {
       <footer className="mx-auto flex max-w-[1120px] flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-6 text-[12.5px] text-soft sm:px-6">
         <span>{t('landing:footer.disclaimer')}</span>
         <span>{t('landing:footer.eu')}</span>
+        <LegalLinks className="w-full" />
       </footer>
     </div>
   );

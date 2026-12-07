@@ -66,7 +66,10 @@ export class RestaurantsService {
   }
 
   /** The same restaurant as the free start makes, without signing anyone in. */
-  async create(admin: string, input: Signup & { plan: Plan }): Promise<PlatformRestaurant[]> {
+  async create(
+    admin: string,
+    input: Omit<Signup, 'terms'> & { plan: Plan },
+  ): Promise<PlatformRestaurant[]> {
     if (await this.auth.emailTaken(input.email))
       throw new ConflictException({ code: 'EMAIL_TAKEN' });
     const slug = await this.auth.freeSlug(slugify(input.restaurant));

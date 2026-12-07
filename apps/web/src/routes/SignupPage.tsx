@@ -1,9 +1,11 @@
+import { TERMS_VERSION } from '@plateguard/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { Logo } from '../components/icons';
+import { LegalLinks } from '../legal/LegalPage';
 import { useClient, useSession } from '../service/ServiceProvider';
 import { rememberLocation } from '../session';
 
@@ -17,8 +19,9 @@ export function SignupPage() {
   const session = useSession();
   const navigate = useNavigate();
   const [form, setForm] = useState({ restaurant: '', name: '', email: '', pin: '' });
+  const [accepted, setAccepted] = useState(false);
   const signup = useMutation({
-    mutationFn: () => client.signup(form),
+    mutationFn: () => client.signup({ ...form, terms: TERMS_VERSION }),
     onSuccess: (res) => {
       const here = res.me.locations[0];
       if (here) rememberLocation(here.slug);
@@ -34,7 +37,8 @@ export function SignupPage() {
     form.restaurant.trim().length >= 2 &&
     form.name.trim().length > 0 &&
     /\S+@\S+\.\S+/.test(form.email) &&
-    /^\d{4,6}$/.test(form.pin);
+    /^\d{4,6}$/.test(form.pin) &&
+    accepted;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (ready) signup.mutate();
@@ -112,6 +116,16 @@ export function SignupPage() {
         <span id="pin-hint" className="mx-1.5 -mt-1.5 text-[12.5px] text-soft">
           {t('landing:signup.pinHint')}
         </span>
+        <label className="mx-1.5 mt-1 flex items-start gap-3 text-[14px]">
+          <input
+            type="checkbox"
+            checked={accepted}
+            onChange={(e) => setAccepted(e.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-[var(--pg-brand)]"
+          />
+          <span>{t('landing:signup.accept')}</span>
+        </label>
+        <LegalLinks className="mx-1.5 -mt-1" />
         {error && (
           <p role="alert" className="mx-1.5 text-sm text-red">
             {error}

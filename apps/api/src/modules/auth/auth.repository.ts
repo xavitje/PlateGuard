@@ -164,11 +164,17 @@ export class AuthRepository {
     email: string;
     pin: string;
     plan?: string;
+    /** Set at self sign-up; a restaurant made by platform admin accepts on a signed offer. */
+    terms?: string;
   }): Promise<{ userId: string; locationId: string; organizationId: string }> {
     const pinHash = await hashPin(input.pin);
     return this.prisma.system().$transaction(async (tx) => {
       const org = await tx.organization.create({
-        data: { name: input.restaurant, plan: input.plan ?? 'free' },
+        data: {
+          name: input.restaurant,
+          plan: input.plan ?? 'free',
+          ...(input.terms && { termsVersion: input.terms, termsAcceptedAt: new Date() }),
+        },
       });
       const location = await tx.location.create({
         data: {
