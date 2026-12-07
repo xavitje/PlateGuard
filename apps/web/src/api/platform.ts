@@ -8,6 +8,7 @@ import type {
   PlatformNewRestaurant,
   PlatformRestaurant,
   PlatformStats,
+  PlatformMonitoring,
   StaffDraft,
   StaffMember,
 } from '@plateguard/contracts';
@@ -42,6 +43,7 @@ export const platformApi = {
     call<PlatformLoginResponse>('/reset-password', 'POST', body),
   me: () => call<PlatformMe>('/me'),
   stats: () => call<PlatformStats>('/stats'),
+  monitoring: () => call<PlatformMonitoring>('/monitoring'),
   restaurants: () => call<PlatformRestaurant[]>('/restaurants'),
   createRestaurant: (body: PlatformNewRestaurant) =>
     call<PlatformRestaurant[]>('/restaurants', 'POST', body),

@@ -1,16 +1,22 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { Logo } from '../components/icons';
+import { reportError } from '../telemetry';
 
 /**
  * Every page that is not there, and every page that crashed: one calm screen in house style.
- * The error itself goes to the console only, never on screen.
+ * The error itself never shows on screen: it goes to the console and the platform dashboard.
  */
 export function ErrorPage() {
   const { t } = useTranslation();
   const error = useRouteError();
   const missing = error == null || (isRouteErrorResponse(error) && error.status === 404);
-  if (!missing) console.error(error);
+  useEffect(() => {
+    if (missing) return;
+    console.error(error);
+    reportError(error);
+  }, [error, missing]);
   const key = missing ? 'notFound' : 'crashed';
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center bg-mist px-4">

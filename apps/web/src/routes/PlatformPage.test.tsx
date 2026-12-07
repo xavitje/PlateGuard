@@ -41,6 +41,27 @@ const stats = {
   incidents30: { LOW: 1, MEDIUM: 0, HIGH: 1 },
 };
 
+const monitoring = {
+  days: [
+    { day: '2026-12-06', views: 5, visits: 2, serverErrors: 0, clientErrors: 0 },
+    { day: '2026-12-07', views: 9, visits: 3, serverErrors: 1, clientErrors: 2 },
+  ],
+  areas: [
+    { area: 'kitchen', views: 10 },
+    { area: 'guest-menu', views: 4 },
+  ],
+  errors: [
+    {
+      source: 'server',
+      area: 'POST /api/locations/:locationId/orders',
+      message: 'Error: boom',
+      detail: 'at x (orders.ts:1)',
+      count: 1,
+      lastAt: '2026-12-07T19:00:00.000Z',
+    },
+  ],
+};
+
 describe('PlatformPage', () => {
   it('signs in with email, password and code, apart from the shift session', async () => {
     const restaurants = [bistro];
@@ -76,6 +97,7 @@ describe('PlatformPage', () => {
           },
         });
       if (url === '/api/platform/stats') return json(200, stats);
+      if (url === '/api/platform/monitoring') return json(200, monitoring);
       return json(404, {});
     });
     vi.stubGlobal('fetch', fetch);
@@ -119,6 +141,11 @@ describe('PlatformPage', () => {
     expect(await screen.findByText('Signed in as rafi@example.com.')).toBeTruthy();
     expect(router.state.location.pathname).toBe('/platform');
     expect(await screen.findByText('1 high · 0 medium · 1 low')).toBeTruthy();
+    // Site use and errors: counts per part of the app, and the error with where it happened.
+    expect(await screen.findByText('Kitchen screen')).toBeTruthy();
+    expect(screen.getByText('Error: boom')).toBeTruthy();
+    expect(screen.getByText('POST /api/locations/:locationId/orders')).toBeTruthy();
+    expect(screen.getByLabelText(/1 server, 2 browser/)).toBeTruthy();
     expect(screen.getByRole('table', { name: 'Per week' })).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: /Bistro Noord/ }));
     expect(await screen.findByText(/12 plates in the last 30 days/)).toBeTruthy();

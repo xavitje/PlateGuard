@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { button } from '../admin/ui';
 import { ApiError } from '../api/client';
 import { platformApi } from '../api/platform';
+import { PlatformMonitoring } from './PlatformMonitoring';
 import { PlatformRestaurants } from './PlatformRestaurants';
 import { PlatformStats } from './PlatformStats';
 import { useSession } from '../service/ServiceProvider';
@@ -64,6 +65,7 @@ export function PlatformPage() {
       ) : signedIn ? (
         <>
           <PlatformStats />
+          <PlatformMonitoring />
           <PlatformRestaurants />
         </>
       ) : me.isError ? (
