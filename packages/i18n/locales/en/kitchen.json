@@ -62,5 +62,19 @@
     "send": "Approve",
     "approved": "Approved despite the block: {reason}"
   },
-  "blockedBy": "Cannot be fixed: {names}"
+  "blockedBy": "Cannot be fixed: {names}",
+  "age": "{min, plural, =0 {just in} other {# min}}",
+  "orderedAt": "Ordered {time} · {age}",
+  "same": "{count, plural, one {# more identical plate for this seat} other {# more identical plates for this seat}}: check each plate on its own",
+  "printList": "Print tickets",
+  "printHeader": "Open allergy tickets · printed at {time}",
+  "offline": {
+    "title": "CONNECTION LOST",
+    "body": "This screen is not up to date. New plates and allergy changes are not coming in.",
+    "since": "Last updated at {time}",
+    "printer": "New allergy tickets keep printing on the kitchen printer while it has its own connection. Work from the paper ticket.",
+    "noPrinter": "There is no kitchen printer. Have the waiters pass on every allergy plate in person or on paper until this screen is back.",
+    "retry": "Try again",
+    "auto": "This message goes away by itself as soon as the screen updates again."
+  }
 }

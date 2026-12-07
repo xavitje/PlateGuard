@@ -1,6 +1,6 @@
 import type { KitchenTicketResponse } from '@plateguard/contracts';
 import type { AllergySubject, ChecklistItem } from '@plateguard/domain';
-import { useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { useCan } from '../admin/hooks';
@@ -8,8 +8,46 @@ import { ALLERGEN_NAMES } from '../allergens';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useKitchen, useKitchenAction, useSession } from '../service/ServiceProvider';
 import { PlatformBanner } from '../shell/TabsLayout';
+import { groupTickets } from './kitchen-groups';
 
 const REASONS = ['unsafe', 'missing', 'wrong'] as const;
+/** The list refreshes every 5 s: three missed refreshes and the screen no longer counts as live. */
+const STALE_MS = 15_000;
+
+const onlineStore = {
+  subscribe: (cb: () => void) => {
+    window.addEventListener('online', cb);
+    window.addEventListener('offline', cb);
+    return () => {
+      window.removeEventListener('online', cb);
+      window.removeEventListener('offline', cb);
+    };
+  },
+  get: () => navigator.onLine,
+};
+
+function useNow(ms: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
+}
+
+function useClock() {
+  const { t, i18n } = useTranslation();
+  const time = (iso: string | number) =>
+    new Date(iso).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
+  const age = (iso: string, now: number) =>
+    t('kitchen:age', { min: Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000)) });
+  return { time, age };
+}
+
+const courseLabel = (t: ReturnType<typeof useTranslation>['t'], course: number) =>
+  course >= 1 && course <= 3
+    ? t(`tables:pick.course.${course}`)
+    : t('tables:pick.course.other', { course });
 
 /**
  * Kitchen display: full screen, no tabs, in the light or dark the user chose in Profile. Each allergy plate is a ticket with every
@@ -22,6 +60,9 @@ export function KitchenPage() {
   const kitchen = useKitchen();
   const [selected, setSelected] = useState<string | null>(null);
   const navigate = useNavigate();
+  const online = useSyncExternalStore(onlineStore.subscribe, onlineStore.get);
+  const now = useNow(5_000);
+  const { time } = useClock();
   // Always to Profile, never history back: a cook lands here straight from login, so "back"
   // leaves the app, and "/" sends them right back here. Profile has sign out, language and tabs.
   const exit = () => navigate('/profile');
@@ -30,70 +71,197 @@ export function KitchenPage() {
   const data = kitchen.data;
   const all = data ? [...data.queue, ...data.ready] : [];
   const ticket = all.find((tk) => tk.plateId === selected) ?? all[0];
+  // Offline, a failed refresh, or a refresh that hangs: the cook must not trust what is shown.
+  const lost =
+    !online ||
+    kitchen.isError ||
+    (kitchen.dataUpdatedAt > 0 && now - kitchen.dataUpdatedAt > STALE_MS);
+  const same = ticket
+    ? all.filter(
+        (tk) =>
+          tk.plateId !== ticket.plateId &&
+          tk.table === ticket.table &&
+          tk.seat === ticket.seat &&
+          tk.dishName === ticket.dishName &&
+          tk.status === ticket.status,
+      ).length
+    : 0;
 
   return (
-    <div
-      data-theme="kitchen"
-      className="min-h-dvh bg-mist px-2 pt-[max(env(safe-area-inset-top),8px)] pb-[max(env(safe-area-inset-bottom),8px)] text-ink sm:px-4 sm:pt-[max(env(safe-area-inset-top),16px)] sm:pb-[max(env(safe-area-inset-bottom),16px)]"
-    >
-      <div className="mx-auto max-w-6xl">
-        <PlatformBanner />
-      </div>
-      <div className="mx-auto grid max-w-6xl gap-3 rounded-[22px] bg-bg p-3 sm:gap-4 sm:p-[18px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]">
-        <header className="flex flex-wrap items-center justify-between gap-2 md:col-span-2">
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t('kitchen:title')}</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-card px-3 py-1.5 text-[13px] text-soft">
-              {t('kitchen:queue', { count: data?.queue.length ?? 0 })}
-            </span>
-            {data?.passCheck && (
+    <>
+      <div
+        data-theme="kitchen"
+        className="min-h-dvh print:hidden bg-mist px-2 pt-[max(env(safe-area-inset-top),8px)] pb-[max(env(safe-area-inset-bottom),8px)] text-ink sm:px-4 sm:pt-[max(env(safe-area-inset-top),16px)] sm:pb-[max(env(safe-area-inset-bottom),16px)]"
+      >
+        <div className="mx-auto max-w-6xl">
+          <PlatformBanner />
+        </div>
+        <div className="mx-auto grid max-w-6xl gap-3 rounded-[22px] bg-bg p-3 sm:gap-4 sm:p-[18px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]">
+          <header className="flex flex-wrap items-center justify-between gap-2 md:col-span-2">
+            <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t('kitchen:title')}</h1>
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-card px-3 py-1.5 text-[13px] text-soft">
-                {t('kitchen:passCheckOn')}
+                {t('kitchen:queue', { count: data?.queue.length ?? 0 })}
               </span>
-            )}
-            <button
-              type="button"
-              onClick={exit}
-              className="inline-flex min-h-10 items-center rounded-full bg-card px-3.5 text-[13px] text-soft"
-            >
-              {t('kitchen:exit')}
-            </button>
-          </div>
-        </header>
+              {data?.passCheck && (
+                <span className="rounded-full bg-card px-3 py-1.5 text-[13px] text-soft">
+                  {t('kitchen:passCheckOn')}
+                </span>
+              )}
+              {all.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex min-h-10 items-center rounded-full bg-card px-3.5 text-[13px] text-soft"
+                >
+                  {t('kitchen:printList')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={exit}
+                className="inline-flex min-h-10 items-center rounded-full bg-card px-3.5 text-[13px] text-soft"
+              >
+                {t('kitchen:exit')}
+              </button>
+            </div>
+          </header>
 
-        {kitchen.isError && (
-          <p role="alert" className="text-[var(--pg-out-stop)] md:col-span-2">
-            {t('common:loadError')}
-          </p>
-        )}
-        {kitchen.isPending && <p className="text-soft md:col-span-2">{t('common:loading')}</p>}
+          {kitchen.isPending && <p className="text-soft md:col-span-2">{t('common:loading')}</p>}
 
-        {data && (
-          <nav aria-label={t('kitchen:title')} className="grid min-w-0 content-start gap-2">
-            {data.queue.length === 0 && <p className="text-soft">{t('kitchen:empty')}</p>}
-            <TicketList tickets={data.queue} selected={ticket?.plateId} onSelect={setSelected} />
-            {data.ready.length > 0 && (
-              <>
-                <h2 className="mt-3 text-[13px] font-semibold text-soft">{t('kitchen:atPass')}</h2>
-                <TicketList
-                  tickets={data.ready}
-                  selected={ticket?.plateId}
-                  onSelect={setSelected}
-                />
-              </>
-            )}
-          </nav>
-        )}
+          {data && (
+            <nav aria-label={t('kitchen:title')} className="grid min-w-0 content-start gap-2">
+              {data.queue.length === 0 && <p className="text-soft">{t('kitchen:empty')}</p>}
+              <TicketList
+                tickets={data.queue}
+                selected={ticket?.plateId}
+                onSelect={setSelected}
+                now={now}
+              />
+              {data.ready.length > 0 && (
+                <>
+                  <h2 className="mt-3 text-[13px] font-semibold text-soft">
+                    {t('kitchen:atPass')}
+                  </h2>
+                  <TicketList
+                    tickets={data.ready}
+                    selected={ticket?.plateId}
+                    onSelect={setSelected}
+                    now={now}
+                  />
+                </>
+              )}
+            </nav>
+          )}
 
-        {ticket && (
-          <TicketCard
-            key={ticket.plateId}
-            ticket={ticket}
-            passCheck={!!data?.passCheck}
+          {ticket && (
+            <TicketCard
+              key={ticket.plateId}
+              ticket={ticket}
+              passCheck={!!data?.passCheck}
+              printers={data?.printers ?? 0}
+              same={same}
+              now={now}
+            />
+          )}
+        </div>
+        {lost && (
+          <ConnectionLost
+            since={kitchen.dataUpdatedAt ? time(kitchen.dataUpdatedAt) : null}
             printers={data?.printers ?? 0}
+            onRetry={() => void kitchen.refetch()}
           />
         )}
       </div>
+      {data && <PrintTickets tickets={all} now={now} />}
+    </>
+  );
+}
+
+/** Covers the whole screen: stale tickets are worse than none on an allergy display. */
+function ConnectionLost({
+  since,
+  printers,
+  onRetry,
+}: {
+  since: string | null;
+  printers: number;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="pg-lost-title"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#b4141b] p-6 text-white"
+    >
+      <div className="grid max-w-3xl gap-5 text-center">
+        <h2
+          id="pg-lost-title"
+          className="text-[clamp(44px,9vw,96px)] leading-none font-black tracking-[-0.03em]"
+        >
+          {t('kitchen:offline.title')}
+        </h2>
+        <p className="text-[clamp(22px,3.4vw,34px)] leading-tight font-semibold">
+          {t('kitchen:offline.body')}
+        </p>
+        {since && (
+          <p className="text-[20px] opacity-90">{t('kitchen:offline.since', { time: since })}</p>
+        )}
+        <p className="rounded-2xl bg-black/25 px-5 py-4 text-[20px] leading-snug">
+          {printers > 0 ? t('kitchen:offline.printer') : t('kitchen:offline.noPrinter')}
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="press mx-auto min-h-16 rounded-2xl bg-white px-8 text-[20px] font-semibold text-[#b4141b]"
+        >
+          {t('kitchen:offline.retry')}
+        </button>
+        <p className="text-[16px] opacity-80">{t('kitchen:offline.auto')}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Only on paper (the browser's print): every open ticket, grouped as on screen, with its checks. */
+function PrintTickets({ tickets, now }: { tickets: KitchenTicketResponse[]; now: number }) {
+  const { t } = useTranslation();
+  const { time } = useClock();
+  const name = useSubjectName();
+  return (
+    <div className="hidden bg-white text-black print:block">
+      <p className="mb-3 text-[12px]">{t('kitchen:printHeader', { time: time(now) })}</p>
+      {groupTickets(tickets).map((g) => (
+        <section key={`${g.table}-${g.course}`} className="mb-4 break-inside-avoid">
+          <h2 className="border-b-2 border-black text-[18px] font-bold">
+            {t('tables:table', { label: g.table })} · {courseLabel(t, g.course)}
+          </h2>
+          {g.lines.map(({ plates: [p, ...more] }) => (
+            <div key={p.plateId} className="border-b border-black/30 py-1.5">
+              <p className="text-[15px] font-bold">
+                {more.length > 0 && `${more.length + 1}× `}
+                {t('tables:seat.label', { seat: p.seat })} · {p.dishName}
+                {p.block && ` · ${t('kitchen:print.doNotServe').toUpperCase()}`}
+              </p>
+              <p className="text-[12px]">
+                {t('kitchen:print.orderedAt', { time: time(p.orderedAt) })} ·{' '}
+                {p.allergies
+                  .map((a) => `${name(a)} (${t(`common:severity.${a.severity}`)})`)
+                  .join(', ')}
+              </p>
+              <ul className="text-[13px]">
+                {p.checklist.map((i) => (
+                  <li key={i.id}>
+                    ☐ <ItemLabel item={i} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))}
     </div>
   );
 }
@@ -102,38 +270,64 @@ function TicketList({
   tickets,
   selected,
   onSelect,
+  now,
 }: {
   tickets: KitchenTicketResponse[];
   selected: string | undefined;
   onSelect: (id: string) => void;
+  now: number;
 }) {
   const { t } = useTranslation();
+  const { time, age } = useClock();
   return (
-    <ul className="scroll-x -mx-3 flex gap-2 px-3 sm:mx-0 sm:px-0 md:grid md:content-start md:overflow-visible">
-      {tickets.map((tk) => (
-        <li key={tk.plateId} className="shrink-0 max-md:min-w-[62%]">
-          <button
-            onClick={() => onSelect(tk.plateId)}
-            aria-current={tk.plateId === selected}
-            className={`press grid w-full gap-0.5 rounded-2xl bg-card px-3.5 py-3 text-left ${
-              tk.plateId === selected
-                ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand)]'
-                : ''
-            }`}
-          >
-            <b className="text-[19px] font-semibold tracking-[-0.02em]">
-              {t('tables:table', { label: tk.table })} · {t('tables:seat.label', { seat: tk.seat })}
-            </b>
-            <small className="text-soft">
-              {tk.dishName}
-              {tk.block && ` · ${t('kitchen:mustReject')}`}
-              {tk.status === 'CHECKED' && ` · ${t('kitchen:status.CHECKED')}`}
-              {tk.status === 'PASS_CHECKED' && ` · ${t('kitchen:status.PASS_CHECKED')}`}
-            </small>
-          </button>
-        </li>
+    <div className="grid gap-3">
+      {groupTickets(tickets).map((g) => (
+        <section key={`${g.table}-${g.course}`} className="grid min-w-0 gap-1.5">
+          <h3 className="flex items-baseline justify-between gap-2 px-1 text-[15px] font-semibold">
+            <span>
+              {t('tables:table', { label: g.table })}
+              {g.course > 0 && <span className="text-soft"> · {courseLabel(t, g.course)}</span>}
+            </span>
+            <span className="text-[13px] font-normal text-soft">{time(g.orderedAt)}</span>
+          </h3>
+          <ul className="scroll-x -mx-3 flex gap-2 px-3 sm:mx-0 sm:px-0 md:grid md:content-start md:overflow-visible">
+            {g.lines.map(({ plates }) => {
+              const tk = plates[0];
+              const on = plates.some((p) => p.plateId === selected);
+              return (
+                <li key={tk.plateId} className="shrink-0 max-md:min-w-[62%]">
+                  <button
+                    onClick={() => onSelect(tk.plateId)}
+                    aria-current={on}
+                    className={`press grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-card px-3.5 py-3 text-left ${
+                      on ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand)]' : ''
+                    }`}
+                  >
+                    <b className="text-[19px] font-semibold tracking-[-0.02em]">
+                      {plates.length > 1 && (
+                        <span className="mr-1.5 rounded-md bg-ink px-1.5 text-bg">
+                          {plates.length}×
+                        </span>
+                      )}
+                      {t('tables:seat.label', { seat: tk.seat })} · {tk.dishName}
+                    </b>
+                    <span className="row-span-2 text-[17px] font-semibold tabular-nums">
+                      {age(tk.orderedAt, now)}
+                    </span>
+                    <small className="text-soft">
+                      {t('tables:table', { label: tk.table })}
+                      {tk.block && ` · ${t('kitchen:mustReject')}`}
+                      {tk.status === 'CHECKED' && ` · ${t('kitchen:status.CHECKED')}`}
+                      {tk.status === 'PASS_CHECKED' && ` · ${t('kitchen:status.PASS_CHECKED')}`}
+                    </small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }
 
@@ -170,13 +364,19 @@ function TicketCard({
   ticket,
   passCheck,
   printers,
+  same,
+  now,
 }: {
   ticket: KitchenTicketResponse;
   passCheck: boolean;
   /** With a kitchen printer, the ticket can be printed again. */
   printers: number;
+  /** Other open plates identical to this one: each is still checked on its own. */
+  same: number;
+  now: number;
 }) {
   const { t } = useTranslation();
+  const { time, age } = useClock();
   const can = useCan();
   const name = useSubjectName();
   const action = useKitchenAction();
@@ -213,6 +413,7 @@ function TicketCard({
           <p className="text-[15px] text-soft">
             {t('tables:table', { label: ticket.table })} ·{' '}
             {t('tables:seat.label', { seat: ticket.seat })}
+            {ticket.course > 0 && ` · ${courseLabel(t, ticket.course)}`}
           </p>
           <h2 className="text-[clamp(30px,3.6vw,40px)] leading-none font-bold tracking-[-0.035em]">
             {ticket.dishName}
@@ -220,6 +421,14 @@ function TicketCard({
         </div>
         <OutcomeBadge outcome={ticket.outcome} />
       </div>
+      <p className="text-[15px] text-soft">
+        {t('kitchen:orderedAt', { time: time(ticket.orderedAt), age: age(ticket.orderedAt, now) })}
+      </p>
+      {same > 0 && (
+        <p className="rounded-xl bg-line px-3.5 py-3 text-[17px] font-semibold">
+          {t('kitchen:same', { count: same })}
+        </p>
+      )}
       <div className="flex flex-wrap gap-1.5">
         {ticket.allergies.map((a) => (
           <span

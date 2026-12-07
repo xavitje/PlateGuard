@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { createMemoryClient } from '../api/memory-client';
 import type { ServiceClient } from '../api/client';
@@ -31,7 +31,10 @@ function renderApp(path: string, client: ServiceClient = createMemoryClient()) {
 
 const ticket = (name: RegExp) => screen.getByRole('button', { name });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('KitchenPage', () => {
   it('exit kitchen mode goes to Profile, even when the kitchen was the first page', async () => {
@@ -44,7 +47,7 @@ describe('KitchenPage', () => {
   it('a plate that must not go out can only be sent back, and the waiter sees why', async () => {
     const router = renderApp('/kitchen');
     expect(await screen.findByText('2 allergy plates')).toBeTruthy();
-    fireEvent.click(ticket(/Table 7 · Seat 2/));
+    fireEvent.click(ticket(/Seat 2 · Tomato soup/));
     const card = screen.getByRole('region', { name: 'Tomato soup' });
     expect(within(card).getByRole('alert').textContent).toMatch(/must not go out/);
     expect(within(card).queryByRole('button', { name: /Checked/ })).toBeNull();
@@ -62,7 +65,7 @@ describe('KitchenPage', () => {
   it('a chef approves a blocked plate only with the guest consent and a reason', async () => {
     const router = renderApp('/kitchen');
     expect(await screen.findByText('2 allergy plates')).toBeTruthy();
-    fireEvent.click(ticket(/Table 7 · Seat 2/));
+    fireEvent.click(ticket(/Seat 2 · Tomato soup/));
     const card = screen.getByRole('region', { name: 'Tomato soup' });
     fireEvent.click(within(card).getByRole('button', { name: 'Approve anyway' }));
     const form = within(card).getByRole('form', { name: 'Approve this plate anyway' });
@@ -93,7 +96,7 @@ describe('KitchenPage', () => {
     const client = createMemoryClient();
     await client.admin.saveSettings('demo', { passCheck: true });
     renderApp('/kitchen', client);
-    fireEvent.click(await screen.findByRole('button', { name: /Table 12 · Seat 3/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Seat 3 · Steak/ }));
     const card = screen.getByRole('region', { name: 'Steak, jus and fries' });
     const boxes = within(card).getAllByRole('checkbox');
     expect(boxes.length).toBeGreaterThan(2);
@@ -112,13 +115,37 @@ describe('KitchenPage', () => {
 
   it('ticks every point at once, and still needs the tap on "checked"', async () => {
     renderApp('/kitchen', createMemoryClient());
-    fireEvent.click(await screen.findByRole('button', { name: /Table 12 · Seat 3/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Seat 3 · Steak/ }));
     const card = screen.getByRole('region', { name: 'Steak, jus and fries' });
     const boxes = within(card).getAllByRole('checkbox') as HTMLInputElement[];
     fireEvent.click(within(card).getByRole('button', { name: `Tick all ${boxes.length} points` }));
     expect(boxes.every((b) => b.checked)).toBe(true);
     expect(within(card).queryByRole('button', { name: /^Tick all/ })).toBeNull();
     fireEvent.click(within(card).getByRole('button', { name: 'Checked, plate is ready' }));
-    expect(await screen.findByText(/Steak, jus and fries · checked/)).toBeTruthy();
+    expect(
+      await screen.findByRole('button', { name: /Seat 3 · Steak, jus and fries.* · checked/ }),
+    ).toBeTruthy();
+  });
+
+  it('covers the screen when the device goes offline, and clears once it is back', async () => {
+    renderApp('/kitchen');
+    expect(await screen.findByText('2 allergy plates')).toBeTruthy();
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    act(() => void window.dispatchEvent(new Event('offline')));
+    expect(screen.getByRole('alertdialog', { name: 'CONNECTION LOST' })).toBeTruthy();
+    online.mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event('online')));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  });
+
+  it('covers the screen when a refresh fails', async () => {
+    const client = createMemoryClient();
+    renderApp('/kitchen', {
+      ...client,
+      kitchen: { ...client.kitchen, tickets: () => Promise.reject(new Error('down')) },
+    });
+    expect(
+      await screen.findByRole('alertdialog', { name: 'CONNECTION LOST' }, { timeout: 3000 }),
+    ).toBeTruthy();
   });
 });
