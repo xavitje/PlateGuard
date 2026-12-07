@@ -88,7 +88,7 @@ export function PlatformStats() {
   );
 }
 
-function Tile({ label, value, note }: { label: string; value: number; note: ReactNode }) {
+export function Tile({ label, value, note }: { label: string; value: number; note: ReactNode }) {
   return (
     <div className="rounded-[14px] bg-card p-4 shadow-card">
       <p className="text-[13px] font-medium text-soft">{label}</p>

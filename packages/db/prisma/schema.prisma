@@ -281,6 +281,35 @@ model PlatformAdmin {
   @@map("platform_admin")
 }
 
+/// Site use per day and area of the app (tables, kitchen, guest menu...), for the platform
+/// dashboard. Counts only: no IP, no user, no cookie or device id. A visit is a page load.
+model UsageDay {
+  day    DateTime @db.Date
+  area   String
+  views  Int      @default(0)
+  visits Int      @default(0)
+
+  @@id([day, area])
+  @@map("usage_day")
+}
+
+/// Errors from the API (server) and the browser (client), one row per kind of error per day
+/// with a count, for the platform dashboard. Kept 90 days.
+model ErrorDay {
+  day     DateTime @db.Date
+  source  String
+  /// Server: the route pattern. Client: the area of the app.
+  area    String
+  message String
+  /// The first lines of the stack, from the first time that day.
+  detail  String?
+  count   Int      @default(1)
+  lastAt  DateTime @default(now()) @map("last_at")
+
+  @@id([day, source, area, message])
+  @@map("error_day")
+}
+
 // ─── Recipes ───────────────────────────────────────────────────────────────
 
 /// EU-14 and subtypes have organizationId null and are visible to everyone.

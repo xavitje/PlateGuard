@@ -11,6 +11,7 @@ import { KitchenModule } from './modules/kitchen/kitchen.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { IncidentModule } from './modules/incident/incident.module.js';
 import { PosModule } from './modules/pos/pos.module.js';
+import { MonitoringModule } from './modules/monitoring/monitoring.module.js';
 import { PlatformModule } from './modules/platform/platform.module.js';
 import { PrintModule } from './modules/print/print.module.js';
 import { HealthController } from './modules/health/health.controller.js';
@@ -41,6 +42,7 @@ import { SetupModule } from './modules/setup/setup.module.js';
     SetupModule,
     IntegrationsModule,
     PlatformModule,
+    MonitoringModule,
   ],
   controllers: [HealthController],
   // Order matters: SessionGuard sets who and where, PermissionGuard checks can().

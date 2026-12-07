@@ -23,6 +23,7 @@ import {
 } from '@plateguard/contracts';
 import type { z } from 'zod';
 import { ZodPipe } from '../../common/zod.pipe.js';
+import { MonitoringService } from '../monitoring/monitoring.service.js';
 import { CurrentPlatformAdmin, PlatformGuard } from './platform.guard.js';
 import { PlatformService } from './platform.service.js';
 import { RestaurantsService } from './restaurants.service.js';
@@ -58,11 +59,20 @@ export class PlatformController {
 @Controller('platform')
 @UseGuards(PlatformGuard)
 export class PlatformRestaurantsController {
-  constructor(private readonly restaurants: RestaurantsService) {}
+  constructor(
+    private readonly restaurants: RestaurantsService,
+    private readonly monitoring: MonitoringService,
+  ) {}
 
   @Get('stats')
   stats() {
     return this.restaurants.stats();
+  }
+
+  /** Site use and errors, last 30 days. */
+  @Get('monitoring')
+  monitoringOverview() {
+    return this.monitoring.overview();
   }
 
   @Get('restaurants')
