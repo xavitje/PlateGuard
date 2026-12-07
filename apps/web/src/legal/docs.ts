@@ -220,6 +220,7 @@ PlateGuard heeft twee rollen:
 - Account van het restaurant: naam van het restaurant, voornaam en e-mailadres van de eigenaar, gehashte pincode. Om het account aan te maken en de dienst te leveren (uitvoering van de overeenkomst).
 - Gebruik van de dienst: wie wanneer inlogt en welke handelingen doet. Voor beveiliging, het opsporen van misbruik en het oplossen van fouten (gerechtvaardigd belang).
 - Technische gegevens bij elk bezoek aan de website en het gastmenu: IP-adres, browser, tijdstip en opgevraagde pagina, in de logbestanden van onze hostingpartij. Voor beveiliging en het goed laten werken van de site (gerechtvaardigd belang).
+- Anonieme tellingen van gebruik en fouten: per dag hoe vaak een onderdeel van de app wordt geopend (bijvoorbeeld het gastmenu of het keukenscherm), en bij een fout de foutmelding en de plek in de code. Zonder IP-adres, gebruiker, cookie of apparaatkenmerk. Om storingen te vinden en de dienst te verbeteren (gerechtvaardigd belang). Wij bewaren deze tellingen 90 dagen in onze eigen database in de EU.
 - Contact: wat je ons stuurt als je mailt of belt. Om je te antwoorden (gerechtvaardigd belang, of de overeenkomst).
 - Facturatie, zodra je een betaald pakket hebt: bedrijfsgegevens en betaalgegevens. Om te factureren en omdat de belastingwet ons verplicht dit 7 jaar te bewaren (wettelijke plicht).
 
@@ -228,6 +229,7 @@ Wij verkopen geen gegevens, gebruiken ze niet voor advertenties en nemen geen be
 ## 5. Bewaartermijnen
 - Accountgegevens: zolang het account bestaat, plus 30 dagen om gegevens te exporteren.
 - Logbestanden voor beveiliging: [TERMIJN, bijvoorbeeld 90 dagen].
+- Tellingen van gebruik en fouten: 90 dagen.
 - Factuurgegevens: 7 jaar (fiscale bewaarplicht).
 - Contact: tot de vraag is afgehandeld, plus ten hoogste één jaar.
 
@@ -267,8 +269,11 @@ De app bewaart een paar gegevens in de lokale opslag van je browser (localStorag
 
 Deze gegevens blijven op je apparaat staan tot je uitlogt of ze wist via de instellingen van je browser. Wij gebruiken ze niet om je te volgen.
 
+## Tellingen van gebruik en fouten
+De app telt per dag hoe vaak een onderdeel wordt geopend en welke fouten optreden. Daarvoor slaan wij niets op je apparaat op en gebruiken wij geen cookie of apparaatkenmerk, dus ook hiervoor is geen toestemming nodig. Zie de privacyverklaring.
+
 ## Als dit verandert
-Gaan wij ooit statistieken of andere niet-noodzakelijke technieken gebruiken, dan passen wij deze verklaring aan en vragen wij vooraf toestemming als de wet dat vereist.
+Gaan wij ooit andere statistieken of andere niet-noodzakelijke technieken gebruiken, dan passen wij deze verklaring aan en vragen wij vooraf toestemming als de wet dat vereist.
 
 Vragen? Mail naar {email}.`,
 
