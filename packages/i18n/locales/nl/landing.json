@@ -66,6 +66,12 @@
     "emailTaken": "Er bestaat al een account met dit e-mailadres. Log in met je voornaam en pincode.",
     "error": "Aanmaken lukte niet. Probeer het opnieuw.",
     "haveAccount": "Al een account?",
-    "terms": "Gratis zolang je wilt: gastmenu en allergenenkaart. Keuken en kassakoppeling kun je later toevoegen."
+    "terms": "Gratis zolang je wilt: gastmenu en allergenenkaart. Keuken en kassakoppeling kun je later toevoegen.",
+    "accept": "Ik ga akkoord met de algemene voorwaarden en de verwerkersovereenkomst, en heb de privacyverklaring gelezen. Ik meld me aan namens mijn bedrijf."
+  },
+  "legal": {
+    "nav": "Juridisch",
+    "draft": "Concept: deze tekst wordt nog door een jurist nagekeken. Gegevens tussen [haken] volgen nog.",
+    "dutchOnly": "Deze documenten zijn alleen in het Nederlands beschikbaar. De Nederlandse tekst geldt."
   }
 }
