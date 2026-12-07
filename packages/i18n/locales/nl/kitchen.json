@@ -62,5 +62,19 @@
     "send": "Goedkeuren",
     "approved": "Goedgekeurd ondanks blokkade: {reason}"
   },
-  "blockedBy": "Lukt niet: {names}"
+  "blockedBy": "Lukt niet: {names}",
+  "age": "{min, plural, =0 {net binnen} other {# min}}",
+  "orderedAt": "Besteld {time} · {age}",
+  "same": "{count, plural, one {Nog # gelijk bord voor deze stoel} other {Nog # gelijke borden voor deze stoel}}: controleer elk bord apart",
+  "printList": "Bonnen printen",
+  "printHeader": "Open allergiebonnen · geprint om {time}",
+  "offline": {
+    "title": "VERBINDING WEG",
+    "body": "Dit scherm is niet actueel. Nieuwe borden en allergiewijzigingen komen niet binnen.",
+    "since": "Laatst bijgewerkt om {time}",
+    "printer": "Nieuwe allergiebonnen komen op de keukenprinter zolang die zelf verbinding heeft. Werk van de bon.",
+    "noPrinter": "Er is geen keukenprinter. Laat de bediening elk allergiebord mondeling of op papier doorgeven tot dit scherm terug is.",
+    "retry": "Opnieuw proberen",
+    "auto": "Deze melding verdwijnt vanzelf zodra het scherm weer bijgewerkt is."
+  }
 }

@@ -151,6 +151,18 @@ export function createMemoryClient(
     return [...rejected, ...open].map((a) => ({ ...a, read: readKeys.has(keyOf(a)) }));
   };
 
+  // Demo order times: seeded plates a few minutes apart in the past, new ones at "now".
+  const orderedAt = new Map<string, string>();
+  const stamp = (id: string) => {
+    if (!orderedAt.has(id))
+      orderedAt.set(
+        id,
+        new Date(
+          Date.now() - (id.startsWith('new-') ? 0 : Math.max(1, 14 - orderedAt.size * 3) * 60_000),
+        ).toISOString(),
+      );
+    return orderedAt.get(id)!;
+  };
   const tickets = (): KitchenTicketResponse[] =>
     Object.entries(state).flatMap(([table, seats]) =>
       Object.entries(seats).flatMap(([n, s]) =>
@@ -164,9 +176,9 @@ export function createMemoryClient(
                 plateId: o.id,
                 table,
                 seat: Number(n),
-                course: 1,
+                course: DEMO_PLACEMENT[dish.id]?.course ?? 1,
                 dishName: dish.name,
-                orderedAt: new Date(0).toISOString(),
+                orderedAt: stamp(o.id),
                 status: statusOf(o),
                 outcome: result.outcome,
                 block,
