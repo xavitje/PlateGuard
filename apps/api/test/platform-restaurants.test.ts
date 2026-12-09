@@ -129,11 +129,12 @@ describe.skipIf(!process.env.DATABASE_URL)('restaurants on request', () => {
       plan: 'full',
     });
     const after = await platform.stats();
-    expect(after.restaurants).toBe(before.restaurants + 1);
-    expect(after.locations).toBe(before.locations + 1);
-    expect(after.byPlan.full).toBe((before.byPlan.full ?? 0) + 1);
+    // App-wide counts: other test files create restaurants at the same time, so at least one more.
+    expect(after.restaurants).toBeGreaterThanOrEqual(before.restaurants + 1);
+    expect(after.locations).toBeGreaterThanOrEqual(before.locations + 1);
+    expect(after.byPlan.full).toBeGreaterThanOrEqual((before.byPlan.full ?? 0) + 1);
     expect(after.weeks).toHaveLength(8);
-    expect(after.weeks.at(-1)!.signups).toBe(before.weeks.at(-1)!.signups + 1);
+    expect(after.weeks.at(-1)!.signups).toBeGreaterThanOrEqual(before.weeks.at(-1)!.signups + 1);
     expect(after.weeks.at(-1)!.week).toBe(lastWeeks(new Date(), 1)[0]);
     const row = (await platform.list()).find((r) => r.name === `Stats ${tag}`);
     expect(row).toMatchObject({ plates30: 0, lastActivity: null });

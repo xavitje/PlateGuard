@@ -10,7 +10,8 @@
     "dashboard": "Dashboard",
     "incidents": "Incidenten",
     "restaurant": "Restaurant",
-    "start": "Aan de slag"
+    "start": "Aan de slag",
+    "visits": "Bezoeken"
   },
   "comingSoon": "Dit onderdeel komt in een latere fase.",
   "filter": "Filteren",
@@ -440,7 +441,8 @@
       "plate_served": "Geserveerd",
       "plate_rejected": "Teruggestuurd door de keuken",
       "plate_ticket_printed": "Allergiebon geprint",
-      "plate_ticket_reprinted": "Allergiebon opnieuw geprint"
+      "plate_ticket_reprinted": "Allergiebon opnieuw geprint",
+      "plate_overridden": "Toch goedgekeurd (override)"
     },
     "section": {
       "report": "Melding",
@@ -575,5 +577,39 @@
     "intro": "Berichten die je kassa uit zichzelf naar PlateGuard stuurt: nieuwe bestellingen en wijzigingen. Hier zie je het adres voor de kassa, en elk bericht dat binnenkwam, met wat PlateGuard ermee deed.",
     "none": "Er is nog geen kassa gekoppeld. Koppel er eerst een onder Koppelingen; de webhook verschijnt dan hier.",
     "toIntegrations": "Naar Koppelingen"
+  },
+  "visits": {
+    "title": "Bezoeken terugkijken",
+    "intro": "Kies een dag en open een bezoek: per stoel de allergieën, elk bord zoals het toen beoordeeld is, en wie wat deed. Allergieën en vrije tekst blijven 24 uur bewaard, of langer als er een incident is gemeld.",
+    "date": "Dag",
+    "none": "Geen bezoeken op deze dag.",
+    "table": "Tafel {table}",
+    "open": "nog open",
+    "incidents": "{count, plural, one {# incident} other {# incidenten}}",
+    "anonymized": "Dit bezoek is ouder dan 24 uur en er is geen incident gemeld. De allergieën en vrije teksten zijn daarom verwijderd, zoals de privacyverklaring belooft. Gerechten, tijden en wie wat deed staan er nog.",
+    "incidentsTitle": "Meldingen bij dit bezoek",
+    "seat": "Stoel {seat}",
+    "noAllergy": "Geen allergie (gevraagd en vastgelegd)",
+    "noAllergies": "Geen allergieën bekend.",
+    "noSeats": "Bij dit bezoek zijn geen gasten vastgelegd.",
+    "timeline": "Tijdlijn",
+    "course": "gang {course}",
+    "field": {
+      "outcome": "Beoordeling",
+      "status": "Status",
+      "menu": "Kaart",
+      "allergens": "Allergenen volgens de kaart",
+      "modifications": "Aanpassingen",
+      "waiterNote": "Notitie bediening",
+      "override": "Override",
+      "rejectReason": "Teruggestuurd omdat"
+    },
+    "menuVersion": "versie {version}",
+    "noAllergens": "geen van de 14 allergenen",
+    "overrideText": "{by} · {time} · toestemming gast: {consent}",
+    "yes": "ja",
+    "no": "nee",
+    "removed": "(verwijderd na 24 uur)",
+    "viewVisit": "Hele bezoek bekijken"
   }
 }

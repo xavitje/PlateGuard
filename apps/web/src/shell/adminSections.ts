@@ -11,5 +11,6 @@ export const ADMIN_SECTIONS: { slug: string; key: string; permission?: Permissio
   { slug: 'integrations', key: 'admin:nav.integrations', permission: 'integrations.manage' },
   { slug: 'webhooks', key: 'admin:nav.webhooks', permission: 'webhooks.manage' },
   { slug: 'incidents', key: 'admin:nav.incidents', permission: 'incident.manage' },
+  { slug: 'visits', key: 'admin:nav.visits', permission: 'incident.manage' },
   { slug: 'dashboard', key: 'admin:nav.dashboard', permission: 'dashboard.view' },
 ];

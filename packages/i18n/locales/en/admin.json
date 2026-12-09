@@ -10,7 +10,8 @@
     "dashboard": "Dashboard",
     "incidents": "Incidents",
     "restaurant": "Restaurant",
-    "start": "Get started"
+    "start": "Get started",
+    "visits": "Visits"
   },
   "comingSoon": "This section is built in a later phase.",
   "filter": "Filter",
@@ -440,7 +441,8 @@
       "plate_served": "Served",
       "plate_rejected": "Sent back by the kitchen",
       "plate_ticket_printed": "Allergy ticket printed",
-      "plate_ticket_reprinted": "Allergy ticket printed again"
+      "plate_ticket_reprinted": "Allergy ticket printed again",
+      "plate_overridden": "Approved anyway (override)"
     },
     "section": {
       "report": "Report",
@@ -575,5 +577,39 @@
     "intro": "Messages your till sends to PlateGuard by itself: new orders and changes. Here you see the address to give the till, and every message that came in, with what PlateGuard did with it.",
     "none": "No till is linked yet. Link one under Integrations first; its webhook then shows here.",
     "toIntegrations": "To Integrations"
+  },
+  "visits": {
+    "title": "Look back at visits",
+    "intro": "Pick a day and open a visit: the allergies per seat, every plate as it was judged then, and who did what. Allergies and free text are kept for 24 hours, or longer when an incident was reported.",
+    "date": "Day",
+    "none": "No visits on this day.",
+    "table": "Table {table}",
+    "open": "still open",
+    "incidents": "{count, plural, one {# incident} other {# incidents}}",
+    "anonymized": "This visit is more than 24 hours old and no incident was reported, so its allergies and free texts were removed, as the privacy statement promises. Dishes, times and who did what are still here.",
+    "incidentsTitle": "Incidents at this visit",
+    "seat": "Seat {seat}",
+    "noAllergy": "No allergy (asked and recorded)",
+    "noAllergies": "No allergies known.",
+    "noSeats": "No guests were recorded at this visit.",
+    "timeline": "Timeline",
+    "course": "course {course}",
+    "field": {
+      "outcome": "Outcome",
+      "status": "Status",
+      "menu": "Menu",
+      "allergens": "Allergens per the menu",
+      "modifications": "Changes",
+      "waiterNote": "Waiter note",
+      "override": "Override",
+      "rejectReason": "Sent back because"
+    },
+    "menuVersion": "version {version}",
+    "noAllergens": "none of the 14 allergens",
+    "overrideText": "{by} · {time} · guest consent: {consent}",
+    "yes": "yes",
+    "no": "no",
+    "removed": "(removed after 24 hours)",
+    "viewVisit": "See the whole visit"
   }
 }

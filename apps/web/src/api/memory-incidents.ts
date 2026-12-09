@@ -3,10 +3,13 @@ import { ApiError, type AdminClient } from './client';
 
 type IncidentAdmin = Pick<
   AdminClient,
-  'incidents' | 'incident' | 'followUpIncident' | 'incidentPdf'
+  'incidents' | 'incident' | 'followUpIncident' | 'incidentPdf' | 'visits' | 'visit'
 >;
 
-/** Incidents for the demo and tests. The snapshot holds only what the report itself says. */
+/**
+ * Incidents for the demo and tests. The snapshot holds only what the report itself says.
+ * shortcut: the demo keeps no visit history, so looking back shows an empty day.
+ */
 export function createMemoryIncidents(reporter: string): {
   report: (table: string, body: IncidentReport) => { id: string };
   admin: IncidentAdmin;
@@ -31,6 +34,7 @@ export function createMemoryIncidents(reporter: string): {
         status: 'OPEN',
         dishName: null,
         reportedBy: reporter,
+        visitId: null,
         description: body.description,
         cause: null,
         measure: null,
@@ -57,6 +61,10 @@ export function createMemoryIncidents(reporter: string): {
         return structuredClone(i);
       },
       incidentPdf: async () => new Blob(['%PDF-'], { type: 'application/pdf' }),
+      visits: async () => ({ visits: [] }),
+      visit: async () => {
+        throw new ApiError(404, 'VISIT_NOT_FOUND');
+      },
     },
   };
 }

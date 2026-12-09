@@ -17,6 +17,7 @@ import {
 import { IncidentService } from './incident.service.js';
 
 const IdPipe = new ZodPipe(z.uuid());
+const DatePipe = new ZodPipe(z.iso.date());
 
 /** Reporting an incident from a table, and the manager's follow-up and PDF. */
 @Controller('locations/:locationId')
@@ -61,6 +62,27 @@ export class IncidentController {
     @Body(new ZodPipe(IncidentFollowUpZ)) body: IncidentFollowUp,
   ) {
     return this.incidents.followUp(ctx, locationId, id, body, user.userId);
+  }
+
+  /** Looking back: the visits of one day (Amsterdam time), and one visit in full. */
+  @Get('visits')
+  @RequirePermission('incident.manage')
+  visits(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Query('date', DatePipe) date: string,
+  ) {
+    return this.incidents.visits(ctx, locationId, date);
+  }
+
+  @Get('visits/:id')
+  @RequirePermission('incident.manage')
+  visit(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Param('id', IdPipe) id: string,
+  ) {
+    return this.incidents.visit(ctx, locationId, id);
   }
 
   @Get('incidents/:id/report.pdf')

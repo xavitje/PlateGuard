@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/common/prisma.service.js';
 import { IncidentRepository } from '../src/modules/incident/incident.repository.js';
+import { VisitRepository } from '../src/modules/incident/visit.repository.js';
 import { IncidentService } from '../src/modules/incident/incident.service.js';
 import { KitchenService } from '../src/modules/kitchen/kitchen.service.js';
 import { MenuRepository } from '../src/modules/service/menu.repository.js';
@@ -23,7 +24,10 @@ describe.skipIf(!hasDb)('incidents', () => {
   const menu = new MenuRepository(prisma);
   const service = new ServiceService(repo, menu);
   const kitchen = new KitchenService(repo, menu);
-  const incidents = new IncidentService(new IncidentRepository(prisma));
+  const incidents = new IncidentService(
+    new IncidentRepository(prisma),
+    new VisitRepository(prisma),
+  );
   const org = randomUUID();
   const loc: string = randomUUID();
   const waiter: string = randomUUID();

@@ -121,6 +121,7 @@ export class IncidentRepository {
       const names = await userNames(tx, [r.reportedById, r.closedById]);
       return {
         ...summary(r, names),
+        visitId: r.visitId,
         description: r.description,
         cause: r.cause,
         measure: r.measure,
@@ -164,7 +165,7 @@ export class IncidentRepository {
   }
 }
 
-function summary(r: Row, names: Map<string, string>): IncidentSummary {
+export function summary(r: Row, names: Map<string, string>): IncidentSummary {
   const snap = r.snapshot as unknown as IncidentSnapshot;
   return {
     id: r.id,
@@ -179,7 +180,10 @@ function summary(r: Row, names: Map<string, string>): IncidentSummary {
   };
 }
 
-async function userNames(tx: TenantTx, ids: (string | null)[]): Promise<Map<string, string>> {
+export async function userNames(
+  tx: TenantTx,
+  ids: (string | null)[],
+): Promise<Map<string, string>> {
   const wanted = [...new Set(ids.filter((x): x is string => !!x))];
   if (wanted.length === 0) return new Map();
   const users = await tx.user.findMany({

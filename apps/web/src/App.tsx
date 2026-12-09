@@ -4,6 +4,7 @@ import { FloorPlanPage } from './admin/FloorPlanPage';
 import { MenuPage } from './admin/MenuPage';
 import { RecipesPage } from './admin/RecipesPage';
 import { IncidentsPage } from './admin/IncidentsPage';
+import { VisitsPage } from './admin/VisitsPage';
 import { IntegrationsPage } from './admin/IntegrationsPage';
 import { WebhooksPage } from './admin/WebhooksPage';
 import { RestaurantPage } from './admin/RestaurantPage';
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
               { path: 'integrations', element: <IntegrationsPage /> },
               { path: 'webhooks', element: <WebhooksPage /> },
               { path: 'incidents', element: <IncidentsPage /> },
+              { path: 'visits', element: <VisitsPage /> },
               { path: 'dashboard', element: <DashboardPage /> },
               { path: ':section', element: <AdminSection /> },
             ],
