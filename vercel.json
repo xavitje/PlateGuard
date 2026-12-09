@@ -5,6 +5,7 @@
   "buildCommand": "sh scripts/vercel-build.sh",
   "outputDirectory": "apps/web/dist",
   "regions": ["fra1"],
+  "crons": [{ "path": "/api/cron/anonymize", "schedule": "0 4 * * *" }],
   "functions": {
     "api/index.js": {
       "maxDuration": 300,

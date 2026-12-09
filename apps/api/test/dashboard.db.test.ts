@@ -11,6 +11,7 @@ import { PrismaService } from '../src/common/prisma.service.js';
 import { DashboardRepository } from '../src/modules/dashboard/dashboard.repository.js';
 import { DashboardService } from '../src/modules/dashboard/dashboard.service.js';
 import { IncidentRepository } from '../src/modules/incident/incident.repository.js';
+import { VisitRepository } from '../src/modules/incident/visit.repository.js';
 import { IncidentService } from '../src/modules/incident/incident.service.js';
 import { KitchenService } from '../src/modules/kitchen/kitchen.service.js';
 import { MenuRepository } from '../src/modules/service/menu.repository.js';
@@ -26,7 +27,10 @@ describe.skipIf(!hasDb)('dashboard', () => {
   const menu = new MenuRepository(prisma);
   const service = new ServiceService(repo, menu);
   const kitchen = new KitchenService(repo, menu);
-  const incidents = new IncidentService(new IncidentRepository(prisma));
+  const incidents = new IncidentService(
+    new IncidentRepository(prisma),
+    new VisitRepository(prisma),
+  );
   const dashboard = new DashboardService(new DashboardRepository(prisma));
   const org = randomUUID();
   const a: string = randomUUID();

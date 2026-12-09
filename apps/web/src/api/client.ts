@@ -38,6 +38,8 @@ import type {
   IncidentFollowUp,
   IncidentReport,
   IncidentsResponse,
+  VisitDetail,
+  VisitsResponse,
   DashboardResponse,
   PosAllergyButtonInput,
   PosAllergyButtonsResponse,
@@ -140,6 +142,9 @@ export interface AdminClient {
   incident(location: string, id: string): Promise<IncidentDetail>;
   followUpIncident(location: string, id: string, body: IncidentFollowUp): Promise<IncidentDetail>;
   incidentPdf(location: string, id: string, locale: string): Promise<Blob>;
+  /** Looking back: the visits of one day (YYYY-MM-DD), and one visit in full. */
+  visits(location: string, date: string): Promise<VisitsResponse>;
+  visit(location: string, id: string): Promise<VisitDetail>;
 }
 
 /** The kitchen display and the pass. Writes answer nothing: the screen reloads its tickets. */
@@ -304,6 +309,8 @@ export function createHttpClient(
       followUpIncident: (l, id, body) => call(`${loc(l)}/incidents/${id}`, { method: 'PUT', body }),
       incidentPdf: (l, id, locale) =>
         call(`${loc(l)}/incidents/${id}/report.pdf?locale=${locale}`, { blob: true }),
+      visits: (l, date) => call(`${loc(l)}/visits?date=${date}`),
+      visit: (l, id) => call(`${loc(l)}/visits/${id}`),
     },
     kitchen: {
       tickets: (l, locale) => call(`${loc(l)}/kitchen?locale=${locale}`),

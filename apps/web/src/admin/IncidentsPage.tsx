@@ -2,12 +2,13 @@ import type { IncidentDetail } from '@plateguard/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ALLERGEN_NAMES } from '../allergens';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { useAdminSave } from './hooks';
 import { button, Field, input, MasterDetail, primary, SaveError } from './ui';
 import { PageHeader } from '../shell/TabsLayout';
+import { dayOf } from './VisitsPage';
 
 const when = (iso: string, locale: string) =>
   new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -111,9 +112,19 @@ function Incident({ id }: { id: string }) {
             {at(d.reportedAt)} · {t('admin:incidents.reportedBy', { name: d.reportedBy })}
           </p>
         </div>
-        <button type="button" className={button} onClick={() => void pdf()}>
-          {t('admin:incidents.download')}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {d.visitId && (
+            <Link
+              to={`/admin/visits?date=${dayOf(d.reportedAt)}&id=${d.visitId}`}
+              className={`${button} inline-flex items-center no-underline`}
+            >
+              {t('admin:visits.viewVisit')}
+            </Link>
+          )}
+          <button type="button" className={button} onClick={() => void pdf()}>
+            {t('admin:incidents.download')}
+          </button>
+        </div>
       </header>
       {pdfError && (
         <p role="alert" className="text-[14px] font-medium text-red">
@@ -293,7 +304,7 @@ function FollowUp({ incident }: { incident: IncidentDetail }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0">
       <h3 className="text-[13px] font-semibold tracking-normal text-soft">{title}</h3>
@@ -302,7 +313,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[minmax(110px,160px)_minmax(0,1fr)] gap-x-3 text-[14.5px]">
       <span className="text-soft">{label}</span>

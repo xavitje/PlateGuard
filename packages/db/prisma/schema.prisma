@@ -639,6 +639,8 @@ model Visit {
   closedAt        DateTime? @map("closed_at")
   /// Set when an incident is attached: guest data is then kept past the 24 hour anonymization.
   anonymizeFrozen Boolean   @default(false) @map("anonymize_frozen")
+  /// Set by anonymize_guest_data() (migration 20261209000100): allergies and free texts are gone.
+  anonymizedAt    DateTime? @map("anonymized_at")
 
   location     Location     @relation(fields: [locationId], references: [id])
   servicePoint ServicePoint @relation(fields: [servicePointId], references: [id])
@@ -646,6 +648,7 @@ model Visit {
   plates       PlateOrder[]
 
   @@index([locationId, openedAt])
+  @@index([anonymizedAt])
   @@map("visit")
 }
 
@@ -810,6 +813,7 @@ model AuditEvent {
 
   @@index([locationId, at])
   @@index([organizationId, at])
+  @@index([entityId])
   @@map("audit_event")
 }
 

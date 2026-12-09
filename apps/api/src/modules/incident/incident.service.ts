@@ -4,11 +4,14 @@ import type {
   IncidentFollowUp,
   IncidentReport,
   IncidentsResponse,
+  VisitDetail,
+  VisitsResponse,
 } from '@plateguard/contracts';
 import { createI18n, type Locale } from '@plateguard/i18n';
 import type { TenantContext } from '../auth/permissions.js';
 import { renderIncidentReport, type ReportSection } from './incident-report.pdf.js';
 import { IncidentRepository } from './incident.repository.js';
+import { VisitRepository } from './visit.repository.js';
 
 const TIME_ZONE = 'Europe/Amsterdam';
 
@@ -20,7 +23,25 @@ const TIME_ZONE = 'Europe/Amsterdam';
 export class IncidentService {
   private readonly translators = new Map<Locale, ReturnType<typeof createI18n>>();
 
-  constructor(private readonly repo: IncidentRepository) {}
+  constructor(
+    private readonly repo: IncidentRepository,
+    private readonly visitRepo: VisitRepository,
+  ) {}
+
+  /** The visits of one day; guest data past its 24 hours is anonymized before it is shown. */
+  async visits(ctx: TenantContext, locationId: string, date: string): Promise<VisitsResponse> {
+    await this.visitRepo.anonymize();
+    return { visits: await this.visitRepo.list(ctx, locationId, date) };
+  }
+
+  async visit(ctx: TenantContext, locationId: string, id: string): Promise<VisitDetail> {
+    await this.visitRepo.anonymize();
+    return this.visitRepo.get(ctx, locationId, id);
+  }
+
+  anonymize(): Promise<number> {
+    return this.visitRepo.anonymize();
+  }
 
   async report(
     ctx: TenantContext,
