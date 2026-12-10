@@ -79,5 +79,15 @@
     "recipes": "Gecontroleerd tegen de receptuur",
     "own": "Toegevoegd door dit restaurant",
     "byHand": "Overig: de keuken controleert met de hand"
+  },
+  "info": {
+    "examples": "Zit vaak in",
+    "note": "Voorbeelden, geen volledige lijst. Twijfel je? Vraag het de keuken.",
+    "add": "Toevoegen aan deze stoel",
+    "close": "Sluiten",
+    "open": "Uitleg over {name}",
+    "guide": "Wat houdt elke allergie in?",
+    "guideTitle": "Uitleg per allergie",
+    "longPress": "Of houd een knop ingedrukt."
   }
 }

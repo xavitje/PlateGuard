@@ -8,6 +8,8 @@ import {
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
+import { allergyInfo } from '../allergy-info';
+import { AllergyGuide, AllergyInfoDialog, useLongPress } from '../components/AllergyInfo';
 import { AssessmentDetails } from '../components/AssessmentDetails';
 import { DishPicker } from '../components/DishPicker';
 import { ChevronLeft, Plus } from '../components/icons';
@@ -30,6 +32,32 @@ const keyOf = (a: GuestAllergy) =>
     : a.ingredient !== undefined
       ? `ingredient:${a.ingredient.id}`
       : a.allergen;
+
+/** A quick pick: a tap adds it, holding it down explains it. */
+function QuickButton({
+  label,
+  onAdd,
+  onInfo,
+}: {
+  label: string;
+  onAdd: () => void;
+  onInfo?: () => void;
+}) {
+  const press = useLongPress(() => onInfo?.());
+  const { consumeLong, ...handlers } = press;
+  return (
+    <button
+      type="button"
+      {...(onInfo ? handlers : {})}
+      onClick={() => {
+        if (!consumeLong()) onAdd();
+      }}
+      className="press min-h-9 rounded-full bg-mist px-3 text-[13px] font-medium select-none [-webkit-touch-callout:none]"
+    >
+      + {label}
+    </button>
+  );
+}
 
 /**
  * One table: seats, the allergies per seat (each with its own severity), and the menu judged live
@@ -81,7 +109,19 @@ export function TableDetailPage() {
   const allergyOptions = menu.data?.allergyOptions;
   const chosen = (c: AllergyChoice) => current.some((a) => keyOf(a) === keyOf(c.allergy));
   const quick = quickChoices(allergyOptions, lang).filter((c) => !chosen(c));
-  const choices = allergyChoices(allergyOptions, lang).filter((c) => !chosen(c));
+  const allChoices = allergyChoices(allergyOptions, lang);
+  const choices = allChoices.filter((c) => !chosen(c));
+  // The explanation for a choice, or for an allergy already on the seat (also the old GLUTEN/MILK).
+  const infoKeyOf = (a: GuestAllergy) =>
+    allChoices.find((c) => keyOf(c.allergy) === keyOf(a))?.key ?? a.allergen;
+  const [infoKey, setInfoKey] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const shownInfo = infoKey ? allergyInfo(infoKey, lang) : undefined;
+  const infoChoice = allChoices.find((c) => c.key === infoKey);
+  const guideItems = allChoices.flatMap((c) => {
+    const info = allergyInfo(c.key, lang);
+    return info ? [{ key: c.key, name: c.name, info }] : [];
+  });
   const pickChoice = (key: string) => {
     const c = choices.find((o) => o.key === key);
     if (c) add(c.allergy);
@@ -190,8 +230,21 @@ export function TableDetailPage() {
               const key = keyOf(a);
               return (
                 <div key={key} className="grid gap-2 border-b border-line py-3 last:border-b-0">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <b className="font-semibold">{nameOf(a)}</b>
+                    {(() => {
+                      const k = infoKeyOf(a);
+                      return k && allergyInfo(k, lang) ? (
+                        <button
+                          type="button"
+                          onClick={() => setInfoKey(k)}
+                          aria-label={t('tables:info.open', { name: nameOf(a) })}
+                          className="relative mr-auto grid size-6 place-items-center rounded-full border border-line text-[12px] font-semibold text-soft after:absolute after:-inset-2 after:content-['']"
+                        >
+                          i
+                        </button>
+                      ) : null;
+                    })()}
                     <button
                       type="button"
                       onClick={() => remove(key)}
@@ -221,16 +274,40 @@ export function TableDetailPage() {
             })}
             <div className="flex flex-wrap gap-1.5 pt-2.5 pb-3">
               {quick.map((c) => (
-                <button
+                <QuickButton
                   key={c.key}
-                  type="button"
-                  onClick={() => add(c.allergy)}
-                  className="press min-h-9 rounded-full bg-mist px-3 text-[13px] font-medium"
-                >
-                  + {shortName(c.name)}
-                </button>
+                  label={shortName(c.name)}
+                  onAdd={() => add(c.allergy)}
+                  onInfo={allergyInfo(c.key, lang) ? () => setInfoKey(c.key) : undefined}
+                />
               ))}
             </div>
+            <div className="-mt-1 flex flex-wrap items-center gap-x-2 pb-3 text-[12.5px] text-soft">
+              <button
+                type="button"
+                onClick={() => setGuideOpen(true)}
+                className="min-h-8 font-semibold text-brand-ink underline underline-offset-2"
+              >
+                {t('tables:info.guide')}
+              </button>
+              <span aria-hidden="true">{t('tables:info.longPress')}</span>
+            </div>
+            {shownInfo && (
+              <AllergyInfoDialog
+                name={infoChoice?.name ?? guestAllergenName(infoKey ?? '', lang)}
+                info={shownInfo}
+                onAdd={
+                  infoChoice && !chosen(infoChoice)
+                    ? () => {
+                        add(infoChoice.allergy);
+                        setInfoKey(null);
+                      }
+                    : undefined
+                }
+                onClose={() => setInfoKey(null)}
+              />
+            )}
+            {guideOpen && <AllergyGuide items={guideItems} onClose={() => setGuideOpen(false)} />}
             <div className="pb-3">
               <label className="sr-only" htmlFor="more-allergies">
                 {t('tables:moreAllergies')}
