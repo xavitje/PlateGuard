@@ -20,14 +20,14 @@ export function TablesPage() {
     <>
       <PageTitle>{t('tables:title')}</PageTitle>
       {floors.length > 1 && (
-        <div role="tablist" className="scroll-x mb-4 flex gap-1 rounded-[13px] bg-line/60 p-1">
+        <div role="tablist" className="scroll-x mb-4 flex gap-6 border-b border-line">
           {floors.map((f) => (
             <button
               key={f.id}
               role="tab"
               aria-selected={floor?.id === f.id}
               onClick={() => setFloor(f.id)}
-              className={`min-h-[40px] flex-1 shrink-0 rounded-[11px] px-3 text-sm whitespace-nowrap font-semibold transition-colors duration-150 ${floor?.id === f.id ? 'bg-raised text-ink shadow-sm' : 'text-soft'}`}
+              className={`-mb-px min-h-11 shrink-0 border-b-2 px-0.5 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 ${floor?.id === f.id ? 'border-brand text-ink' : 'border-transparent text-soft hover:text-ink'}`}
             >
               {f.name}
             </button>
@@ -44,7 +44,7 @@ export function TablesPage() {
         <div
           role="group"
           aria-label={floor.name}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-card shadow-sm"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-mist bg-[radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px] shadow-card"
         >
           <div className={PLAN_AREA}>
             {floor.tables.map((tb) => {
@@ -109,10 +109,10 @@ function TableTile({
       aria-label={t('tables:table', { label: tb.label })}
       className={`press grid gap-0.5 text-ink no-underline ${className} ${
         free
-          ? 'bg-mist shadow-[inset_0_0_0_1.5px_var(--pg-line)]'
+          ? 'bg-[color-mix(in_srgb,var(--pg-card)_60%,transparent)] shadow-[inset_0_0_0_1px_var(--pg-line)]'
           : tb.allergyGuests > 0
-            ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand-ink)]'
-            : 'bg-raised shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--pg-ink)_28%,transparent)]'
+            ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand-ink),0_8px_20px_-12px_rgba(16,24,40,0.35)]'
+            : 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line),0_8px_20px_-12px_rgba(16,24,40,0.35)]'
       }`}
     >
       <span

@@ -8,9 +8,9 @@ import { useAlerts, useMarkAlertsRead } from '../service/ServiceProvider';
 import { PageTitle } from '../shell/TabsLayout';
 
 const KIND_STYLE: Record<AlertKind, string> = {
-  stop: 'bg-red',
-  warn: 'bg-amber',
-  unknown: 'bg-[#8a909c]',
+  stop: 'bg-[var(--pg-out-stop-bg)] text-[var(--pg-out-stop)]',
+  warn: 'bg-[var(--pg-out-warn-bg)] text-[var(--pg-out-warn)]',
+  unknown: 'bg-[var(--pg-out-none-bg)] text-[var(--pg-out-none)]',
 };
 
 const FILTERS = ['all', 'unread', 'stop', 'warn', 'unknown'] as const;
@@ -57,8 +57,10 @@ export function AlertsPage() {
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium whitespace-nowrap ${
-              filter === f ? 'bg-brand-soft font-semibold text-brand-ink' : 'bg-card text-ink'
+            className={`min-h-9 shrink-0 rounded-[10px] px-3.5 text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 ${
+              filter === f
+                ? 'bg-brand-soft text-brand-ink shadow-[inset_0_0_0_1px_var(--pg-brand-ink)]'
+                : 'bg-card text-ink shadow-[inset_0_0_0_1px_var(--pg-line)]'
             }`}
           >
             {t(`alerts:filters.${f}`, {
@@ -72,9 +74,9 @@ export function AlertsPage() {
           {t('common:loadError')}
         </p>
       )}
-      <section className="rounded-[18px] bg-card px-3.5">
+      <section className="grid gap-2">
         {!isPending && shown.length === 0 && (
-          <p className="py-4 text-sm text-soft">
+          <p className="rounded-[16px] bg-card px-4 py-4 text-sm text-soft shadow-card">
             {alerts.length === 0 ? t('alerts:empty') : t('alerts:emptyFilter')}
           </p>
         )}
@@ -85,14 +87,28 @@ export function AlertsPage() {
             onClick={() => {
               if (!a.read) markRead.mutate([a.id]);
             }}
-            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 border-b border-line py-3 text-ink no-underline last:border-b-0 ${
+            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-[16px] bg-card p-3.5 text-ink no-underline shadow-card transition-shadow duration-150 hover:shadow-float ${
               a.read ? 'opacity-60' : ''
             }`}
           >
             <span
-              className={`row-span-2 mt-0.5 size-[34px] rounded-[10px] ${KIND_STYLE[a.kind]}`}
+              className={`row-span-2 mt-0.5 grid size-10 place-items-center rounded-[11px] ${KIND_STYLE[a.kind]}`}
               aria-hidden="true"
-            />
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M10.3 3.7 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
+                <path d="M12 9v4M12 17h.01" />
+              </svg>
+            </span>
             <span className="flex items-center gap-2">
               {!a.read && (
                 <span className="size-2 shrink-0 rounded-full bg-brand" aria-hidden="true" />
