@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { useCan } from '../admin/hooks';
 import { ALLERGEN_NAMES } from '../allergens';
+import { Logo } from '../components/icons';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useKitchen, useKitchenAction, useSession } from '../service/ServiceProvider';
 import { PlatformBanner } from '../shell/TabsLayout';
@@ -91,20 +92,24 @@ export function KitchenPage() {
     <>
       <div
         data-theme="kitchen"
-        className="min-h-dvh print:hidden bg-mist px-2 pt-[max(env(safe-area-inset-top),8px)] pb-[max(env(safe-area-inset-bottom),8px)] text-ink sm:px-4 sm:pt-[max(env(safe-area-inset-top),16px)] sm:pb-[max(env(safe-area-inset-bottom),16px)]"
+        className="min-h-dvh print:hidden bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-ink"
       >
-        <div className="mx-auto max-w-6xl">
+        <div className="px-3 pt-3 empty:hidden sm:px-6">
           <PlatformBanner />
         </div>
-        <div className="mx-auto grid max-w-6xl gap-3 rounded-[22px] bg-bg p-3 sm:gap-4 sm:p-[18px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]">
-          <header className="flex flex-wrap items-center justify-between gap-2 md:col-span-2">
-            <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t('kitchen:title')}</h1>
+        <div className="grid md:min-h-dvh md:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-3 sm:px-6 md:col-span-2">
+            <h1 className="flex items-center gap-2.5 text-[22px] font-semibold tracking-[-0.02em]">
+              <Logo size={30} />
+              {t('kitchen:title')}
+            </h1>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-card px-3 py-1.5 text-[13px] text-soft">
+              <span className="inline-flex items-center gap-2 px-2 text-[13.5px] font-semibold">
+                <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
                 {t('kitchen:queue', { count: data?.queue.length ?? 0 })}
               </span>
               {data?.passCheck && (
-                <span className="rounded-full bg-card px-3 py-1.5 text-[13px] text-soft">
+                <span className="rounded-[11px] px-3 py-1.5 text-[13px] text-soft shadow-[inset_0_0_0_1px_var(--pg-line)]">
                   {t('kitchen:passCheckOn')}
                 </span>
               )}
@@ -112,7 +117,7 @@ export function KitchenPage() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex min-h-10 items-center rounded-full bg-card px-3.5 text-[13px] text-soft"
+                  className="press inline-flex min-h-10 items-center rounded-[11px] px-3.5 text-[13.5px] font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-card"
                 >
                   {t('kitchen:printList')}
                 </button>
@@ -120,17 +125,22 @@ export function KitchenPage() {
               <button
                 type="button"
                 onClick={exit}
-                className="inline-flex min-h-10 items-center rounded-full bg-card px-3.5 text-[13px] text-soft"
+                className="press inline-flex min-h-10 items-center rounded-[11px] px-3.5 text-[13.5px] font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-card"
               >
                 {t('kitchen:exit')}
               </button>
             </div>
           </header>
 
-          {kitchen.isPending && <p className="text-soft md:col-span-2">{t('common:loading')}</p>}
+          {kitchen.isPending && (
+            <p className="p-3 text-soft sm:px-6 md:col-span-2">{t('common:loading')}</p>
+          )}
 
           {data && (
-            <nav aria-label={t('kitchen:title')} className="grid min-w-0 content-start gap-2">
+            <nav
+              aria-label={t('kitchen:title')}
+              className="grid min-w-0 content-start gap-2 p-3 sm:p-5 md:border-r md:border-line"
+            >
               {data.queue.length === 0 && <p className="text-soft">{t('kitchen:empty')}</p>}
               <TicketList
                 tickets={data.queue}
@@ -299,8 +309,10 @@ function TicketList({
                   <button
                     onClick={() => onSelect(tk.plateId)}
                     aria-current={on}
-                    className={`press grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-card px-3.5 py-3 text-left ${
-                      on ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand)]' : ''
+                    className={`press grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl px-4 py-3.5 text-left ${
+                      on
+                        ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand)]'
+                        : 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line)]'
                     }`}
                   >
                     <b className="text-[19px] font-semibold tracking-[-0.02em]">
@@ -311,7 +323,7 @@ function TicketList({
                       )}
                       {t('tables:seat.label', { seat: tk.seat })} · {tk.dishName}
                     </b>
-                    <span className="row-span-2 text-[17px] font-semibold tabular-nums">
+                    <span className="row-span-2 rounded-[9px] bg-bg px-2 py-1 text-[15px] font-semibold tabular-nums shadow-[inset_0_0_0_1px_var(--pg-line)]">
                       {age(tk.orderedAt, now)}
                     </span>
                     <small className="text-soft">
@@ -406,7 +418,7 @@ function TicketCard({
   return (
     <section
       aria-label={ticket.dishName}
-      className="grid min-w-0 content-start gap-3 rounded-[18px] bg-card p-3.5 sm:p-[18px]"
+      className="m-3 mt-0 grid min-w-0 content-start gap-3.5 rounded-[18px] bg-card p-3.5 sm:p-[18px] md:m-0 md:rounded-none md:bg-transparent md:p-8 lg:px-10"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -415,7 +427,7 @@ function TicketCard({
             {t('tables:seat.label', { seat: ticket.seat })}
             {ticket.course > 0 && ` · ${courseLabel(t, ticket.course)}`}
           </p>
-          <h2 className="text-[clamp(30px,3.6vw,40px)] leading-none font-bold tracking-[-0.035em]">
+          <h2 className="mt-1 text-[clamp(30px,4.2vw,52px)] leading-none font-semibold tracking-[-0.04em]">
             {ticket.dishName}
           </h2>
         </div>
@@ -433,10 +445,10 @@ function TicketCard({
         {ticket.allergies.map((a) => (
           <span
             key={a.allergen ?? a.ingredient?.id ?? a.custom}
-            className={`rounded-full px-3 py-1 text-sm font-semibold ${
+            className={`rounded-[10px] px-3.5 py-1.5 text-[15px] font-semibold ${
               a.severity === 'SEVERE'
-                ? 'bg-[var(--pg-out-stop-bg)] text-[var(--pg-out-stop)]'
-                : 'bg-line'
+                ? 'bg-[var(--pg-out-stop-bg)] text-[var(--pg-out-stop)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--pg-out-stop)_45%,transparent)]'
+                : 'bg-[var(--pg-out-warn-bg)] text-[var(--pg-out-warn)]'
             }`}
           >
             {name(a)} · {t(`common:severity.${a.severity}`)}
@@ -464,7 +476,9 @@ function TicketCard({
 
       {toCheck && ticket.checklist.length > 0 && (
         <fieldset className="grid gap-2">
-          <legend className="mb-1 text-[13px] text-soft">{t('kitchen:tickAll')}</legend>
+          <legend className="mb-1.5 text-[12px] font-bold tracking-[0.08em] text-soft uppercase">
+            {t('kitchen:tickAll')}
+          </legend>
           {/* Quick for a cook who checked the plate: still one deliberate tap on "checked" after. */}
           {left > 0 && !ticket.block && (
             <button
@@ -478,13 +492,13 @@ function TicketCard({
           {ticket.checklist.map((item) => (
             <label
               key={item.id}
-              className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-3 text-[17px] leading-snug ${
-                ticked.has(item.id) ? 'bg-[var(--pg-ok-bg)]' : 'bg-bg'
+              className={`flex min-h-16 cursor-pointer items-center gap-4 rounded-2xl px-4 py-3 text-[18px] leading-snug font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] ${
+                ticked.has(item.id) ? 'bg-[var(--pg-ok-bg)]' : 'bg-bg md:bg-card'
               }`}
             >
               <input
                 type="checkbox"
-                className="size-6 accent-[var(--pg-brand)]"
+                className="size-7 shrink-0 accent-[var(--pg-brand)]"
                 checked={ticked.has(item.id)}
                 onChange={() => toggle(item.id)}
               />

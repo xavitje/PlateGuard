@@ -105,8 +105,10 @@ export function TabsLayout() {
 }
 
 const sideLink = (active: boolean) =>
-  `flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[14.5px] no-underline transition-colors duration-150 ${
-    active ? 'bg-brand-soft font-semibold text-brand-ink' : 'text-ink hover:bg-mist active:bg-mist'
+  `flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14.5px] font-semibold no-underline transition-colors duration-150 ${
+    active
+      ? 'bg-brand-soft text-brand-ink'
+      : 'text-soft hover:bg-mist hover:text-ink active:bg-mist'
   }`;
 
 function Sidebar({ places }: { places: Place[] }) {
@@ -126,15 +128,18 @@ function Sidebar({ places }: { places: Place[] }) {
 
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-card px-3 pt-5 pb-3 lg:flex">
-      <Link to="/" className="mb-6 flex items-center gap-2.5 px-2 text-ink no-underline">
+      <Link to="/" className="mb-5 flex items-center gap-2.5 px-2 text-ink no-underline">
         <Logo size={30} />
-        <span className="grid leading-tight">
-          <span className="text-[15.5px] font-semibold tracking-[-0.02em]">PlateGuard</span>
-          {me?.locations[0] && (
-            <span className="truncate text-[12.5px] text-soft">{me.locations[0].name}</span>
-          )}
-        </span>
+        <span className="text-[17px] font-bold tracking-[-0.035em]">PlateGuard</span>
       </Link>
+      {me?.locations[0] && (
+        <p className="mx-1 mb-4 grid gap-0.5 rounded-[12px] bg-mist px-3.5 py-2.5 leading-tight">
+          <span className="text-[11px] font-semibold tracking-[0.06em] text-soft uppercase">
+            {t('admin:nav.restaurant')}
+          </span>
+          <strong className="truncate text-[14px] font-semibold">{me.locations[0].name}</strong>
+        </p>
+      )}
 
       <nav
         aria-label={t('common:mainNav')}
@@ -160,19 +165,21 @@ function Sidebar({ places }: { places: Place[] }) {
       <NavLink
         to="/profile"
         className={({ isActive }) =>
-          `mt-2 flex min-h-12 items-center gap-3 rounded-[12px] px-2 no-underline ${
-            isActive ? 'bg-brand-soft text-brand-ink' : 'text-ink hover:bg-mist'
+          `mt-2 flex min-h-14 items-center gap-3 rounded-[14px] border p-2 no-underline transition-colors duration-150 ${
+            isActive
+              ? 'border-transparent bg-brand-soft text-brand-ink'
+              : 'border-line text-ink hover:bg-mist'
           }`
         }
       >
         <span
           aria-hidden
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-mist text-[12px] font-semibold text-soft"
+          className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-brand-soft text-[12px] font-bold text-brand-ink"
         >
           {initials || <ProfileIcon width={18} height={18} />}
         </span>
         <span className="grid min-w-0 leading-tight">
-          <span className="truncate text-[14px] font-medium">
+          <span className="truncate text-[14px] font-semibold">
             {me?.user.name ?? t('profile:tab')}
           </span>
           <span className="text-[12.5px] text-soft">{t('profile:tab')}</span>
@@ -198,20 +205,20 @@ function AdminGroup({
       <Link
         to="/admin"
         aria-current={open && pathname === '/admin' ? 'page' : undefined}
-        className={`flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[14.5px] no-underline ${
-          open ? 'font-semibold text-ink' : 'text-ink hover:bg-mist'
+        className={`flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14.5px] font-semibold no-underline transition-colors duration-150 ${
+          open ? 'text-ink' : 'text-soft hover:bg-mist hover:text-ink'
         }`}
       >
         <AdminIcon width={20} height={20} className="shrink-0" />
         {label}
       </Link>
-      <ul className="grid gap-0.5">
+      <ul className="ml-[22px] grid gap-0.5 border-l border-line pl-2.5">
         {sections.map((s) => (
           <li key={s.slug}>
             <NavLink
               to={`/admin/${s.slug}`}
               className={({ isActive }) =>
-                `flex min-h-9 items-center rounded-[10px] pr-3 pl-[44px] text-[14px] no-underline transition-colors duration-150 ${
+                `flex min-h-9 items-center rounded-[9px] px-2.5 text-[13.5px] no-underline transition-colors duration-150 ${
                   isActive
                     ? 'bg-brand-soft font-semibold text-brand-ink'
                     : 'text-soft hover:bg-mist hover:text-ink'
