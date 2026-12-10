@@ -130,7 +130,9 @@ function Sidebar({ places }: { places: Place[] }) {
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-card px-3 pt-5 pb-3 lg:flex">
       <Link to="/" className="mb-5 flex items-center gap-2.5 px-2 text-ink no-underline">
         <Logo size={30} />
-        <span className="text-[17px] font-bold tracking-[-0.035em]">PlateGuard</span>
+        <span className="text-[17px] font-bold tracking-[-0.035em]">
+          Plate<span className="text-brand-ink">Guard</span>
+        </span>
       </Link>
       {me?.locations[0] && (
         <p className="mx-1 mb-4 grid gap-0.5 rounded-[12px] bg-mist px-3.5 py-2.5 leading-tight">
