@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { assess, isOverridable, type GuestAllergy, type Severity } from '../src/index.js';
+import {
+  ENGINE_VERSION,
+  assess,
+  isOverridable,
+  type GuestAllergy,
+  type Severity,
+} from '../src/index.js';
 import { component, dish, equipment, ingredient, simple, substitute } from './fixtures.js';
 
 const guest = (allergen: string, severity?: Severity): GuestAllergy[] => [
@@ -416,7 +422,7 @@ describe('audit input', () => {
       dish: d,
       guest: [{ allergen: 'GLUTEN', severity: 'ALLERGY' }, { allergen: 'MILK' }],
     });
-    expect(a.engineVersion).toBe('0.1.0');
+    expect(a.engineVersion).toBe(ENGINE_VERSION);
     expect(a.inputHash).toMatch(/^[0-9a-f]{64}$/);
     expect(b.inputHash).toBe(a.inputHash);
   });

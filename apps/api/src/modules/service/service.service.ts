@@ -8,6 +8,7 @@ import type {
 } from '@plateguard/contracts';
 import {
   assess,
+  isKnownAllergen,
   normalizeLabel,
   type Choice,
   orderAlerts,
@@ -45,9 +46,10 @@ export class ServiceService {
   ) {}
 
   async getMenu(ctx: TenantContext, locationId: string, locale: string): Promise<MenuResponse> {
-    const [dishes, ingredients] = await Promise.all([
+    const [dishes, ingredients, allergyOptions] = await Promise.all([
       this.menu.dishes(ctx, locationId, locale),
       this.menu.ingredients(ctx),
+      this.menu.allergyOptions(ctx, locationId),
     ]);
     const placement = await this.menu.placement(
       ctx,
@@ -61,6 +63,7 @@ export class ServiceService {
         subcategory: placement.get(d.id)?.subcategory ?? null,
       })),
       ingredients,
+      allergyOptions,
     };
   }
 
@@ -176,6 +179,9 @@ export class ServiceService {
     const allergies = [
       ...new Map((input.allergies as GuestAllergy[]).map((a) => [allergyKey(a), a])).values(),
     ];
+    // An allergen code the engine cannot match would read as safe: refuse it.
+    if (allergies.some((a) => a.allergen !== undefined && !isKnownAllergen(a.allergen)))
+      throw new BadRequestException({ code: 'UNKNOWN_ALLERGEN' });
     const ingredientIds = allergies.flatMap((a) => (a.ingredient ? [a.ingredient.id] : []));
     const known = await this.service.knownIngredientIds(ctx, ingredientIds);
     if (ingredientIds.some((id) => !known.has(id)))

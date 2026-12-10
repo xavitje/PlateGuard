@@ -2,7 +2,7 @@ import type { VisitDetail, VisitEvent, VisitPlate } from '@plateguard/contracts'
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { ALLERGEN_NAMES } from '../allergens';
+import { ALLERGEN_NAMES, guestAllergenName } from '../allergens';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { PageHeader } from '../shell/TabsLayout';
 import { Row, Section } from './IncidentsPage';
@@ -258,7 +258,7 @@ function Allergies({ list }: { list: { label: string; severity: string }[] }) {
     <ul className="flex flex-wrap gap-1.5">
       {list.map((a) => (
         <li key={a.label} className="rounded-full bg-mist px-2.5 py-1 text-[13.5px]">
-          {ALLERGEN_NAMES[a.label]?.[lang] ?? a.label} ·{' '}
+          {guestAllergenName(a.label, lang)} ·{' '}
           {t(`common:severity.${a.severity}`, { defaultValue: a.severity })}
         </li>
       ))}

@@ -11,7 +11,8 @@
     "incidents": "Incidents",
     "restaurant": "Restaurant",
     "start": "Get started",
-    "visits": "Visits"
+    "visits": "Visits",
+    "allergies": "Allergies"
   },
   "comingSoon": "This section is built in a later phase.",
   "filter": "Filter",
@@ -43,7 +44,9 @@
     "MENU_IMPORT_NOT_CONFIGURED": "Menu import is not set up yet: the server has no AI key.",
     "MENU_IMPORT_FAILED": "The menu could not be read. Try again, or with a sharper photo.",
     "EMAIL_TAKEN": "This email already belongs to an account. Use another one.",
-    "PLAN_LOCATION_LIMIT": "Your plan has no room for another location. More locations come with a paid plan."
+    "PLAN_LOCATION_LIMIT": "Your plan has no room for another location. More locations come with a paid plan.",
+    "UNKNOWN_ALLERGEN": "One of the allergens is unknown. Reload and try again.",
+    "DUPLICATE_ID": "Two allergies have the same key. Reload and try again."
   },
   "fields": {
     "name": "Name",
@@ -611,5 +614,24 @@
     "no": "no",
     "removed": "(removed after 24 hours)",
     "viewVisit": "See the whole visit"
+  },
+  "allergies": {
+    "intro": "What waiters pick for a guest. Every restaurant has the full list of allergies and intolerances that occur in the Netherlands; it cannot be removed. Here you choose which ones show as buttons, and add your own allergies to the list.",
+    "quickTitle": "Shown to waiters by default",
+    "quickIntro": "These show as buttons at every seat, in this order. The rest are in the list below them. At most {max}.",
+    "preview": "What waiters see",
+    "noQuick": "No buttons: waiters pick everything from the list.",
+    "ownTitle": "Your own allergies in the list",
+    "ownIntro": "Does an allergy come up often here and is it not in the list? Add it. Waiters can always type something themselves too.",
+    "name": "Name as waiters see it",
+    "nameHint": "For example Coriander or Rye allergy",
+    "duplicate": "This name is already in the list.",
+    "avoid": "What must the kitchen avoid?",
+    "avoidHint": "Pick an allergen from the recipes and PlateGuard checks every dish automatically. If it is not in the recipes, the kitchen checks it by hand.",
+    "byHand": "Not in the recipes: the kitchen checks by hand",
+    "matchedAs": "Checked as {allergen}",
+    "add": "Add to the list",
+    "remove": "Remove {name} from the list",
+    "saved": "Saved. Waiters see it the next time the app loads."
   }
 }

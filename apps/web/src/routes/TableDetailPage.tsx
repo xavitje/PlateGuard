@@ -14,7 +14,14 @@ import { ChevronLeft, Plus } from '../components/icons';
 import { IncidentReport } from '../components/IncidentReport';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { SeveritySegment } from '../components/SeveritySegment';
-import { ALLERGEN_NAMES, QUICK_ALLERGENS } from '../allergens';
+import {
+  allergyChoices,
+  guestAllergenName,
+  quickChoices,
+  shortName,
+  type AllergyChoice,
+  type OptionGroup,
+} from '../allergens';
 import { useMenu, useTable, useTableWrite } from '../service/ServiceProvider';
 
 const keyOf = (a: GuestAllergy) =>
@@ -59,7 +66,7 @@ export function TableDetailPage() {
       ? a.custom
       : a.ingredient !== undefined
         ? a.ingredient.name
-        : (ALLERGEN_NAMES[a.allergen]?.[lang] ?? a.allergen);
+        : guestAllergenName(a.allergen, lang);
 
   const update = (next: GuestAllergy[]) =>
     write.mutate({ kind: 'seat', seat, body: { allergies: next, noAllergy: false } });
@@ -70,6 +77,15 @@ export function TableDetailPage() {
   const setSeverity = (key: string, severity: Severity) =>
     update(current.map((c) => (keyOf(c) === key ? { ...c, severity } : c)));
   const remove = (key: string) => update(current.filter((c) => keyOf(c) !== key));
+
+  const allergyOptions = menu.data?.allergyOptions;
+  const chosen = (c: AllergyChoice) => current.some((a) => keyOf(a) === keyOf(c.allergy));
+  const quick = quickChoices(allergyOptions, lang).filter((c) => !chosen(c));
+  const choices = allergyChoices(allergyOptions, lang).filter((c) => !chosen(c));
+  const pickChoice = (key: string) => {
+    const c = choices.find((o) => o.key === key);
+    if (c) add(c.allergy);
+  };
 
   const typed = customText.trim();
   const suggestions = useMemo(
@@ -204,24 +220,53 @@ export function TableDetailPage() {
               );
             })}
             <div className="flex flex-wrap gap-1.5 pt-2.5 pb-3">
-              {QUICK_ALLERGENS.filter((code) => !current.some((c) => c.allergen === code)).map(
-                (code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => add({ allergen: code, severity: 'SEVERE' })}
-                    className="press min-h-9 rounded-full bg-mist px-3 text-[13px] font-medium"
-                  >
-                    + {ALLERGEN_NAMES[code]?.[lang] ?? code}
-                  </button>
-                ),
-              )}
+              {quick.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => add(c.allergy)}
+                  className="press min-h-9 rounded-full bg-mist px-3 text-[13px] font-medium"
+                >
+                  + {shortName(c.name)}
+                </button>
+              ))}
+            </div>
+            <div className="pb-3">
+              <label className="sr-only" htmlFor="more-allergies">
+                {t('tables:moreAllergies')}
+              </label>
+              {/* Picking adds it at once; the select always shows its prompt again. */}
+              <select
+                id="more-allergies"
+                value=""
+                onChange={(e) => pickChoice(e.target.value)}
+                className="min-h-11 w-full rounded-full border border-line bg-bg px-3.5 text-base text-soft"
+              >
+                <option value="">{t('tables:moreAllergies')}</option>
+                {(['recipes', 'own', 'byHand'] as OptionGroup[]).map((group) => {
+                  const inGroup = choices
+                    .filter((c) => c.group === group)
+                    .sort((a, b) => a.name.localeCompare(b.name, lang));
+                  return inGroup.length === 0 ? null : (
+                    <optgroup key={group} label={t(`tables:optionGroup.${group}`)}>
+                      {inGroup.map((c) => (
+                        <option key={c.key} value={c.key}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+              </select>
             </div>
             <form onSubmit={submitOther} className="pb-3">
+              <label
+                className="mb-1.5 block px-1 text-[12.5px] font-medium text-soft"
+                htmlFor="custom-allergy"
+              >
+                {t('tables:addCustom')}
+              </label>
               <div className="flex gap-2">
-                <label className="sr-only" htmlFor="custom-allergy">
-                  {t('tables:addCustom')}
-                </label>
                 <input
                   id="custom-allergy"
                   value={customText}
@@ -236,12 +281,6 @@ export function TableDetailPage() {
                   aria-controls="ingredient-suggestions"
                   className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-bg px-3.5 text-base"
                 />
-                {!typed && (
-                  <span className="inline-flex min-h-10 items-center gap-1 rounded-full bg-mist px-3.5 text-[13px] font-semibold text-soft">
-                    <Plus width={16} height={16} />
-                    {t('tables:addCustom')}
-                  </span>
-                )}
               </div>
               {typed && (
                 <ul

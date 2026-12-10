@@ -10,9 +10,9 @@
   },
   "askAllergies": "Ask: any allergies or dietary needs?",
   "noAllergy": "No allergy",
-  "addAllergenHint": "New allergens start as Severe",
+  "addAllergenHint": "Allergies start as Severe, intolerances as Intolerance. Change it after talking to the guest.",
   "menuForSeat": "Menu for seat {seat}",
-  "addCustom": "Other allergy",
+  "addCustom": "Not in the list? Type it yourself",
   "customPlaceholder": "For example tomato or sunflower oil",
   "customHint": "Not in the recipe data: the kitchen checks it by hand",
   "suggestions": "Ingredients this restaurant uses",
@@ -73,5 +73,11 @@
     "verdict": "For this guest",
     "instead": "Adjust the dish",
     "omitNotEnough": "Leaving it off is not enough for a severe allergy, unless that part is made separately (set in Recipes)."
+  },
+  "moreAllergies": "Pick another allergy or intolerance…",
+  "optionGroup": {
+    "recipes": "Checked against the recipes",
+    "own": "Added by this restaurant",
+    "byHand": "Other: the kitchen checks by hand"
   }
 }

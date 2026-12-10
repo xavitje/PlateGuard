@@ -330,3 +330,27 @@ export interface OrgLocationsResponse {
   maxLocations: number | null;
   locations: OrgLocation[];
 }
+
+/**
+ * The waiters' allergy list at a location. Every restaurant has the built-in list (ALLERGY_OPTIONS
+ * in the app). The owner picks which ones are quick picks, and adds their own to the dropdown.
+ */
+export const OwnAllergyOptionZ = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+  name: z.string().trim().min(1).max(60),
+  /** What the kitchen must avoid, matched against the recipes. Null: not in the recipes, so checked by hand. */
+  allergen: AllergenCodeZ.nullable(),
+});
+export type OwnAllergyOption = z.infer<typeof OwnAllergyOptionZ>;
+
+export const AllergyOptionsZ = z.strictObject({
+  /** Option keys shown as quick picks, in order. Null: the app's defaults. */
+  quick: z.array(z.string().min(1).max(60)).max(16).nullable(),
+  own: z.array(OwnAllergyOptionZ).max(100),
+});
+export type AllergyOptions = z.infer<typeof AllergyOptionsZ>;
+
+/** Reads the stored list; anything missing or unreadable falls back to the defaults. */
+export function readAllergyOptions(stored: unknown): AllergyOptions {
+  return AllergyOptionsZ.safeParse(stored).data ?? { quick: null, own: [] };
+}

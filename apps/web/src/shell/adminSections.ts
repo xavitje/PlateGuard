@@ -6,6 +6,7 @@ export const ADMIN_SECTIONS: { slug: string; key: string; permission?: Permissio
   { slug: 'restaurant', key: 'admin:nav.restaurant', permission: 'org.locations.manage' },
   { slug: 'recipes', key: 'admin:nav.recipes', permission: 'menu.edit' },
   { slug: 'menus', key: 'admin:nav.menus', permission: 'menu.edit' },
+  { slug: 'allergies', key: 'admin:nav.allergies', permission: 'menu.edit' },
   { slug: 'floor-plan', key: 'admin:nav.floorPlan', permission: 'floorplan.edit' },
   { slug: 'staff', key: 'admin:nav.staff', permission: 'staff.manage' },
   { slug: 'integrations', key: 'admin:nav.integrations', permission: 'integrations.manage' },

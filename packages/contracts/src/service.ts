@@ -10,6 +10,7 @@ import type {
 } from '@plateguard/domain';
 import { z } from 'zod';
 import { GuestAllergyZ, IdZ } from './common.js';
+import type { AllergyOptions } from './admin.js';
 
 /** PUT /locations/:locationId/tables/:label/seats/:seat */
 export const SeatUpdateZ = z.strictObject({
@@ -96,6 +97,8 @@ export interface MenuResponse {
   dishes: MenuDish[];
   /** Every ingredient the organization uses, for the "Other allergy" search. */
   ingredients: SearchableIngredient[];
+  /** The location's quick picks and its own additions to the allergy list. */
+  allergyOptions: AllergyOptions;
 }
 
 export interface OrderLineResponse {

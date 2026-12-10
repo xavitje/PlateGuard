@@ -6,7 +6,7 @@ import type {
   MenuDraftResponse,
   MenuVersionSummary,
 } from '@plateguard/contracts';
-import type { Component, ResolvedDish } from '@plateguard/domain';
+import { DEFAULT_TAXONOMY, type Component, type ResolvedDish } from '@plateguard/domain';
 import { ALLERGEN_NAMES } from '../allergens';
 import { ApiError, type AdminClient } from './client';
 import type { createMemorySetup } from './memory-setup';
@@ -27,6 +27,8 @@ export function createMemoryAdmin(
   | keyof Setup
   | 'settings'
   | 'saveSettings'
+  | 'allergyOptions'
+  | 'saveAllergyOptions'
   | 'profile'
   | 'saveProfile'
   | 'locations'
@@ -141,10 +143,10 @@ export function createMemoryAdmin(
 
   return {
     allergens: async (_, locale) =>
-      Object.entries(ALLERGEN_NAMES).map(([code, names]) => ({
+      Object.entries(DEFAULT_TAXONOMY).map(([code, parent]) => ({
         code,
-        parent: code.includes('_') ? code.split('_')[0]! : null,
-        name: locale === 'nl' ? names.nl : names.en,
+        parent,
+        name: ALLERGEN_NAMES[code]?.[locale === 'nl' ? 'nl' : 'en'] ?? code,
       })),
     ingredients: async () => [...ingredients.values()].map(usedIn),
     saveIngredient: async (_, existing, body) => {

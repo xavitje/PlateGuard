@@ -7,6 +7,7 @@
 import {
   DEFAULT_TAXONOMY,
   allergenMatches,
+  isKnownAllergen,
   type AllergenCode,
   type AllergenTaxonomy,
 } from './allergens.js';
@@ -29,7 +30,8 @@ import {
   type Severity,
 } from './types.js';
 
-export const ENGINE_VERSION = '0.1.0';
+/** 0.2.0: conditions (coeliac disease, lactose intolerance), spelt and khorasan under wheat, unknown codes checked by hand. */
+export const ENGINE_VERSION = '0.2.0';
 
 type Level = 'none' | 'traces' | 'contains';
 
@@ -443,7 +445,15 @@ function assessCustom(custom: CustomAllergy, served: Component[]): AllergyResult
 export function assess(input: AssessInput, options: EngineOptions = {}): Assessment {
   const engineVersion = input.engineVersion ?? ENGINE_VERSION;
   const taxonomy = options.taxonomy ?? DEFAULT_TAXONOMY;
-  const guest = normalizeGuest(input.guest);
+  // Fail-safe: a code the engine cannot match (a typo, an allergen it does not know) would find
+  // nothing and read as safe. It becomes a check by hand instead.
+  const guest = normalizeGuest(
+    input.guest.map((g) =>
+      g.allergen !== undefined && !isKnownAllergen(g.allergen, taxonomy)
+        ? { custom: g.allergen, severity: g.severity }
+        : g,
+    ),
+  );
   const choices = input.choices ?? [];
   const ctx: Ctx = { allergies: guest.known, taxonomy, choices };
   // Without picks the hash stays what it was, so earlier plates still verify.

@@ -179,6 +179,9 @@ model Location {
   defaultLocale  String       @default("en") @map("default_locale")
   kitchenLocale  String       @default("en") @map("kitchen_locale")
   guestLocales   String[]     @default(["en", "nl"]) @map("guest_locales")
+  /// The waiters' allergy list: quick picks and the restaurant's own additions (AllergyOptionsZ).
+  /// Null means the app's defaults.
+  allergyOptions Json?        @map("allergy_options")
   createdAt      DateTime     @default(now()) @map("created_at")
 
   organization  Organization     @relation(fields: [organizationId], references: [id])
@@ -318,6 +321,9 @@ model Allergen {
   parentCode     String? @map("parent_code")
   organizationId String? @map("organization_id") @db.Uuid
   isEu14         Boolean @default(false) @map("is_eu14")
+  /// A guest condition (coeliac disease, lactose intolerance): parentCode is the allergen it stands
+  /// for. For waiters only, never on an ingredient.
+  isCondition    Boolean @default(false) @map("is_condition")
 
   parent       Allergen?             @relation("AllergenTree", fields: [parentCode], references: [code])
   children     Allergen[]            @relation("AllergenTree")

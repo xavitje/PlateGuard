@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
 import { loadDishes, type TenantContext } from '@plateguard/db';
 import type { ResolvedDish, SearchableIngredient } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
@@ -82,5 +83,17 @@ export class MenuRepository {
         })
       ).map((i) => ({ id: i.id, name: i.name, synonyms: i.synonyms })),
     );
+  }
+
+  /** The location's quick picks and own additions to the waiters' allergy list. */
+  allergyOptions(ctx: TenantContext, locationId: string): Promise<AllergyOptions> {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      // Another organization's location is invisible here: it gets the defaults, like an empty menu.
+      const l = await tx.location.findUnique({
+        where: { id: locationId },
+        select: { allergyOptions: true },
+      });
+      return readAllergyOptions(l?.allergyOptions);
+    });
   }
 }

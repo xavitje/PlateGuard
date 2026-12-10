@@ -19,13 +19,19 @@ const DEMO_OWNER = '00000000-0000-4000-8000-000000000100';
 const DEMO_WAITER = '00000000-0000-4000-8000-000000000101';
 
 async function seedAllergens() {
-  // Parents first, so subtypes can reference them.
-  const ordered = [...ALLERGEN_NAMES].sort((a, b) => Number(!!a.parent) - Number(!!b.parent));
+  // Parents first, so subtypes can reference them: depth in the tree, then the list order.
+  const parentOf = new Map(ALLERGEN_NAMES.map((a) => [a.code, a.parent]));
+  const depth = (code: string): number => {
+    const p = parentOf.get(code);
+    return p ? 1 + depth(p) : 0;
+  };
+  const ordered = [...ALLERGEN_NAMES].sort((a, b) => depth(a.code) - depth(b.code));
   for (const a of ordered) {
+    const row = { parentCode: a.parent ?? null, isEu14: !a.condition, isCondition: !!a.condition };
     await prisma.allergen.upsert({
       where: { code: a.code },
-      update: { parentCode: a.parent ?? null, isEu14: true },
-      create: { code: a.code, parentCode: a.parent ?? null, isEu14: true },
+      update: row,
+      create: { code: a.code, ...row },
     });
     for (const [locale, name] of Object.entries(a.names)) {
       await prisma.allergenTranslation.upsert({

@@ -10,9 +10,9 @@
   },
   "askAllergies": "Vraag: allergie of dieetwens?",
   "noAllergy": "Geen allergie",
-  "addAllergenHint": "Nieuwe allergenen staan op Ernstig",
+  "addAllergenHint": "Allergieën starten op Ernstig, intoleranties op Intolerantie. Pas het aan na overleg met de gast.",
   "menuForSeat": "Kaart voor stoel {seat}",
-  "addCustom": "Andere allergie",
+  "addCustom": "Staat er niet tussen? Typ hem zelf",
   "customPlaceholder": "Bijvoorbeeld tomaat of zonnebloemolie",
   "customHint": "Staat niet in de receptuur: de keuken controleert het met de hand",
   "suggestions": "Ingrediënten die dit restaurant gebruikt",
@@ -73,5 +73,11 @@
     "verdict": "Zo voor deze gast",
     "instead": "Gerecht aanpassen",
     "omitNotEnough": "Weglaten is niet genoeg bij een ernstige allergie, tenzij het onderdeel apart wordt bereid (in te stellen bij Receptuur)."
+  },
+  "moreAllergies": "Andere allergie of intolerantie kiezen…",
+  "optionGroup": {
+    "recipes": "Gecontroleerd tegen de receptuur",
+    "own": "Toegevoegd door dit restaurant",
+    "byHand": "Overig: de keuken controleert met de hand"
   }
 }

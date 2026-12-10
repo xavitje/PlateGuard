@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { EU14 } from '@plateguard/domain';
-import { ALLERGEN_NAMES } from '../allergens';
+import { guestAllergenName } from '../allergens';
 import { ApiError } from '../api/client';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { useAdmin, useAdminSave } from './hooks';
@@ -637,7 +637,7 @@ function EventRow({ event: e, time }: { event: PosEvent; time: string }) {
 function useAllergenName() {
   const { i18n } = useTranslation();
   const lang = i18n.language.startsWith('nl') ? 'nl' : 'en';
-  return (code: string) => ALLERGEN_NAMES[code]?.[lang] ?? code;
+  return (code: string) => guestAllergenName(code, lang);
 }
 
 /** The till's buttons, and which allergy each one means. */

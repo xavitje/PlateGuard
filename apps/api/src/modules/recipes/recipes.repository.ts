@@ -9,7 +9,8 @@ import type {
   IngredientInput,
   IngredientResponse,
 } from '@plateguard/contracts';
-import { loadDishes, type Prisma, type TenantContext, type TenantTx } from '@plateguard/db';
+import { readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
+import { audit, loadDishes, type Prisma, type TenantContext, type TenantTx } from '@plateguard/db';
 import type { ResolvedDish } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
 
@@ -34,7 +35,9 @@ export class RecipesRepository {
 
   allergens(ctx: TenantContext, locale: string) {
     return this.tx(ctx, async (tx) => {
+      // Conditions (coeliac disease, lactose intolerance) are for guests, never on an ingredient.
       const rows = await tx.allergen.findMany({
+        where: { isCondition: false },
         include: { translations: { where: { locale: { in: [locale, 'en'] } } } },
         orderBy: { code: 'asc' },
       });
@@ -46,6 +49,39 @@ export class RecipesRepository {
           a.translations.find((t) => t.locale === 'en')?.name ??
           a.code,
       }));
+    });
+  }
+
+  // ── The waiters' allergy list ──
+
+  allergyOptions(ctx: TenantContext, locationId: string): Promise<AllergyOptions> {
+    return this.tx(ctx, async (tx) =>
+      readAllergyOptions(
+        (
+          await tx.location.findUniqueOrThrow({
+            where: { id: locationId },
+            select: { allergyOptions: true },
+          })
+        ).allergyOptions,
+      ),
+    );
+  }
+
+  saveAllergyOptions(
+    ctx: TenantContext,
+    locationId: string,
+    options: AllergyOptions,
+  ): Promise<AllergyOptions> {
+    return this.tx(ctx, async (tx) => {
+      await tx.location.update({ where: { id: locationId }, data: { allergyOptions: options } });
+      await audit(tx, ctx, {
+        locationId,
+        type: 'location.allergy_options_set',
+        entity: 'location',
+        entityId: locationId,
+        payload: options,
+      });
+      return options;
     });
   }
 
