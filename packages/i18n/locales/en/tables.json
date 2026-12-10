@@ -79,5 +79,15 @@
     "recipes": "Checked against the recipes",
     "own": "Added by this restaurant",
     "byHand": "Other: the kitchen checks by hand"
+  },
+  "info": {
+    "examples": "Often found in",
+    "note": "Examples, not a complete list. In doubt? Ask the kitchen.",
+    "add": "Add to this seat",
+    "close": "Close",
+    "open": "About {name}",
+    "guide": "What does each allergy mean?",
+    "guideTitle": "Allergies explained",
+    "longPress": "Or hold a button down."
   }
 }
