@@ -88,8 +88,19 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
   });
 
   it('never offers a guest condition as an ingredient allergen', async () => {
+    // The test database may not be seeded: make sure both kinds of row exist.
+    await db.allergen.upsert({
+      where: { code: 'GLUTEN' },
+      update: {},
+      create: { code: 'GLUTEN', isEu14: true },
+    });
+    await db.allergen.upsert({
+      where: { code: 'COELIAC' },
+      update: {},
+      create: { code: 'COELIAC', parentCode: 'GLUTEN', isCondition: true },
+    });
     const codes = (await recipes.allergens(ctx, 'nl')).map((a) => a.code);
-    expect(codes).toContain('GLUTEN_SPELT');
+    expect(codes).toContain('GLUTEN');
     expect(codes).not.toContain('COELIAC');
   });
 
