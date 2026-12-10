@@ -5,6 +5,7 @@ import type {
   LocationProfile,
   NewLocation,
   OrgLocationsResponse,
+  AllergyOptions,
   LocationSettings,
   AdminFloor,
   FloorDraft,
@@ -103,6 +104,9 @@ export interface AdminClient {
   linkStaff(location: string, id: string, body: StaffLink): Promise<StaffMember[]>;
   settings(location: string): Promise<LocationSettings>;
   saveSettings(location: string, body: LocationSettings): Promise<void>;
+  /** The waiters' allergy list: quick picks and the restaurant's own additions. */
+  allergyOptions(location: string): Promise<AllergyOptions>;
+  saveAllergyOptions(location: string, body: AllergyOptions): Promise<AllergyOptions>;
   /** The restaurant's name, address and photo. Owner only. */
   profile(location: string): Promise<LocationProfile>;
   saveProfile(location: string, body: LocationProfile): Promise<LocationProfile>;
@@ -280,6 +284,8 @@ export function createHttpClient(
       linkStaff: (l, id, body) => call(adm(l, `staff/${id}/link`), { method: 'POST', body }),
       settings: (l) => call(adm(l, 'settings')),
       saveSettings: (l, body) => call(adm(l, 'settings'), { method: 'PUT', body }),
+      allergyOptions: (l) => call(adm(l, 'allergy-options')),
+      saveAllergyOptions: (l, body) => call(adm(l, 'allergy-options'), { method: 'PUT', body }),
       profile: (l) => call(adm(l, 'profile')),
       saveProfile: (l, body) => call(adm(l, 'profile'), { method: 'PUT', body }),
       locations: (l) => call(adm(l, 'locations')),

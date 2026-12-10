@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type {
+  AllergyOptions,
   ComponentInput,
   DishInput,
   IngredientInput,
@@ -12,7 +13,15 @@ import type {
   MenuVersionSummary,
   PublishWarning,
 } from '@plateguard/contracts';
-import { can, type Component, type Principal, type ResolvedDish } from '@plateguard/domain';
+import {
+  ALLERGY_OPTIONS,
+  can,
+  isKnownAllergen,
+  ownOptionKey,
+  type Component,
+  type Principal,
+  type ResolvedDish,
+} from '@plateguard/domain';
 import type { TenantContext } from '../auth/permissions.js';
 import { RecipesRepository, type MenuSnapshot } from './recipes.repository.js';
 
@@ -63,6 +72,23 @@ export function makesCycle(graph: Map<string, string[]>, parent: string, childre
 @Injectable()
 export class RecipesService {
   constructor(private readonly repo: RecipesRepository) {}
+
+  allergyOptions(ctx: TenantContext, locationId: string) {
+    return this.repo.allergyOptions(ctx, locationId);
+  }
+
+  /** Own options must point at an allergen the engine matches, or at none (checked by hand). */
+  async saveAllergyOptions(ctx: TenantContext, locationId: string, input: AllergyOptions) {
+    const own = input.own.map((o) => ({ ...o, name: o.name.trim() }));
+    if (own.some((o) => o.allergen !== null && !isKnownAllergen(o.allergen)))
+      throw new BadRequestException({ code: 'UNKNOWN_ALLERGEN' });
+    const ids = own.map((o) => o.id);
+    if (new Set(ids).size !== ids.length) throw new BadRequestException({ code: 'DUPLICATE_ID' });
+    const keys = new Set([...ALLERGY_OPTIONS.map((o) => o.key), ...ids.map(ownOptionKey)]);
+    // A quick pick of an option that was removed just drops out.
+    const quick = input.quick && [...new Set(input.quick.filter((k) => keys.has(k)))];
+    return this.repo.saveAllergyOptions(ctx, locationId, { quick, own });
+  }
 
   allergens(ctx: TenantContext, locale: string) {
     return this.repo.allergens(ctx, locale);

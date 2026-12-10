@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { ALLERGEN_NAMES } from '../allergens';
+import { guestAllergenName } from '../allergens';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { useAdminSave } from './hooks';
 import { button, Field, input, MasterDetail, primary, SaveError } from './ui';
@@ -153,7 +153,7 @@ function Incident({ id }: { id: string }) {
           <ul className="flex flex-wrap gap-1.5">
             {s.allergies.map((a) => (
               <li key={a.label} className="rounded-full bg-mist px-2.5 py-1 text-[13.5px]">
-                {ALLERGEN_NAMES[a.label]?.[locale] ?? a.label} ·{' '}
+                {guestAllergenName(a.label, locale)} ·{' '}
                 {t(`common:severity.${a.severity}`, { defaultValue: a.severity })}
               </li>
             ))}

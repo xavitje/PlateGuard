@@ -17,7 +17,8 @@ const TERMS: Record<string, AllergenCode[]> = {};
 const add = (code: AllergenCode | AllergenCode[], ...words: string[]) => {
   for (const w of words) TERMS[w] = Array.isArray(code) ? code : [code];
 };
-add('GLUTEN', 'gluten', 'tarwe', 'wheat', 'coeliakie', 'celiac', 'coeliac');
+add('GLUTEN', 'gluten', 'tarwe', 'wheat');
+add('COELIAC', 'coeliakie', 'celiac', 'coeliac', 'celiakie');
 add('CRUSTACEANS', 'schaaldier', 'schaaldieren', 'garnaal', 'garnalen', 'kreeft', 'krab');
 add('CRUSTACEANS', 'crustacean', 'crustaceans', 'shrimp', 'prawn', 'prawns', 'crab', 'lobster');
 add('EGGS', 'ei', 'eieren', 'egg', 'eggs');
@@ -32,7 +33,9 @@ add('NUTS_PISTACHIO', 'pistache', 'pistaches', 'pistachio', 'pistachios');
 add('NUTS_PECAN', 'pecan', 'pecans', 'pecannoot', 'pecannoten');
 add('NUTS_MACADAMIA', 'macadamia', 'macadamias');
 add('NUTS_BRAZIL', 'paranoot', 'paranoten');
-add('MILK', 'melk', 'koemelk', 'zuivel', 'lactose', 'milk', 'dairy');
+// "Melk" can be an allergy or a lactose intolerance: milk covers both, the waiter can narrow it.
+add('MILK', 'melk', 'koemelk', 'zuivel', 'milk', 'dairy');
+add('LACTOSE_INTOLERANCE', 'lactose', 'lactosevrij');
 add('SOYBEANS', 'soja', 'soy', 'soya');
 add('CELERY', 'selderij', 'selderie', 'bleekselderij', 'knolselderij', 'celery', 'celeriac');
 add('MUSTARD', 'mosterd', 'mustard');

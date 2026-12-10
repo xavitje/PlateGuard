@@ -156,6 +156,28 @@ describe.skipIf(!hasDb)('service flow', () => {
     ).rejects.toThrow();
   });
 
+  it('refuses an allergen code the engine cannot match, and keeps a condition as recorded', async () => {
+    const seat = (allergen: string) =>
+      service.saveSeat(
+        ctx,
+        loc,
+        '4',
+        2,
+        { allergies: [{ allergen, severity: 'SEVERE' }], noAllergy: false },
+        user,
+      );
+    await expect(seat('KIWI')).rejects.toMatchObject({ response: { code: 'UNKNOWN_ALLERGEN' } });
+    const table = await seat('COELIAC');
+    expect(table.bySeat.find((s) => s.seat === 2)?.allergies).toEqual([
+      { allergen: 'COELIAC', severity: 'SEVERE' },
+    ]);
+    expect((await service.getMenu(ctx, loc, 'en')).allergyOptions).toEqual({
+      quick: null,
+      own: [],
+    });
+    await service.saveSeat(ctx, loc, '4', 2, { allergies: [], noAllergy: false }, user);
+  });
+
   it("judges the plate with the waiter's picks and keeps them on the order", async () => {
     await db.component.update({ where: { id: croutonsId }, data: { omittable: true } });
     await service.saveSeat(

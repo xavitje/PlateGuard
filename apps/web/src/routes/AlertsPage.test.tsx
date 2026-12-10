@@ -41,7 +41,7 @@ describe('AlertsPage', () => {
 
   it('an order at a seat with an allergy adds an alert; the menu alone does not', async () => {
     const router = renderApp('/tables/5');
-    fireEvent.click(await screen.findByRole('button', { name: '+ Gluten' }));
+    fireEvent.click(await screen.findByRole('button', { name: '+ Coeliac disease' }));
     await screen.findByRole('radiogroup');
     await router.navigate('/alerts');
     expect(await screen.findByText('2 open alerts · 2 unread')).toBeTruthy();

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { LocationProfile, OrgLocation } from '@plateguard/contracts';
-import { audit, type TenantTx as Tx } from '@plateguard/db';
+import { audit, Prisma, type TenantTx as Tx } from '@plateguard/db';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { TenantContext } from '../auth/permissions.js';
@@ -55,11 +55,14 @@ export class LocationsRepository {
         name: _n,
         address: _a,
         photo: _p,
+        allergyOptions,
         ...settings
       } = await tx.location.findUniqueOrThrow({ where: { id: input.settingsFrom } });
       await tx.location.create({
         data: {
           ...settings,
+          // The new location starts with the same allergy list for its waiters.
+          allergyOptions: allergyOptions ?? Prisma.DbNull,
           id: input.id,
           slug: input.slug,
           name: input.profile.name,

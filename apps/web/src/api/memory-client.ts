@@ -1,4 +1,5 @@
 import type {
+  AllergyOptions,
   AlertResponse,
   KitchenTicketResponse,
   OrgLocation,
@@ -64,6 +65,7 @@ export function createMemoryClient(
   const state: DemoService = structuredClone(seed);
   let nextId = 1;
   let passCheck = false;
+  let allergyOptions: AllergyOptions = { quick: null, own: [] };
   let profile = { name: ME.locations[0]!.name, address: '', photo: '' };
   // The demo restaurant is on a paid plan, so adding a location can be tried.
   let others: OrgLocation[] = [];
@@ -224,6 +226,8 @@ export function createMemoryClient(
       ...createMemoryAdmin(dishes),
       ...createMemorySetup(ME.user.id),
       settings: async () => ({ passCheck }),
+      allergyOptions: async () => allergyOptions,
+      saveAllergyOptions: async (_, body) => (allergyOptions = structuredClone(body)),
       saveSettings: async (_, body) => {
         passCheck = body.passCheck;
       },
@@ -374,6 +378,7 @@ export function createMemoryClient(
         ...(DEMO_PLACEMENT[d.id] ?? { course: 0, category: null, subcategory: null }),
       })),
       ingredients: DEMO_INGREDIENTS,
+      allergyOptions,
     }),
     table: async (_, label) => table(label),
     alerts: async () => alerts(),

@@ -1,11 +1,13 @@
 import { Body, Controller, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 import {
+  AllergyOptionsZ,
   ComponentInputZ,
   DishInputZ,
   EquipmentInputZ,
   IngredientInputZ,
   MenuImportInputZ,
   MenuItemsZ,
+  type AllergyOptions,
   type ComponentInput,
   type DishInput,
   type EquipmentInput,
@@ -37,6 +39,21 @@ export class RecipesController {
     private readonly recipes: RecipesService,
     private readonly menuImport: MenuImportService,
   ) {}
+
+  /** The waiters' allergy list: quick picks and the restaurant's own additions. */
+  @Get('allergy-options')
+  allergyOptions(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
+    return this.recipes.allergyOptions(ctx, locationId);
+  }
+
+  @Put('allergy-options')
+  saveAllergyOptions(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Body(new ZodPipe(AllergyOptionsZ)) body: AllergyOptions,
+  ) {
+    return this.recipes.saveAllergyOptions(ctx, locationId, body);
+  }
 
   @Get('allergens')
   allergens(@Tenant() ctx: TenantContext, @Query('locale', new ZodPipe(LocaleZ)) locale: string) {

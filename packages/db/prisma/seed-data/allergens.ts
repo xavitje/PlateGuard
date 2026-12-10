@@ -6,6 +6,8 @@
 export interface AllergenSeed {
   code: string;
   parent?: string;
+  /** A guest condition: parent is the allergen it stands for (CONDITIONS in @plateguard/domain). */
+  condition?: true;
   names: Record<string, string>;
 }
 
@@ -32,8 +34,12 @@ export const ALLERGEN_NAMES: AllergenSeed[] = [
   { code: 'GLUTEN_RYE', parent: 'GLUTEN', names: { en: 'Rye', nl: 'Rogge' } },
   { code: 'GLUTEN_BARLEY', parent: 'GLUTEN', names: { en: 'Barley', nl: 'Gerst' } },
   { code: 'GLUTEN_OATS', parent: 'GLUTEN', names: { en: 'Oats', nl: 'Haver' } },
-  { code: 'GLUTEN_SPELT', parent: 'GLUTEN', names: { en: 'Spelt', nl: 'Spelt' } },
-  { code: 'GLUTEN_KAMUT', parent: 'GLUTEN', names: { en: 'Kamut', nl: 'Kamut' } },
+  { code: 'GLUTEN_SPELT', parent: 'GLUTEN_WHEAT', names: { en: 'Spelt', nl: 'Spelt' } },
+  {
+    code: 'GLUTEN_KAMUT',
+    parent: 'GLUTEN_WHEAT',
+    names: { en: 'Khorasan wheat (kamut)', nl: 'Khorasantarwe (kamut)' },
+  },
   { code: 'NUTS_ALMOND', parent: 'NUTS', names: { en: 'Almond', nl: 'Amandel' } },
   { code: 'NUTS_HAZELNUT', parent: 'NUTS', names: { en: 'Hazelnut', nl: 'Hazelnoot' } },
   { code: 'NUTS_WALNUT', parent: 'NUTS', names: { en: 'Walnut', nl: 'Walnoot' } },
@@ -42,4 +48,30 @@ export const ALLERGEN_NAMES: AllergenSeed[] = [
   { code: 'NUTS_BRAZIL', parent: 'NUTS', names: { en: 'Brazil nut', nl: 'Paranoot' } },
   { code: 'NUTS_PISTACHIO', parent: 'NUTS', names: { en: 'Pistachio', nl: 'Pistachenoot' } },
   { code: 'NUTS_MACADAMIA', parent: 'NUTS', names: { en: 'Macadamia', nl: 'Macadamianoot' } },
+
+  // Guest conditions: what the waiter records. Matched as the allergen they stand for.
+  {
+    code: 'COELIAC',
+    parent: 'GLUTEN',
+    condition: true,
+    names: { en: 'Coeliac disease', nl: 'Coeliakie' },
+  },
+  {
+    code: 'GLUTEN_SENSITIVITY',
+    parent: 'GLUTEN',
+    condition: true,
+    names: { en: 'Gluten sensitivity (non-coeliac)', nl: 'Glutensensitiviteit (geen coeliakie)' },
+  },
+  {
+    code: 'COW_MILK_ALLERGY',
+    parent: 'MILK',
+    condition: true,
+    names: { en: "Cow's milk allergy", nl: 'Koemelkallergie' },
+  },
+  {
+    code: 'LACTOSE_INTOLERANCE',
+    parent: 'MILK',
+    condition: true,
+    names: { en: 'Lactose intolerance', nl: 'Lactose-intolerantie' },
+  },
 ];

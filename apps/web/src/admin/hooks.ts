@@ -15,6 +15,7 @@ type Reads =
   | 'staff'
   | 'staffCandidates'
   | 'settings'
+  | 'allergyOptions'
   | 'profile'
   | 'locations'
   | 'printers'

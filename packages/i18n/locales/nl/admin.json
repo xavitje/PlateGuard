@@ -11,7 +11,8 @@
     "incidents": "Incidenten",
     "restaurant": "Restaurant",
     "start": "Aan de slag",
-    "visits": "Bezoeken"
+    "visits": "Bezoeken",
+    "allergies": "Allergieën"
   },
   "comingSoon": "Dit onderdeel komt in een latere fase.",
   "filter": "Filteren",
@@ -43,7 +44,9 @@
     "MENU_IMPORT_NOT_CONFIGURED": "Menu importeren is nog niet ingesteld: de server heeft geen AI-sleutel.",
     "MENU_IMPORT_FAILED": "De menukaart kon niet worden gelezen. Probeer het opnieuw, of met een scherpere foto.",
     "EMAIL_TAKEN": "Dit e-mailadres hoort al bij een account. Gebruik een ander.",
-    "PLAN_LOCATION_LIMIT": "Je plan heeft geen ruimte voor nog een locatie. Meer locaties kan met een betaald plan."
+    "PLAN_LOCATION_LIMIT": "Je plan heeft geen ruimte voor nog een locatie. Meer locaties kan met een betaald plan.",
+    "UNKNOWN_ALLERGEN": "Een van de allergenen is onbekend. Laad opnieuw en probeer het nog eens.",
+    "DUPLICATE_ID": "Twee allergieën hebben dezelfde sleutel. Laad opnieuw en probeer het nog eens."
   },
   "fields": {
     "name": "Naam",
@@ -611,5 +614,24 @@
     "no": "nee",
     "removed": "(verwijderd na 24 uur)",
     "viewVisit": "Hele bezoek bekijken"
+  },
+  "allergies": {
+    "intro": "Wat de bediening kiest bij een gast. Elk restaurant heeft de volledige lijst van allergieën en intoleranties die in Nederland voorkomen; die kan niet weg. Hier kies je wat standaard als knop zichtbaar is, en voeg je eigen allergieën toe aan de lijst.",
+    "quickTitle": "Standaard zichtbaar voor de bediening",
+    "quickIntro": "Deze staan als knop bij elke stoel, in deze volgorde. De rest staat in de lijst eronder. Maximaal {max}.",
+    "preview": "Zo ziet de bediening het",
+    "noQuick": "Geen knoppen: de bediening kiest alles uit de lijst.",
+    "ownTitle": "Eigen allergieën in de lijst",
+    "ownIntro": "Komt een allergie bij jullie vaak voor en staat hij niet in de lijst? Voeg hem toe. De bediening kan daarnaast altijd zelf iets typen.",
+    "name": "Naam zoals de bediening hem ziet",
+    "nameHint": "Bijvoorbeeld Koriander of Rogge-allergie",
+    "duplicate": "Deze naam staat al in de lijst.",
+    "avoid": "Wat moet de keuken vermijden?",
+    "avoidHint": "Kies een allergeen uit de receptuur, dan controleert PlateGuard elk gerecht automatisch. Staat het niet in de receptuur, dan controleert de keuken het met de hand.",
+    "byHand": "Staat niet in de receptuur: keuken controleert met de hand",
+    "matchedAs": "Gecontroleerd als {allergen}",
+    "add": "Toevoegen aan de lijst",
+    "remove": "{name} uit de lijst halen",
+    "saved": "Opgeslagen. De bediening ziet het bij de volgende keer laden."
   }
 }

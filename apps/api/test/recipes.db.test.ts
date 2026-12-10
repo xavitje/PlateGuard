@@ -63,6 +63,47 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
 
   afterAll(() => prisma.onModuleDestroy());
 
+  it("keeps the waiters' allergy list: own options need a known allergen, removed quick picks drop out", async () => {
+    expect(await recipes.allergyOptions(ctx, loc)).toEqual({ quick: null, own: [] });
+    await expect(
+      recipes.saveAllergyOptions(ctx, loc, {
+        quick: null,
+        own: [{ id: 'a', name: 'Kiwi', allergen: 'KIWI' }],
+      }),
+    ).rejects.toMatchObject({ response: { code: 'UNKNOWN_ALLERGEN' } });
+    const saved = await recipes.saveAllergyOptions(ctx, loc, {
+      quick: ['COELIAC', 'own:rye', 'own:gone', 'NOT_AN_OPTION', 'COELIAC'],
+      own: [
+        { id: 'rye', name: ' Rye allergy ', allergen: 'GLUTEN_RYE' },
+        { id: 'coriander', name: 'Coriander', allergen: null },
+      ],
+    });
+    expect(saved.quick).toEqual(['COELIAC', 'own:rye']);
+    expect(saved.own[0]?.name).toBe('Rye allergy');
+    expect((await service.getMenu(ctx, loc, 'en')).allergyOptions).toEqual(saved);
+    const event = await db.auditEvent.findFirst({
+      where: { entityId: loc, type: 'location.allergy_options_set' },
+    });
+    expect(event?.payload).toMatchObject({ quick: ['COELIAC', 'own:rye'] });
+  });
+
+  it('never offers a guest condition as an ingredient allergen', async () => {
+    // The test database may not be seeded: make sure both kinds of row exist.
+    await db.allergen.upsert({
+      where: { code: 'GLUTEN' },
+      update: {},
+      create: { code: 'GLUTEN', isEu14: true },
+    });
+    await db.allergen.upsert({
+      where: { code: 'COELIAC' },
+      update: {},
+      create: { code: 'COELIAC', parentCode: 'GLUTEN', isCondition: true },
+    });
+    const codes = (await recipes.allergens(ctx, 'nl')).map((a) => a.code);
+    expect(codes).toContain('GLUTEN');
+    expect(codes).not.toContain('COELIAC');
+  });
+
   it('only a role with ingredient.verify can mark an ingredient verified', async () => {
     const input = { name: 'Tomato', synonyms: ['tomaat'], contains: [], mayContain: [] };
     await expect(

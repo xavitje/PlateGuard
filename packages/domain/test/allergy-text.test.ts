@@ -14,7 +14,7 @@ describe('allergiesFromText', () => {
   it('reads free notes in Dutch and English', () => {
     expect(codes('geen noten graag')).toEqual(['NUTS']);
     expect(codes('Zonder ei en zonder sesam')).toEqual(['EGGS', 'SESAME']);
-    expect(codes('lactose intolerant')).toEqual(['MILK']);
+    expect(codes('lactose intolerant')).toEqual(['LACTOSE_INTOLERANCE']);
     expect(codes('severe peanut allergy, no shellfish')).toEqual([
       'PEANUTS',
       'CRUSTACEANS',

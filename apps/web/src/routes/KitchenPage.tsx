@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { useCan } from '../admin/hooks';
-import { ALLERGEN_NAMES } from '../allergens';
+import { guestAllergenName } from '../allergens';
 import { Logo } from '../components/icons';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useKitchen, useKitchenAction, useSession } from '../service/ServiceProvider';
@@ -347,7 +347,7 @@ function useSubjectName() {
   const { i18n } = useTranslation();
   const lang = i18n.language === 'nl' ? 'nl' : 'en';
   return (s: AllergySubject) =>
-    s.custom ?? s.ingredient?.name ?? ALLERGEN_NAMES[s.allergen ?? '']?.[lang] ?? s.allergen ?? '';
+    s.custom ?? s.ingredient?.name ?? (s.allergen ? guestAllergenName(s.allergen, lang) : '');
 }
 
 function ItemLabel({ item }: { item: ChecklistItem }) {
