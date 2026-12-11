@@ -1,8 +1,14 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { AdminFloor, FloorInput, FloorLayout, TableInput } from '@plateguard/contracts';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { TenantContext } from '../auth/permissions.js';
+import { addStarterPlan } from './starter-plan.js';
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
@@ -72,6 +78,16 @@ export class FloorplanRepository {
       await tx.floor.create({
         data: { ...input, locationId, sortOrder: (last?.sortOrder ?? -1) + 1 },
       });
+    });
+    return this.floors(ctx, locationId);
+  }
+
+  /** The starter floors and tables, for a location that has no tables yet. */
+  async starter(ctx: TenantContext, locationId: string) {
+    await this.prisma.forTenant(ctx, async (tx) => {
+      const { defaultLocale } = await tx.location.findUniqueOrThrow({ where: { id: locationId } });
+      if (!(await addStarterPlan(tx, locationId, defaultLocale)))
+        throw new ConflictException({ code: 'TABLES_EXIST' });
     });
     return this.floors(ctx, locationId);
   }

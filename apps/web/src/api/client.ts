@@ -101,6 +101,8 @@ export interface AdminClient {
   allergenCard(location: string, versionId: string, locale: string): Promise<Blob>;
   floors(location: string): Promise<AdminFloor[]>;
   saveFloor(location: string, id: string | null, body: FloorDraft): Promise<AdminFloor[]>;
+  /** A ground floor and a terrace with tables, for a location without tables. */
+  starterFloors(location: string): Promise<AdminFloor[]>;
   orderFloors(location: string, floorIds: string[]): Promise<AdminFloor[]>;
   layoutFloor(location: string, floorId: string, body: FloorLayout): Promise<AdminFloor[]>;
   saveTable(location: string, id: string | null, body: TableDraft): Promise<AdminFloor[]>;
@@ -288,6 +290,7 @@ export function createHttpClient(
         call(adm(l, `menu/versions/${id}/card.pdf?locale=${locale}`), { blob: true }),
       floors: (l) => call(adm(l, 'floors')),
       saveFloor: (l, id, body) => save(l, 'floors', id, body),
+      starterFloors: (l) => call(adm(l, 'floors/starter'), { method: 'POST' }),
       orderFloors: (l, floorIds) =>
         call(adm(l, 'floors/order'), { method: 'PUT', body: { floorIds } }),
       layoutFloor: (l, id, body) => call(adm(l, `floors/${id}/layout`), { method: 'PUT', body }),

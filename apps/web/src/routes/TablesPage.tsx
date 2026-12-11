@@ -2,8 +2,11 @@ import type { TableSummary } from '@plateguard/contracts';
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useFloors } from '../service/ServiceProvider';
 import { drawnSize, PLAN_AREA } from '../admin/FloorPlanCanvas';
+import { useAdminSave, useCan } from '../admin/hooks';
+import { button, primary, SaveError } from '../admin/ui';
 import { PageTitle } from '../shell/TabsLayout';
 
 /**
@@ -15,6 +18,7 @@ export function TablesPage() {
   const { data: floors = [], isError, isPending } = useFloors();
   const [chosen, setFloor] = useState<string | null>(null);
   const floor = floors.find((f) => f.id === chosen) ?? floors[0];
+  const can = useCan();
 
   return (
     <>
@@ -40,7 +44,18 @@ export function TablesPage() {
           {t('common:loadError')}
         </p>
       )}
-      {floor && floor.tables.length > 0 && floor.tables.every((tb) => tb.position) ? (
+      {!isPending && !isError && floors.every((f) => f.tables.length === 0) ? (
+        <NoTables />
+      ) : floor?.tables.length === 0 ? (
+        <p className="mx-1.5 text-sm text-soft">
+          {t('tables:empty.floor')}{' '}
+          {can('floorplan.edit') && (
+            <Link to="/admin/floor-plan" className="font-semibold text-brand-ink">
+              {t('tables:empty.floorLink')}
+            </Link>
+          )}
+        </p>
+      ) : floor && floor.tables.every((tb) => tb.position) ? (
         <div
           role="group"
           aria-label={floor.name}
@@ -82,6 +97,48 @@ export function TablesPage() {
         </div>
       )}
     </>
+  );
+}
+
+/** No tables anywhere yet: one tap puts a basic layout in place, or set it up by hand. */
+function NoTables() {
+  const { t } = useTranslation();
+  const can = useCan()('floorplan.edit');
+  const qc = useQueryClient();
+  const starter = useAdminSave((c, l) => c.starterFloors(l));
+  return (
+    <section
+      data-tour="tables-empty"
+      className="grid max-w-xl gap-3 rounded-[18px] bg-card p-5 shadow-card"
+    >
+      <h2 className="text-lg font-semibold">{t('tables:empty.title')}</h2>
+      <p className="text-[15px] text-soft">
+        {can ? t('tables:empty.body') : t('tables:empty.askOwner')}
+      </p>
+      {can && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={primary}
+            disabled={starter.isPending}
+            onClick={() =>
+              starter.mutate([], {
+                onSuccess: () => qc.invalidateQueries({ queryKey: ['floors'] }),
+              })
+            }
+          >
+            {t('tables:empty.add')}
+          </button>
+          <Link
+            to="/admin/floor-plan"
+            className={`${button} inline-flex items-center no-underline`}
+          >
+            {t('tables:empty.own')}
+          </Link>
+        </div>
+      )}
+      <SaveError error={starter.error} />
+    </section>
   );
 }
 

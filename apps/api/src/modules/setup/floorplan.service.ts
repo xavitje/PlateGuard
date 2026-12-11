@@ -16,6 +16,10 @@ export class FloorplanService {
     return this.repo.saveFloor(ctx, locationId, id, input);
   }
 
+  starter(ctx: TenantContext, locationId: string) {
+    return this.repo.starter(ctx, locationId);
+  }
+
   orderFloors(ctx: TenantContext, locationId: string, floorIds: string[]) {
     return this.repo.orderFloors(ctx, locationId, floorIds);
   }

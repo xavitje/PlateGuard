@@ -185,3 +185,60 @@ describe.skipIf(!hasDb)('floor plan and staff', () => {
     expect(after.map((m) => m.name)).toEqual(['Manager']);
   });
 });
+
+describe.skipIf(!hasDb)('starter floor plan', () => {
+  const prisma = new PrismaService();
+  const db = prisma.system();
+  const floorplan = new FloorplanService(new FloorplanRepository(prisma));
+  const auth = new AuthRepository(prisma);
+
+  afterAll(() => prisma.onModuleDestroy());
+
+  it('a new restaurant starts with a ground floor and a terrace, all tables placed', async () => {
+    const made = await auth.createRestaurant({
+      restaurant: 'Starter',
+      slug: `starter-${randomUUID()}`,
+      name: 'Owner',
+      email: `${randomUUID()}@example.com`,
+      pin: '1234',
+    });
+    const ctx = { organizationId: made.organizationId, locationIds: [made.locationId] };
+    const floors = await floorplan.floors(ctx, made.locationId);
+    expect(floors.map((f) => f.name)).toEqual(['Begane grond', 'Terras']);
+    expect(floors.flatMap((f) => f.tables.map((t) => t.label))).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+    ]);
+    expect(floors.every((f) => f.tables.every((t) => t.position))).toBe(true);
+    // Once there are tables, the starter plan is refused.
+    await expect(floorplan.starter(ctx, made.locationId)).rejects.toThrow();
+  });
+
+  it('fills an empty floor of the same name in an existing restaurant', async () => {
+    const org = randomUUID();
+    const loc = randomUUID();
+    const ctx = { organizationId: org, locationIds: [loc] };
+    await db.organization.create({ data: { id: org, name: 'Old', plan: 'test' } });
+    await db.location.create({
+      data: { id: loc, organizationId: org, name: 'Old', slug: `o-${loc}`, defaultLocale: 'en' },
+    });
+    await floorplan.saveFloor(ctx, loc, null, { name: 'terrace', hidden: false });
+    const floors = await floorplan.starter(ctx, loc);
+    expect(floors.map((f) => [f.name, f.tables.length])).toEqual([
+      ['terrace', 6],
+      ['Ground floor', 8],
+    ]);
+  });
+});

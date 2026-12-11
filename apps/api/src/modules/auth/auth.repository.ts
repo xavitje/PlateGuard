@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Principal, Role } from '@plateguard/domain';
 import { hashPin, verifyPin } from '@plateguard/db';
 import { PrismaService } from '../../common/prisma.service.js';
+import { addStarterPlan } from '../setup/starter-plan.js';
 
 export interface LocationRow {
   id: string;
@@ -209,6 +210,7 @@ export class AuthRepository {
         data: { userId: user.id, organizationId: org.id, locationId: null, role: 'OWNER' },
       });
       await tx.staffPin.create({ data: { userId: user.id, locationId: location.id, pinHash } });
+      await addStarterPlan(tx, location.id, location.defaultLocale);
       return { userId: user.id, locationId: location.id, organizationId: org.id };
     });
   }

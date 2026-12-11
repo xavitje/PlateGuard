@@ -52,7 +52,8 @@
     "INGREDIENT_NOT_FOUND": "This ingredient no longer exists. Reload and try again.",
     "MENU_PUBLISHED": "This card has been published and is kept: orders were judged with it.",
     "MENU_LAST": "At least one card has to stay.",
-    "MENU_NOT_FOUND": "This card no longer exists. Reload."
+    "MENU_NOT_FOUND": "This card no longer exists. Reload.",
+    "TABLES_EXIST": "There are tables in the floor plan already. Change them there."
   },
   "fields": {
     "name": "Name",

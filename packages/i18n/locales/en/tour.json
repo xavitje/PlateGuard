@@ -30,7 +30,8 @@
     "waiter": {
       "seat": {
         "title": "Pick a table",
-        "body": "Tap a table to open its seats. A coloured border means someone at the table has an allergy."
+        "body": "Tap a table to open its seats. A coloured border means someone at the table has an allergy.",
+        "emptyBody": "There are no tables yet. One tap sets up a ground floor and a terrace; then you pick a table here to open its seats."
       },
       "info": {
         "title": "Allergies per seat",
