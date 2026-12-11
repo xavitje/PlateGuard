@@ -369,21 +369,35 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       absentConfirmed: [],
       verified: false,
     });
-    const point = await db.servicePoint.findFirstOrThrow({ where: { locationId: loc } });
-    const visit = await db.visit.create({
-      data: { locationId: loc, servicePointId: point.id, openedById: userId },
+    // One guest here, one at the group's other location: this session cannot see that one.
+    const loc2 = randomUUID();
+    await db.location.create({
+      data: { id: loc2, organizationId: org, name: 'Second', slug: `r-${loc2}` },
     });
-    const guest = await db.guest.create({ data: { visitId: visit.id, locationId: loc, seat: 1 } });
-    await db.guestAllergy.create({
-      data: { guestId: guest.id, locationId: loc, ingredientId: spare.id, recordedById: userId },
+    const floor2 = await db.floor.create({ data: { locationId: loc2, name: 'In', sortOrder: 0 } });
+    await db.servicePoint.create({
+      data: { locationId: loc2, floorId: floor2.id, label: '1', seats: 2, qrToken: `r2-${loc2}` },
     });
+    const guests = [];
+    for (const l of [loc, loc2]) {
+      const point = await db.servicePoint.findFirstOrThrow({ where: { locationId: l } });
+      const visit = await db.visit.create({
+        data: { locationId: l, servicePointId: point.id, openedById: userId },
+      });
+      const guest = await db.guest.create({ data: { visitId: visit.id, locationId: l, seat: 1 } });
+      await db.guestAllergy.create({
+        data: { guestId: guest.id, locationId: l, ingredientId: spare.id, recordedById: userId },
+      });
+      guests.push(guest.id);
+    }
     await recipes.deleteIngredient(ctx, spare.id);
     expect((await recipes.ingredients(ctx)).some((i) => i.id === spare.id)).toBe(false);
-    expect(await db.guestAllergy.findFirstOrThrow({ where: { guestId: guest.id } })).toMatchObject({
-      ingredientId: null,
-      customLabel: 'Selderij',
-      customKey: 'selderij',
-    });
+    for (const guestId of guests)
+      expect(await db.guestAllergy.findFirstOrThrow({ where: { guestId } })).toMatchObject({
+        ingredientId: null,
+        customLabel: 'Selderij / Celery',
+        customKey: 'selderij / celery',
+      });
     await expect(recipes.deleteIngredient(ctx, spare.id)).rejects.toMatchObject({
       response: { code: 'INGREDIENT_NOT_FOUND' },
     });
