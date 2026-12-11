@@ -10,6 +10,8 @@ import type {
   ComponentInput,
   DishInput,
   IngredientInput,
+  MenuCardInput,
+  MenuCardSummary,
   MenuDraftResponse,
   MenuVersionSummary,
   PublishWarning,
@@ -202,8 +204,46 @@ export class RecipesService {
     return saved;
   }
 
-  async menu(ctx: TenantContext, locationId: string): Promise<MenuDraftResponse> {
-    const { menu, dishIds, versions } = await this.repo.menu(ctx, locationId);
+  async menus(ctx: TenantContext, locationId: string): Promise<MenuCardSummary[]> {
+    return (await this.repo.menus(ctx, locationId)).map((m) => ({
+      id: m.id,
+      name: m.name,
+      from: m.fromTime,
+      until: m.untilTime,
+      published: m._count.versions > 0,
+    }));
+  }
+
+  async createMenu(ctx: TenantContext, locationId: string, input: MenuCardInput) {
+    await this.repo.createMenu(ctx, locationId, input);
+    return this.menus(ctx, locationId);
+  }
+
+  async updateMenu(ctx: TenantContext, locationId: string, menuId: string, input: MenuCardInput) {
+    if (!(await this.repo.updateMenu(ctx, locationId, menuId, input)))
+      throw new NotFoundException({ code: 'MENU_NOT_FOUND' });
+    return this.menus(ctx, locationId);
+  }
+
+  /** Only a card never published: its versions are what orders were judged from. */
+  async deleteMenu(ctx: TenantContext, locationId: string, menuId: string) {
+    const menus = await this.menus(ctx, locationId);
+    const card = menus.find((m) => m.id === menuId);
+    if (!card) throw new NotFoundException({ code: 'MENU_NOT_FOUND' });
+    if (card.published) throw new ConflictException({ code: 'MENU_PUBLISHED' });
+    if (menus.length === 1) throw new ConflictException({ code: 'MENU_LAST' });
+    await this.repo.deleteMenu(ctx, menuId);
+    return this.menus(ctx, locationId);
+  }
+
+  private async requireMenu(ctx: TenantContext, locationId: string, menuId?: string) {
+    const found = await this.repo.menu(ctx, locationId, menuId);
+    if (!found) throw new NotFoundException({ code: 'MENU_NOT_FOUND' });
+    return found;
+  }
+
+  async menu(ctx: TenantContext, locationId: string, menuId?: string): Promise<MenuDraftResponse> {
+    const { menu, dishIds, versions } = await this.requireMenu(ctx, locationId, menuId);
     const draft = await this.repo.draftSnapshot(ctx, locationId, dishIds);
     const confirmed = new Map(
       (await this.repo.ingredients(ctx)).map((i) => [i.id, i.absentConfirmed]),
@@ -221,22 +261,22 @@ export class RecipesService {
     };
   }
 
-  async setMenuItems(ctx: TenantContext, locationId: string, dishIds: string[]) {
+  async setMenuItems(ctx: TenantContext, locationId: string, dishIds: string[], menuId?: string) {
     const unique = [...new Set(dishIds)];
     const own = new Set((await this.repo.dishes(ctx, locationId)).map((d) => d.id));
     if (unique.some((id) => !own.has(id)))
       throw new BadRequestException({ code: 'DISH_NOT_FOUND' });
-    const { menu } = await this.repo.menu(ctx, locationId);
+    const { menu } = await this.requireMenu(ctx, locationId, menuId);
     await this.repo.setMenuItems(ctx, locationId, menu.id, unique);
-    return this.menu(ctx, locationId);
+    return this.menu(ctx, locationId, menu.id);
   }
 
-  async publish(ctx: TenantContext, locationId: string, userId: string) {
-    const { menu, dishIds } = await this.repo.menu(ctx, locationId);
+  async publish(ctx: TenantContext, locationId: string, userId: string, menuId?: string) {
+    const { menu, dishIds } = await this.requireMenu(ctx, locationId, menuId);
     if (dishIds.length === 0) throw new BadRequestException({ code: 'MENU_EMPTY' });
     const snapshot = await this.repo.draftSnapshot(ctx, locationId, dishIds);
     await this.repo.publish(ctx, locationId, menu.id, snapshot, userId);
-    return this.menu(ctx, locationId);
+    return this.menu(ctx, locationId, menu.id);
   }
 
   private async requireAll(

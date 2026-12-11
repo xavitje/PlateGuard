@@ -52,7 +52,8 @@
       "2": "Mains",
       "3": "Desserts",
       "other": "Course {course}"
-    }
+    },
+    "cards": "Card"
   },
   "confirmStop": {
     "title": "Order {dish} anyway?",

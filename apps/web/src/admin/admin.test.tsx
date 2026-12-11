@@ -122,3 +122,29 @@ describe('Menu admin', () => {
     expect(screen.getByText('The live menu matches the draft.')).toBeTruthy();
   });
 });
+
+describe('Menu cards', () => {
+  it('adds a lunch card with its own times and dishes, published on its own', async () => {
+    renderPage(<MenuPage />);
+    expect(await screen.findByText(/Version 1 is live/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '+ Card' }));
+    const tab = await screen.findByRole('tab', { name: 'Card 2' });
+    await waitFor(() => expect(tab.getAttribute('aria-selected')).toBe('true'));
+    expect(await screen.findByText(/Nothing published yet/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Card name'), { target: { value: 'Lunch' } });
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '11:00' } });
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '17:00' } });
+    fireEvent.click(save);
+    expect(await screen.findByRole('tab', { name: 'Lunch' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Tomato soup'));
+    const publish = screen.getByRole<HTMLButtonElement>('button', { name: 'Publish' });
+    await waitFor(() => expect(publish.disabled).toBe(false));
+    fireEvent.click(publish);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, publish now' }));
+    expect(await screen.findByText(/Version 1 is live/)).toBeTruthy();
+    // Published: the card can no longer be deleted.
+    expect(screen.queryByRole('button', { name: 'Delete card' })).toBeNull();
+  });
+});

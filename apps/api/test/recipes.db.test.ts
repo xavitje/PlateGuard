@@ -312,6 +312,47 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
     await expect(service.order(ctx, loc, '1', 2, offMenu.id, userId)).rejects.toThrow();
   });
 
+  it('a lunch card is published on its own; service sees both cards and orders from it', async () => {
+    const lunchDish = await recipes.saveDish(ctx, loc, null, {
+      name: 'Club sandwich',
+      course: 1,
+      priceCents: null,
+      componentIds: [soupComponentId],
+    });
+    let cards = await recipes.createMenu(ctx, loc, {
+      name: 'Lunch',
+      from: '11:00',
+      until: '17:00',
+    });
+    const lunch = cards.find((c) => c.name === 'Lunch')!;
+    expect(lunch).toMatchObject({ from: '11:00', until: '17:00', published: false });
+    // The first card is untouched by the lunch draft.
+    await recipes.setMenuItems(ctx, loc, [lunchDish.id], lunch.id);
+    expect(
+      (await recipes.menu(ctx, loc, cards.find((c) => c.name === 'Menu')!.id)).dishIds,
+    ).toEqual([soupId]);
+    await expect(service.order(ctx, loc, '1', 2, lunchDish.id, userId)).rejects.toThrow();
+
+    await recipes.publish(ctx, loc, userId, lunch.id);
+    const menu = await service.getMenu(ctx, loc, 'en');
+    // By opening time: the lunch card (11:00) before the card without times.
+    expect(menu.cards.map((c) => [c.name, c.dishIds])).toEqual([
+      ['Lunch', [lunchDish.id]],
+      ['Menu', [soupId]],
+    ]);
+    await service.order(ctx, loc, '1', 2, lunchDish.id, userId);
+    const plate = await db.plateOrder.findFirstOrThrow({ where: { dishId: lunchDish.id } });
+    const version = await db.menuVersion.findUniqueOrThrow({ where: { id: plate.menuVersionId! } });
+    expect(version.menuId).toBe(lunch.id);
+
+    // A published card stays: its versions are what orders were judged from.
+    await expect(recipes.deleteMenu(ctx, loc, lunch.id)).rejects.toThrow();
+    cards = await recipes.createMenu(ctx, loc, { name: 'Ontbijt', from: null, until: null });
+    const breakfast = cards.find((c) => c.name === 'Ontbijt')!;
+    cards = await recipes.deleteMenu(ctx, loc, breakfast.id);
+    expect(cards.map((c) => c.name)).toEqual(['Lunch', 'Menu']);
+  });
+
   it('refuses a component that would contain itself', async () => {
     const outer = await recipes.saveComponent(ctx, null, {
       name: 'Outer',

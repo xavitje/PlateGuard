@@ -49,7 +49,10 @@
     "DUPLICATE_ID": "Two allergies have the same key. Reload and try again.",
     "LIBRARY_ALLERGEN_UNCONFIRMED": "The ingredient library expects an allergen that is not listed. Add it to Contains, or tick that the label does not list it.",
     "INGREDIENT_IN_USE": "A component still uses this ingredient. Take it out there first.",
-    "INGREDIENT_NOT_FOUND": "This ingredient no longer exists. Reload and try again."
+    "INGREDIENT_NOT_FOUND": "This ingredient no longer exists. Reload and try again.",
+    "MENU_PUBLISHED": "This card has been published and is kept: orders were judged with it.",
+    "MENU_LAST": "At least one card has to stay.",
+    "MENU_NOT_FOUND": "This card no longer exists. Reload."
   },
   "fields": {
     "name": "Name",
@@ -128,7 +131,7 @@
     "subcategoryHint": "e.g. Fish"
   },
   "menu": {
-    "intro": "Choose the dishes and their order, then publish. Waiters and the kitchen only see the published version.",
+    "intro": "Make cards such as breakfast, lunch and dinner. Pick each card's dishes and their order, and publish. Service and kitchen only see published cards.",
     "publishedVersion": "Version {version} is live, published {date}",
     "neverPublished": "Nothing published yet: service uses the recipes as they are.",
     "changed": "The draft or a recipe on it differs from what is live.",
@@ -150,7 +153,18 @@
     "dishCount": "{count, plural, one {# dish} other {# dishes}}",
     "card": "Allergen card {language} (PDF)",
     "cardError": "Could not open the allergen card.",
-    "cardHint": "Each published version has its allergen card, made from exactly that version. Guests find the live one under the allergen menu."
+    "cardHint": "Each published version has its allergen card, made from exactly that version. Guests find the live one under the allergen menu.",
+    "cards": {
+      "title": "Cards",
+      "new": "Card",
+      "newName": "Card {n}",
+      "name": "Card name",
+      "from": "From",
+      "until": "Until",
+      "timesHint": "For example Breakfast 07:00 to 11:00. Between these times service and the guest menu open this card by themselves. You can leave them empty. Each card is published on its own.",
+      "bothTimes": "Fill in both times, or neither.",
+      "delete": "Delete card"
+    }
   },
   "floors": {
     "intro": "Floors appear in this order in the service app. A hidden floor, like a closed terrace, disappears from service and keeps its tables.",
@@ -555,7 +569,8 @@
     "save": "{count, plural, one {Add # dish to the draft} other {Add # dishes to the draft}}",
     "cancel": "Discard",
     "done": "{count, plural, one {# dish added to the menu draft.} other {# dishes added to the menu draft.}} Now go through them quickly, dish by dish.",
-    "review": "Review now"
+    "review": "Review now",
+    "card": "On card"
   },
   "restaurant": {
     "intro": "What the restaurant is called, where it is and what it looks like. Guests see the name on the menu.",

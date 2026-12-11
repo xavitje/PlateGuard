@@ -457,6 +457,7 @@ export function TableDetailPage() {
           <DishPicker
             title={t('tables:menuForSeat', { seat })}
             dishes={dishes}
+            cards={menu.data.cards}
             judged={current.length > 0}
             verdictOf={(id) => verdicts.find((v) => v.dish.id === id)!.result}
             guest={current}

@@ -92,9 +92,33 @@ export type MenuDish = ResolvedDish & {
   subcategory: string | null;
 };
 
+/** A published card such as "Ontbijt", "Lunch" or "Diner", with its dishes in order. */
+export interface MenuCard {
+  id: string;
+  name: string;
+  /** "HH:MM": the card opens by itself between these times. Null: no time of its own. */
+  from: string | null;
+  until: string | null;
+  dishIds: string[];
+}
+
+/**
+ * The card that applies at this time ("HH:MM"): the first whose times hold it, a window past
+ * midnight included, else the first card without times, else the first card.
+ */
+export function cardAt<T extends Pick<MenuCard, 'from' | 'until'>>(cards: T[], time: string) {
+  const holds = ({ from, until }: T) =>
+    !!from &&
+    !!until &&
+    (from <= until ? from <= time && time < until : time >= from || time < until);
+  return cards.find(holds) ?? cards.find((c) => !c.from || !c.until) ?? cards[0];
+}
+
 export interface MenuResponse {
   /** Dish and component names in the requested locale, when translated. */
   dishes: MenuDish[];
+  /** The published cards. Empty until something is published: then every dish is on one list. */
+  cards: MenuCard[];
   /** Every ingredient the organization uses, for the "Other allergy" search. */
   ingredients: SearchableIngredient[];
   /** The location's quick picks and its own additions to the allergy list. */

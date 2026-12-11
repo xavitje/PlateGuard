@@ -119,7 +119,14 @@ async function copyMenu(tx: Tx, from: string, to: string): Promise<number> {
     ),
   });
   await tx.menu.createMany({
-    data: menus.map((m) => ({ id: menuId.get(m.id)!, locationId: to, name: m.name })),
+    data: menus.map((m) => ({
+      id: menuId.get(m.id)!,
+      locationId: to,
+      name: m.name,
+      sortOrder: m.sortOrder,
+      fromTime: m.fromTime,
+      untilTime: m.untilTime,
+    })),
   });
   await tx.menuItem.createMany({
     data: menus.flatMap((m) =>

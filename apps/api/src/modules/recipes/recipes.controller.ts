@@ -17,6 +17,7 @@ import {
   EquipmentInputZ,
   IngredientInputZ,
   MenuImportInputZ,
+  MenuCardInputZ,
   MenuItemsZ,
   type AllergyOptions,
   type ComponentInput,
@@ -24,6 +25,7 @@ import {
   type EquipmentInput,
   type IngredientInput,
   type MenuImportInput,
+  type MenuCardInput,
   type MenuItems,
 } from '@plateguard/contracts';
 import type { Principal } from '@plateguard/domain';
@@ -40,6 +42,7 @@ import { MenuImportService } from './menu-import.service.js';
 import { RecipesService } from './recipes.service.js';
 
 const IdPipe = new ZodPipe(z.uuid());
+const OptionalIdPipe = new ZodPipe(z.uuid().optional());
 const LocaleZ = z.enum(['en', 'nl']).catch('en');
 
 /** The recipe database and the menu of a location. Everything here needs menu.edit at least. */
@@ -171,9 +174,47 @@ export class RecipesController {
     return this.recipes.saveDish(ctx, locationId, id, body);
   }
 
+  @Get('menus')
+  menus(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
+    return this.recipes.menus(ctx, locationId);
+  }
+
+  @Post('menus')
+  createMenu(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Body(new ZodPipe(MenuCardInputZ)) body: MenuCardInput,
+  ) {
+    return this.recipes.createMenu(ctx, locationId, body);
+  }
+
+  @Put('menus/:id')
+  updateMenu(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Param('id', IdPipe) id: string,
+    @Body(new ZodPipe(MenuCardInputZ)) body: MenuCardInput,
+  ) {
+    return this.recipes.updateMenu(ctx, locationId, id, body);
+  }
+
+  @Delete('menus/:id')
+  deleteMenu(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Param('id', IdPipe) id: string,
+  ) {
+    return this.recipes.deleteMenu(ctx, locationId, id);
+  }
+
+  /** ?menuId: one card; left out, the first card. */
   @Get('menu')
-  menu(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
-    return this.recipes.menu(ctx, locationId);
+  menu(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Query('menuId', OptionalIdPipe) menuId?: string,
+  ) {
+    return this.recipes.menu(ctx, locationId, menuId);
   }
 
   @Put('menu/items')
@@ -181,8 +222,9 @@ export class RecipesController {
     @Tenant() ctx: TenantContext,
     @Param('locationId') locationId: string,
     @Body(new ZodPipe(MenuItemsZ)) body: MenuItems,
+    @Query('menuId', OptionalIdPipe) menuId?: string,
   ) {
-    return this.recipes.setMenuItems(ctx, locationId, body.dishIds);
+    return this.recipes.setMenuItems(ctx, locationId, body.dishIds, menuId);
   }
 
   /** Reads dishes from photos or a PDF of a menu. Saves nothing: the owner checks and imports. */
@@ -201,7 +243,8 @@ export class RecipesController {
     @Tenant() ctx: TenantContext,
     @CurrentPrincipal() user: Principal,
     @Param('locationId') locationId: string,
+    @Query('menuId', OptionalIdPipe) menuId?: string,
   ) {
-    return this.recipes.publish(ctx, locationId, user.userId);
+    return this.recipes.publish(ctx, locationId, user.userId, menuId);
   }
 }

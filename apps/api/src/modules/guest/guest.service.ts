@@ -18,6 +18,7 @@ export class GuestService {
     return {
       location: menu.location,
       published: menu.dishes !== null,
+      cards: menu.cards,
       dishes: (menu.dishes ?? []).map((dish) => {
         const base = { id: dish.id, name: dish.name, course: dish.course };
         if (guest.length === 0) return base;

@@ -8,9 +8,17 @@ import type {
   EquipmentResponse,
   IngredientInput,
   IngredientResponse,
+  MenuCardInput,
 } from '@plateguard/contracts';
 import { readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
-import { audit, loadDishes, type Prisma, type TenantContext, type TenantTx } from '@plateguard/db';
+import {
+  audit,
+  loadDishes,
+  MENU_ORDER,
+  type Prisma,
+  type TenantContext,
+  type TenantTx,
+} from '@plateguard/db';
 import { normalizeLabel, type ResolvedDish } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
 
@@ -361,12 +369,62 @@ export class RecipesRepository {
 
   // ── Menu ──
 
-  /** The location's menu, created on first use. One menu per location for now. */
-  menu(ctx: TenantContext, locationId: string) {
+  /** The location's cards in order; the first one is created on first use. */
+  menus(ctx: TenantContext, locationId: string) {
     return this.tx(ctx, async (tx) => {
-      const menu =
-        (await tx.menu.findFirst({ where: { locationId }, orderBy: { name: 'asc' } })) ??
-        (await tx.menu.create({ data: { locationId, name: 'Menu' } }));
+      const list = () =>
+        tx.menu.findMany({
+          where: { locationId },
+          orderBy: MENU_ORDER,
+          include: { _count: { select: { versions: true } } },
+        });
+      const found = await list();
+      if (found.length) return found;
+      await tx.menu.create({ data: { locationId, name: 'Menu' } });
+      return list();
+    });
+  }
+
+  createMenu(ctx: TenantContext, locationId: string, input: MenuCardInput) {
+    return this.tx(ctx, async (tx) => {
+      const last = await tx.menu.aggregate({ where: { locationId }, _max: { sortOrder: true } });
+      await tx.menu.create({
+        data: {
+          locationId,
+          name: input.name,
+          fromTime: input.from,
+          untilTime: input.until,
+          sortOrder: (last._max.sortOrder ?? 0) + 1,
+        },
+      });
+    });
+  }
+
+  /** False when the card is not this location's. */
+  updateMenu(ctx: TenantContext, locationId: string, menuId: string, input: MenuCardInput) {
+    return this.tx(ctx, async (tx) => {
+      const { count } = await tx.menu.updateMany({
+        where: { id: menuId, locationId },
+        data: { name: input.name, fromTime: input.from, untilTime: input.until },
+      });
+      return count > 0;
+    });
+  }
+
+  deleteMenu(ctx: TenantContext, menuId: string) {
+    return this.tx(ctx, (tx) => tx.menu.delete({ where: { id: menuId } }));
+  }
+
+  /** One card with its draft and versions: the given one, or the first. Null: not this location's. */
+  menu(ctx: TenantContext, locationId: string, menuId?: string) {
+    return this.tx(ctx, async (tx) => {
+      const menu = menuId
+        ? await tx.menu.findFirst({ where: { id: menuId, locationId } })
+        : ((await tx.menu.findFirst({
+            where: { locationId },
+            orderBy: MENU_ORDER,
+          })) ?? (await tx.menu.create({ data: { locationId, name: 'Menu' } })));
+      if (!menu) return null;
       const [items, versions] = await Promise.all([
         tx.menuItem.findMany({ where: { menuId: menu.id }, orderBy: { sortOrder: 'asc' } }),
         tx.menuVersion.findMany({

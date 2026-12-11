@@ -1,4 +1,5 @@
 import type { Component, ResolvedDish } from '@plateguard/domain';
+import type { Prisma } from '@prisma/client';
 import type { TenantTx } from './tenant.js';
 
 /**
@@ -77,4 +78,54 @@ export async function loadDishes(
     name: d.translations[0]?.name ?? d.name,
     components: d.components.flatMap((dc) => resolve(dc.componentId, new Set()) ?? []),
   }));
+}
+
+/** Cards in the order of the day: by opening time (cards without one last), then as added. */
+export const MENU_ORDER = [
+  { fromTime: { sort: 'asc', nulls: 'last' } },
+  { sortOrder: 'asc' },
+  { name: 'asc' },
+] as const satisfies Prisma.MenuOrderByWithRelationInput[];
+
+export interface PublishedCard {
+  id: string;
+  name: string;
+  fromTime: string | null;
+  untilTime: string | null;
+  /** The card's latest published version. */
+  versionId: string;
+  snapshot: unknown;
+}
+
+/** The location's cards that have been published, in their order, each at its latest version. */
+export async function publishedCards(
+  tx: Pick<TenantTx, 'menu'>,
+  locationId: string,
+): Promise<PublishedCard[]> {
+  const menus = await tx.menu.findMany({
+    where: { locationId },
+    orderBy: MENU_ORDER,
+    include: {
+      versions: {
+        where: { status: 'PUBLISHED' },
+        orderBy: { version: 'desc' },
+        take: 1,
+        select: { id: true, snapshot: true },
+      },
+    },
+  });
+  return menus.flatMap(({ versions: [v], ...m }) =>
+    v
+      ? [
+          {
+            id: m.id,
+            name: m.name,
+            fromTime: m.fromTime,
+            untilTime: m.untilTime,
+            versionId: v.id,
+            snapshot: v.snapshot,
+          },
+        ]
+      : [],
+  );
 }

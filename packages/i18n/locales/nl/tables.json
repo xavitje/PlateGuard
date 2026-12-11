@@ -52,7 +52,8 @@
       "2": "Hoofdgerechten",
       "3": "Nagerechten",
       "other": "Gang {course}"
-    }
+    },
+    "cards": "Kaart"
   },
   "confirmStop": {
     "title": "{dish} toch bestellen?",

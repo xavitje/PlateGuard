@@ -111,6 +111,28 @@ export interface DishResponse {
 }
 
 export const MenuItemsZ = z.strictObject({ dishIds: z.array(IdZ).max(200) });
+
+const Time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+/** A card (Ontbijt, Lunch, Diner): its name and, optionally, the times service opens it. */
+export const MenuCardInputZ = z
+  .strictObject({
+    name: Name,
+    from: Time.nullable().default(null),
+    until: Time.nullable().default(null),
+  })
+  .refine((c) => !c.from === !c.until, { message: 'Both times or neither', path: ['until'] });
+export type MenuCardInput = z.infer<typeof MenuCardInputZ>;
+export type MenuCardDraft = z.input<typeof MenuCardInputZ>;
+
+export interface MenuCardSummary {
+  id: string;
+  name: string;
+  from: string | null;
+  until: string | null;
+  /** Published at least once: such a card cannot be deleted, its versions are history. */
+  published: boolean;
+}
 export type MenuItems = z.infer<typeof MenuItemsZ>;
 
 export interface MenuVersionSummary {

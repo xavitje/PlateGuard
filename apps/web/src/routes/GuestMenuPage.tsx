@@ -1,7 +1,9 @@
 import { EU14 } from '@plateguard/domain';
 import { SUPPORTED_LOCALES, type Locale } from '@plateguard/i18n';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cardAt } from '@plateguard/contracts';
 import { useParams, useSearchParams } from 'react-router';
 import { Logo } from '../components/icons';
 import { OutcomeBadge } from '../components/OutcomeBadge';
@@ -34,7 +36,14 @@ export function GuestMenuPage() {
     const next = avoid.includes(code) ? avoid.filter((c) => c !== code) : [...avoid, code];
     setParams(next.length ? { avoid: next.join(',') } : {}, { replace: true });
   };
-  const dishes = [...(menu.data?.dishes ?? [])].sort((a, b) => a.course - b.course);
+  // Breakfast, lunch, dinner: tabs, opening on the card that applies now.
+  const cards = menu.data?.cards ?? [];
+  const [cardId, setCardId] = useState<string | null>(null);
+  const card =
+    cards.find((c) => c.id === cardId) ?? cardAt(cards, new Date().toTimeString().slice(0, 5));
+  const dishes = [...(menu.data?.dishes ?? [])]
+    .filter((d) => !card || card.dishIds.includes(d.id))
+    .sort((a, b) => a.course - b.course);
 
   return (
     <div className="mx-auto min-h-dvh max-w-2xl bg-bg px-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),24px)]">
@@ -76,6 +85,21 @@ export function GuestMenuPage() {
         </p>
       )}
       {menu.data && !menu.data.published && <p className="text-soft">{t('guest:notPublished')}</p>}
+      {cards.length > 1 && (
+        <div role="tablist" aria-label={t('guest:cards')} className="mb-4 flex flex-wrap gap-1.5">
+          {cards.map((c) => (
+            <button
+              key={c.id}
+              role="tab"
+              aria-selected={c.id === card?.id}
+              onClick={() => setCardId(c.id)}
+              className={`press min-h-10 rounded-full px-4 text-[15px] font-semibold ${c.id === card?.id ? 'bg-ink text-bg' : 'bg-mist'}`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
       <ul className="grid gap-2">
         {dishes.map((dish) => (
           <li key={dish.id} className="grid gap-1 rounded-2xl border border-line bg-card p-4">

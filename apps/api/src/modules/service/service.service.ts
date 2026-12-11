@@ -46,8 +46,8 @@ export class ServiceService {
   ) {}
 
   async getMenu(ctx: TenantContext, locationId: string, locale: string): Promise<MenuResponse> {
-    const [dishes, ingredients, allergyOptions] = await Promise.all([
-      this.menu.dishes(ctx, locationId, locale),
+    const [{ dishes, cards }, ingredients, allergyOptions] = await Promise.all([
+      this.menu.current(ctx, locationId, locale),
       this.menu.ingredients(ctx, locale),
       this.menu.allergyOptions(ctx, locationId),
     ]);
@@ -62,6 +62,7 @@ export class ServiceService {
         category: placement.get(d.id)?.category ?? null,
         subcategory: placement.get(d.id)?.subcategory ?? null,
       })),
+      cards,
       ingredients,
       allergyOptions,
     };
@@ -251,7 +252,7 @@ export class ServiceService {
       result,
       input,
       userId,
-      menu.versionId,
+      menu.versionOf.get(dishId) ?? null,
       ref,
       note?.trim(),
       choices,
