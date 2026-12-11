@@ -67,7 +67,8 @@ function StaffForm({
   const { t } = useTranslation();
   const can = useCan();
   const myId = useMe().data?.user.id;
-  const self = member?.id === myId;
+  // A new person is never you, also while your own session is still loading.
+  const self = !!member && member.id === myId;
   const [name, setName] = useState(member?.name ?? '');
   const [roles, setRoles] = useState<Role[]>(member?.roles ?? ['WAITER']);
   const [pin, setPin] = useState('');
