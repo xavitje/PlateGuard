@@ -124,6 +124,18 @@ export function ProfilePage() {
         </>
       )}
 
+      <nav aria-label={t('tour:open')} className="mt-4 rounded-[18px] bg-card px-3.5">
+        <Link to="?tour" className={`${row} text-ink no-underline`}>
+          <span className="grid">
+            {t('tour:open')}
+            <span className="text-[13px] text-soft">{t('tour:openHint')}</span>
+          </span>
+          <span aria-hidden className="text-soft">
+            ›
+          </span>
+        </Link>
+      </nav>
+
       <section className="mt-4 rounded-[18px] bg-card px-3.5">
         <button className={row} type="button" onClick={signOut}>
           {t('profile:switchUser')}

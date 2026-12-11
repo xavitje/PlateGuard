@@ -1,0 +1,85 @@
+{
+  "open": "Rondleiding",
+  "openHint": "Uitleg over de app voor jouw rol",
+  "progress": "Stap {step} van {total}",
+  "back": "Vorige",
+  "next": "Volgende",
+  "done": "Klaar",
+  "skip": "Overslaan",
+  "parts": {
+    "general": "Voor iedereen",
+    "waiter": "Bediening",
+    "kitchen": "Keuken",
+    "owner": "Eigenaar"
+  },
+  "steps": {
+    "general": {
+      "what": {
+        "title": "Welkom bij PlateGuard",
+        "body": "PlateGuard legt elk bord naast de allergieën van de gast en waarschuwt als er iets niet klopt. Het is een hulpmiddel: jij en je collega’s beslissen, de app niet."
+      },
+      "nav": {
+        "title": "Je weg vinden",
+        "body": "Op een telefoon staan de onderdelen in de balk onderaan, op een laptop in de zijbalk. Onder Profiel kies je taal en licht of donker, wissel je van gebruiker en open je deze rondleiding opnieuw."
+      },
+      "outcomes": {
+        "title": "Wat de uitkomsten betekenen",
+        "body": "Bij elk gerecht zie je een van deze labels. “Niets gevonden” is grijs en betekent nooit “veilig”: het betekent alleen dat de receptuur niets bekends bevat. Bij “Onbekend” controleer je altijd zelf, met de hand."
+      },
+      "alerts": {
+        "title": "Meldingen",
+        "body": "Bestelt iemand iets wat niet past bij een allergie, of stuurt de keuken een bord terug? Dan komt dat bij Meldingen, met een rood getal op het tabblad."
+      }
+    },
+    "waiter": {
+      "seat": {
+        "title": "Allergie per stoel",
+        "body": "Open een tafel en tik op een stoel. Vraag de gast naar allergieën en dieetwensen en kies ze uit de lijst, bijvoorbeeld coeliakie of notenallergie. Staat het er niet tussen, typ het dan zelf: de keuken controleert dat met de hand."
+      },
+      "info": {
+        "title": "Uitleg per allergie",
+        "body": "Houd een allergieknop lang ingedrukt, of tik op de i-knop bij een stoel, voor uitleg: wat de allergie is en in welke gerechten hij zich verstopt."
+      },
+      "order": {
+        "title": "Bestellen",
+        "body": "De kaart voor een stoel toont per gerecht een label. Bestel je toch iets met “Niet serveren”, dan krijg je een melding en ziet de keuken het. Overleg bij twijfel altijd eerst met de gast en de keuken."
+      }
+    },
+    "kitchen": {
+      "screen": {
+        "title": "Het keukenscherm",
+        "body": "Bonnen staan per tafel en gang, de oudste eerst, met hoe lang ze al wachten. Gelijke borden staan samen op één regel."
+      },
+      "ticket": {
+        "title": "Bonnen met een allergie",
+        "body": "Een bon met een allergie laat zien om welke gast en welke allergie het gaat, met dezelfde labels als in de bediening. Zie je “VERBINDING WEG” over het hele scherm, vertrouw dan niet op wat er staat en vraag het na bij de bediening."
+      },
+      "override": {
+        "title": "Toch goedkeuren",
+        "body": "Staat een bord op “Niet serveren” maar weet je zeker dat het klopt, bijvoorbeeld omdat je het hebt aangepast? Kies dan “Toch goedkeuren” en vul de reden in. Dat wordt vastgelegd, met je naam en tijd."
+      }
+    },
+    "owner": {
+      "import": {
+        "title": "Je menu inlezen",
+        "body": "Onder Beheer > Aan de slag lees je je menukaart in, van foto’s of een PDF. De allergenen zijn een voorstel: loop elk gerecht na onder Nalopen. Er wordt niets gepubliceerd zonder jou."
+      },
+      "library": {
+        "title": "Ingrediënten en allergenen",
+        "body": "Bij bekende ingrediënten vult PlateGuard de allergenen zelf in. Een nieuw ingrediënt blijft “onbekend” tot je het hebt gecontroleerd. Kijk op het etiket van jouw leverancier: merken verschillen."
+      },
+      "cards": {
+        "title": "Kaarten",
+        "body": "Onder Kaarten maak je bijvoorbeeld ontbijt, lunch en diner, met tijden. Bediening en keuken zien alleen wat je publiceert; elke kaart publiceer je apart."
+      },
+      "staff": {
+        "title": "Personeel",
+        "body": "Zet je team erin met een pincode en een rol: bediening, keuken of beheer. De rol bepaalt wat iemand ziet, en welke rondleiding."
+      },
+      "floor": {
+        "title": "Plattegrond",
+        "body": "Teken je tafels en stoelen zoals ze in de zaak staan. Dan tikt de bediening op de juiste stoel en weet de keuken precies voor wie een bord is."
+      }
+    }
+  }
+}
