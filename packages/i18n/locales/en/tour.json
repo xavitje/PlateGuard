@@ -82,5 +82,12 @@
         "body": "Place your tables and seats as they stand in the room, so service picks the right seat."
       }
     }
+  },
+  "sample": {
+    "badge": "Example",
+    "note": "Example for the tour: these tickets are not real and go nowhere. Real tickets show up here as soon as a waiter orders.",
+    "salad": "Caesar salad",
+    "croutons": "croutons",
+    "padThai": "Pad thai"
   }
 }

@@ -92,6 +92,14 @@ const subscribe = (l: () => void) => {
 };
 export const startTour = () => setStarted(true);
 
+/** The step on screen as "part.id", so a screen can show an example while its step is up. */
+let shown: string | null = null;
+const show = (v: string | null) => {
+  shown = v;
+  listeners.forEach((l) => l());
+};
+export const useTourStep = () => useSyncExternalStore(subscribe, () => shown);
+
 /** Screens inside the app; the public site, guest menu and sign-in never show the tour. */
 const IN_APP = /^\/(tables|alerts|profile|admin|kitchen)(\/|$)/;
 
@@ -206,6 +214,11 @@ export function Tour() {
   const steps = tourSteps(me?.locations[0]?.permissions ?? []);
   const step = steps[Math.min(index, steps.length - 1)]!;
   const { rect, below, beside, found } = useTarget(open ? step.target : NOTHING);
+  const stepKey = open ? `${step.part}.${step.id}` : null;
+  useEffect(() => {
+    show(stepKey);
+    return () => show(null);
+  }, [stepKey]);
 
   if (!open || !me || !userId) return null;
   const last = index >= steps.length - 1;
