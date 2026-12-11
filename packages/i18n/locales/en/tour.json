@@ -62,23 +62,23 @@
     "owner": {
       "import": {
         "title": "Import your menu",
-        "body": "Under Admin > Get started you import your menu from photos or a PDF. The allergens are a suggestion: review every dish under Review. Nothing is published without you."
+        "body": "Under Menu > Recipes > Import menu you read in your menu from photos or a PDF (a new restaurant can also use Get started). The allergens are a suggestion: review every dish under Review. Nothing is published without you."
       },
       "library": {
         "title": "Ingredients and allergens",
-        "body": "For known ingredients PlateGuard fills in the allergens itself. A new ingredient stays “unknown” until you have checked it. Look at your supplier’s label: brands differ."
+        "body": "Under Menu > Recipes > Ingredients PlateGuard fills in the allergens itself for known ingredients. A new ingredient stays “unknown” until you have checked it. Look at your supplier’s label: brands differ."
       },
       "cards": {
         "title": "Menus",
-        "body": "Under Menus you make, for example, breakfast, lunch and dinner, with times. Service and kitchen only see what you publish; each menu is published on its own."
+        "body": "Under Menu > Menus you make, for example, breakfast, lunch and dinner, with times. Service and kitchen only see what you publish; each menu is published on its own."
       },
       "staff": {
         "title": "Staff",
-        "body": "Add your team with a PIN and a role: service, kitchen or admin. The role decides what someone sees, and which tour they get."
+        "body": "Under Restaurant & team > Staff you add your team with a PIN and a role: service, kitchen or admin. The role decides what someone sees, and which tour they get."
       },
       "floor": {
         "title": "Floor plan",
-        "body": "Draw your tables and seats as they stand in the room. Service then taps the right seat, and the kitchen knows exactly who a plate is for."
+        "body": "Under Restaurant & team > Floor plan you draw your tables and seats as they stand in the room. Service then taps the right seat, and the kitchen knows exactly who a plate is for."
       }
     }
   }

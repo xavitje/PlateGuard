@@ -62,23 +62,23 @@
     "owner": {
       "import": {
         "title": "Je menu inlezen",
-        "body": "Onder Beheer > Aan de slag lees je je menukaart in, van foto’s of een PDF. De allergenen zijn een voorstel: loop elk gerecht na onder Nalopen. Er wordt niets gepubliceerd zonder jou."
+        "body": "Onder Menu > Receptuur > Menu importeren lees je je menukaart in, van foto’s of een PDF (bij een nieuwe zaak ook via Aan de slag). De allergenen zijn een voorstel: loop elk gerecht na onder Nalopen. Er wordt niets gepubliceerd zonder jou."
       },
       "library": {
         "title": "Ingrediënten en allergenen",
-        "body": "Bij bekende ingrediënten vult PlateGuard de allergenen zelf in. Een nieuw ingrediënt blijft “onbekend” tot je het hebt gecontroleerd. Kijk op het etiket van jouw leverancier: merken verschillen."
+        "body": "Onder Menu > Receptuur > Ingrediënten vult PlateGuard bij bekende ingrediënten de allergenen zelf in. Een nieuw ingrediënt blijft “onbekend” tot je het hebt gecontroleerd. Kijk op het etiket van jouw leverancier: merken verschillen."
       },
       "cards": {
         "title": "Kaarten",
-        "body": "Onder Kaarten maak je bijvoorbeeld ontbijt, lunch en diner, met tijden. Bediening en keuken zien alleen wat je publiceert; elke kaart publiceer je apart."
+        "body": "Onder Menu > Kaarten maak je bijvoorbeeld ontbijt, lunch en diner, met tijden. Bediening en keuken zien alleen wat je publiceert; elke kaart publiceer je apart."
       },
       "staff": {
         "title": "Personeel",
-        "body": "Zet je team erin met een pincode en een rol: bediening, keuken of beheer. De rol bepaalt wat iemand ziet, en welke rondleiding."
+        "body": "Onder Restaurant & team > Personeel zet je je team erin met een pincode en een rol: bediening, keuken of beheer. De rol bepaalt wat iemand ziet, en welke rondleiding."
       },
       "floor": {
         "title": "Plattegrond",
-        "body": "Teken je tafels en stoelen zoals ze in de zaak staan. Dan tikt de bediening op de juiste stoel en weet de keuken precies voor wie een bord is."
+        "body": "Onder Restaurant & team > Plattegrond teken je je tafels en stoelen zoals ze in de zaak staan. Dan tikt de bediening op de juiste stoel en weet de keuken precies voor wie een bord is."
       }
     }
   }
