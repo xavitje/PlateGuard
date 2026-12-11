@@ -50,6 +50,7 @@ describe.skipIf(!hasDb)('guest menu', () => {
       location: { name: 'Bistro' },
       published: false,
       dishes: [],
+      cards: [],
     });
     await expect(guest.menu('no-such-place', 'en', [])).rejects.toThrow();
   });
@@ -75,15 +76,33 @@ describe.skipIf(!hasDb)('guest menu', () => {
         snapshot,
       },
     });
+    // A second card with a dish of the first: the dish is listed once, the cards name both.
+    const lunch = await db.menu.create({
+      data: { locationId: loc, name: 'Lunch', sortOrder: 1, fromTime: '11:00', untilTime: '17:00' },
+    });
+    await db.menuVersion.create({
+      data: {
+        menuId: lunch.id,
+        locationId: loc,
+        version: 1,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        snapshot: { dishes: { en: [dish(salad, 'Salad', true)] } },
+      },
+    });
     const plain = await guest.menu(slug, 'nl', []);
+    expect(plain.cards).toEqual([
+      { id: lunch.id, name: 'Lunch', from: '11:00', until: '17:00', dishIds: [salad] },
+      { id: menu.id, name: 'Menu', from: null, until: null, dishIds: [toast, salad] },
+    ]);
     expect(plain.dishes).toEqual([
-      { id: toast, name: 'Toast', course: 2 },
       { id: salad, name: 'Salad', course: 1 },
+      { id: toast, name: 'Toast', course: 2 },
     ]);
     const avoiding = await guest.menu(slug, 'en', ['GLUTEN']);
     expect(avoiding.dishes.map((d) => [d.name, d.outcome, d.changes])).toEqual([
-      ['Toast', 'DO_NOT_SERVE', []],
       ['Salad', 'ADAPTABLE', [{ action: 'OMIT', componentName: 'Croutons' }]],
+      ['Toast', 'DO_NOT_SERVE', []],
     ]);
     // Only names and outcomes: no ingredients leave the restaurant.
     expect(JSON.stringify(avoiding)).not.toContain('Bread');

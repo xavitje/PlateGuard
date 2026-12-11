@@ -334,6 +334,7 @@ export function createMemoryClient(
       return {
         location: { name: 'Brasserie De Haven' },
         published: true,
+        cards: [],
         dishes: dishes.map((dish) => {
           const base = { id: dish.id, name: dish.name, course: 1 };
           if (guest.length === 0) return base;
@@ -377,6 +378,7 @@ export function createMemoryClient(
         ...d,
         ...(DEMO_PLACEMENT[d.id] ?? { course: 0, category: null, subcategory: null }),
       })),
+      cards: [],
       ingredients: DEMO_INGREDIENTS,
       allergyOptions,
     }),

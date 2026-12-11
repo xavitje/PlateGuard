@@ -1,5 +1,6 @@
 import { EU14, type AllergenCode, type Outcome } from '@plateguard/domain';
 import { z } from 'zod';
+import type { MenuCard } from './service.js';
 
 /**
  * The public allergen menu of a location. Only the published menu, and only what a guest needs:
@@ -11,6 +12,8 @@ export interface GuestMenuResponse {
   /** False until the location publishes a menu: then there are no dishes. */
   published: boolean;
   dishes: GuestDish[];
+  /** The published cards (Ontbijt, Lunch, Diner), each naming its dishes. */
+  cards: MenuCard[];
 }
 
 export interface GuestDish {

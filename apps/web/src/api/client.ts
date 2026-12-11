@@ -24,6 +24,8 @@ import type {
   EquipmentResponse,
   IngredientDraft,
   IngredientResponse,
+  MenuCardDraft,
+  MenuCardSummary,
   MenuDraftResponse,
   MenuImportInput,
   MenuImportProposal,
@@ -84,9 +86,14 @@ export interface AdminClient {
   ): Promise<ComponentResponse>;
   dishes(location: string): Promise<DishResponse[]>;
   saveDish(location: string, id: string | null, body: DishDraft): Promise<DishResponse>;
-  menuDraft(location: string): Promise<MenuDraftResponse>;
-  setMenuItems(location: string, dishIds: string[]): Promise<MenuDraftResponse>;
-  publishMenu(location: string): Promise<MenuDraftResponse>;
+  /** The cards (Ontbijt, Lunch, Diner). Without menuId, the calls below use the first card. */
+  menus(location: string): Promise<MenuCardSummary[]>;
+  createMenu(location: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
+  updateMenu(location: string, menuId: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
+  deleteMenu(location: string, menuId: string): Promise<MenuCardSummary[]>;
+  menuDraft(location: string, menuId?: string): Promise<MenuDraftResponse>;
+  setMenuItems(location: string, dishIds: string[], menuId?: string): Promise<MenuDraftResponse>;
+  publishMenu(location: string, menuId?: string): Promise<MenuDraftResponse>;
   /** Reads dishes from photos or a PDF of a menu. Saves nothing. */
   importMenu(location: string, body: MenuImportInput): Promise<MenuImportProposal>;
   /** The printable allergen card of a published menu version, as a PDF. */
@@ -250,6 +257,7 @@ export function createHttpClient(
   const loc = (l: string) => `/locations/${encodeURIComponent(l)}`;
   const tbl = (l: string, label: string) => `${loc(l)}/tables/${encodeURIComponent(label)}`;
   const adm = (l: string, path: string) => `${loc(l)}/admin/${path}`;
+  const card = (menuId?: string) => (menuId ? `?menuId=${encodeURIComponent(menuId)}` : '');
   const save = <T>(l: string, kind: string, id: string | null, body: unknown) =>
     call<T>(id ? adm(l, `${kind}/${id}`) : adm(l, kind), { method: id ? 'PUT' : 'POST', body });
   return {
@@ -264,10 +272,14 @@ export function createHttpClient(
       saveComponent: (l, id, body) => save(l, 'components', id, body),
       dishes: (l) => call(adm(l, 'dishes')),
       saveDish: (l, id, body) => save(l, 'dishes', id, body),
-      menuDraft: (l) => call(adm(l, 'menu')),
-      setMenuItems: (l, dishIds) =>
-        call(adm(l, 'menu/items'), { method: 'PUT', body: { dishIds } }),
-      publishMenu: (l) => call(adm(l, 'menu/publish'), { method: 'POST' }),
+      menus: (l) => call(adm(l, 'menus')),
+      createMenu: (l, body) => call(adm(l, 'menus'), { method: 'POST', body }),
+      updateMenu: (l, m, body) => call(adm(l, `menus/${m}`), { method: 'PUT', body }),
+      deleteMenu: (l, m) => call(adm(l, `menus/${m}`), { method: 'DELETE' }),
+      menuDraft: (l, m) => call(adm(l, `menu${card(m)}`)),
+      setMenuItems: (l, dishIds, m) =>
+        call(adm(l, `menu/items${card(m)}`), { method: 'PUT', body: { dishIds } }),
+      publishMenu: (l, m) => call(adm(l, `menu/publish${card(m)}`), { method: 'POST' }),
       importMenu: (l, body) => call(adm(l, 'menu/import'), { method: 'POST', body }),
       allergenCard: (l, id, locale) =>
         call(adm(l, `menu/versions/${id}/card.pdf?locale=${locale}`), { blob: true }),

@@ -6,5 +6,6 @@
   "notPublished": "De allergenenkaart is nog niet beschikbaar. Vraag het je bediening.",
   "omit": "Zonder {name}",
   "substitute": "{from} vervangen door {to}",
-  "card": "Allergenenkaart om te printen (PDF)"
+  "card": "Allergenenkaart om te printen (PDF)",
+  "cards": "Kaart"
 }

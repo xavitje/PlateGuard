@@ -6,5 +6,6 @@
   "notPublished": "The allergen menu is not available yet. Please ask your server.",
   "omit": "Without {name}",
   "substitute": "{from} replaced by {to}",
-  "card": "Allergen card to print (PDF)"
+  "card": "Allergen card to print (PDF)",
+  "cards": "Card"
 }

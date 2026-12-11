@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import type { AdminClient } from '../api/client';
 import { Upload } from '../components/icons';
 import { useClient, useLocationId } from '../service/ServiceProvider';
-import { useAllergens } from './hooks';
-import { button, primary, SaveError, vague } from './ui';
+import { useAdmin, useAllergens } from './hooks';
+import { button, input, primary, SaveError, vague } from './ui';
 
 type File64 = MenuImportInput['files'][number];
 const key = (s: string) => s.trim().toLocaleLowerCase();
@@ -16,7 +16,13 @@ const key = (s: string) => s.trim().toLocaleLowerCase();
  * unverified, so the dishes stay UNKNOWN for guests until someone checks the allergens. Existing
  * ingredients with the same name are used as they are; nothing is published.
  */
-export async function importDishes(admin: AdminClient, loc: string, dishes: ImportedDish[]) {
+export async function importDishes(
+  admin: AdminClient,
+  loc: string,
+  dishes: ImportedDish[],
+  /** The card the dishes go on; the first card when left out. */
+  menuId?: string,
+) {
   // Known by either name or a synonym: "Butter" or "Roomboter" is the butter already there.
   const ingredients = new Map(
     (await admin.ingredients(loc)).flatMap((i) =>
@@ -65,8 +71,8 @@ export async function importDishes(admin: AdminClient, loc: string, dishes: Impo
     });
     dishIds.push(saved.id);
   }
-  const draft = await admin.menuDraft(loc);
-  await admin.setMenuItems(loc, [...draft.dishIds, ...dishIds]);
+  const draft = await admin.menuDraft(loc, menuId);
+  await admin.setMenuItems(loc, [...draft.dishIds, ...dishIds], draft.menuId);
   return dishIds.length;
 }
 
@@ -102,6 +108,8 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
   const [files, setFiles] = useState<File[]>([]);
   const [dishes, setDishes] = useState<ImportedDish[] | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
+  const cards = useAdmin('menus').data ?? [];
+  const [cardId, setCardId] = useState('');
   const read = useMutation({
     mutationFn: async () => {
       const body = { files: await Promise.all(files.map(toBase64)) };
@@ -120,6 +128,7 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
         client.admin,
         loc!,
         dishes!.filter((_, i) => picked.has(i)),
+        cardId || undefined,
       ),
     onSuccess: () => {
       setDishes(null);
@@ -221,6 +230,22 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
               </li>
             ))}
           </ul>
+          {cards.length > 1 && (
+            <label className="flex flex-wrap items-center gap-2 text-[14px]">
+              {t('admin:import.card')}
+              <select
+                className={`${input} w-auto`}
+                value={cardId || cards[0]!.id}
+                onChange={(e) => setCardId(e.target.value)}
+              >
+                {cards.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <SaveError error={save.error} />
           <div className="flex gap-3">
             <button

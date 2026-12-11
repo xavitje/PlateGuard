@@ -1,9 +1,132 @@
-import type { MenuDraftResponse } from '@plateguard/contracts';
+import type { MenuCardSummary, MenuDraftResponse } from '@plateguard/contracts';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useClient, useLocationId } from '../service/ServiceProvider';
+import { segmentItem, segmentTrack } from '../components/segment';
 import { useAdmin, useAdminSave, useAllergenCard, useAllergens, useCan } from './hooks';
-import { allergenLabel, button, primary, SaveError, Toggle } from './ui';
+import { allergenLabel, button, Field, input, primary, SaveError, Toggle } from './ui';
 import { PageHeader } from '../shell/TabsLayout';
+
+/** One card's draft and versions. */
+function useMenuDraft(menuId: string | undefined) {
+  const client = useClient();
+  const loc = useLocationId();
+  return useQuery({
+    queryKey: ['admin', 'menuDraft', loc, menuId],
+    queryFn: () => client.admin.menuDraft(loc!, menuId),
+    enabled: !!loc && !!menuId,
+  });
+}
+
+/** Breakfast, lunch, dinner: the cards, which one is open, and a new one. */
+function CardPicker({
+  cards,
+  open,
+  onOpen,
+}: {
+  cards: MenuCardSummary[];
+  open: string;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const add = useAdminSave((c, l) =>
+    c.createMenu(l, { name: t('admin:menu.cards.newName', { n: cards.length + 1 }) }),
+  );
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div role="tablist" aria-label={t('admin:menu.cards.title')} className={segmentTrack}>
+        {cards.map((c) => (
+          <button
+            key={c.id}
+            role="tab"
+            aria-selected={c.id === open}
+            className={segmentItem(c.id === open)}
+            onClick={() => onOpen(c.id)}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className={button}
+        disabled={add.isPending}
+        onClick={() => add.mutate([], { onSuccess: (list) => onOpen(list.at(-1)!.id) })}
+      >
+        + {t('admin:menu.cards.new')}
+      </button>
+      <SaveError error={add.error} />
+    </div>
+  );
+}
+
+/** A card's name and the times service opens it by itself. */
+function CardSettings({ card, onDeleted }: { card: MenuCardSummary; onDeleted: () => void }) {
+  const { t } = useTranslation();
+  const [name, setName] = useState(card.name);
+  const [from, setFrom] = useState(card.from ?? '');
+  const [until, setUntil] = useState(card.until ?? '');
+  const save = useAdminSave((c, l) =>
+    c.updateMenu(l, card.id, { name, from: from || null, until: until || null }),
+  );
+  const remove = useAdminSave((c, l) => c.deleteMenu(l, card.id));
+  const half = !from !== !until;
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate([]);
+      }}
+    >
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+        <Field label={t('admin:menu.cards.name')}>
+          <input
+            className={input}
+            value={name}
+            required
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        <Field label={t('admin:menu.cards.from')}>
+          <input
+            type="time"
+            className={input}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+        </Field>
+        <Field label={t('admin:menu.cards.until')}>
+          <input
+            type="time"
+            className={input}
+            value={until}
+            onChange={(e) => setUntil(e.target.value)}
+          />
+        </Field>
+      </div>
+      <p className="text-[13px] text-soft">{t('admin:menu.cards.timesHint')}</p>
+      {half && <p className="text-[13.5px] text-red">{t('admin:menu.cards.bothTimes')}</p>}
+      <SaveError error={save.error ?? remove.error} />
+      <div className="flex flex-wrap gap-2">
+        <button className={primary} disabled={save.isPending || half || !name.trim()}>
+          {t('admin:save')}
+        </button>
+        {!card.published && (
+          <button
+            type="button"
+            className={button}
+            disabled={remove.isPending}
+            onClick={() => remove.mutate([], { onSuccess: onDeleted })}
+          >
+            {t('admin:menu.cards.delete')}
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
 
 /**
  * Which dishes are on the menu, and publishing. Service works from the published version, so
@@ -14,19 +137,23 @@ export function MenuPage() {
   const allergens = useAllergens().data ?? [];
   const allergenName = (code: string) => allergenLabel(allergens, code);
   const can = useCan();
-  const draft = useAdmin('menuDraft').data;
+  const cards = useAdmin('menus').data;
+  const [picked, setPicked] = useState<string | null>(null);
+  const card = cards?.find((c) => c.id === picked) ?? cards?.[0];
+  const menuId = card?.id;
+  const draft = useMenuDraft(menuId).data;
   const dishes = useAdmin('dishes').data ?? [];
   const setItems = useAdminSave(
-    (c, l, ids: string[]) => c.setMenuItems(l, ids),
+    (c, l, ids: string[]) => c.setMenuItems(l, ids, menuId),
     (qc, loc, [ids]) =>
-      qc.setQueryData<MenuDraftResponse>(['admin', 'menuDraft', loc], (d) =>
+      qc.setQueryData<MenuDraftResponse>(['admin', 'menuDraft', loc, menuId], (d) =>
         d ? { ...d, dishIds: ids } : d,
       ),
   );
-  const publish = useAdminSave((c, l) => c.publishMenu(l));
+  const publish = useAdminSave((c, l) => c.publishMenu(l, menuId));
   const { open: openCard, error: cardError } = useAllergenCard();
   const [confirming, setConfirming] = useState(false);
-  if (!draft) return <p className="text-soft">{t('common:loading')}</p>;
+  if (!cards || !card || !draft) return <p className="text-soft">{t('common:loading')}</p>;
 
   const on = draft.dishIds;
   const ordered = [
@@ -46,6 +173,11 @@ export function MenuPage() {
   return (
     <div className="grid max-w-3xl gap-5">
       <PageHeader title={t('admin:nav.menus')} description={t('admin:menu.intro')} />
+      <CardPicker cards={cards} open={card.id} onOpen={setPicked} />
+
+      <section className="rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+        <CardSettings key={card.id} card={card} onDeleted={() => setPicked(null)} />
+      </section>
 
       <section className="grid gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

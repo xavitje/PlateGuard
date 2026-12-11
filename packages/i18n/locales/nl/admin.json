@@ -49,7 +49,10 @@
     "DUPLICATE_ID": "Twee allergieën hebben dezelfde sleutel. Laad opnieuw en probeer het nog eens.",
     "LIBRARY_ALLERGEN_UNCONFIRMED": "Volgens de ingrediëntenbibliotheek ontbreekt er een allergeen. Voeg het toe aan Bevat, of vink aan dat het etiket het niet vermeldt.",
     "INGREDIENT_IN_USE": "Dit ingrediënt zit nog in een component. Haal het daar eerst uit.",
-    "INGREDIENT_NOT_FOUND": "Dit ingrediënt bestaat niet meer. Laad opnieuw en probeer het nog eens."
+    "INGREDIENT_NOT_FOUND": "Dit ingrediënt bestaat niet meer. Laad opnieuw en probeer het nog eens.",
+    "MENU_PUBLISHED": "Deze kaart is al eens gepubliceerd en blijft bewaard: bestellingen zijn ermee beoordeeld.",
+    "MENU_LAST": "Er moet minstens één kaart blijven.",
+    "MENU_NOT_FOUND": "Deze kaart bestaat niet meer. Laad opnieuw."
   },
   "fields": {
     "name": "Naam",
@@ -128,7 +131,7 @@
     "subcategoryHint": "Bijv. Vis"
   },
   "menu": {
-    "intro": "Kies de gerechten en hun volgorde, en publiceer. Bediening en keuken zien alleen de gepubliceerde versie.",
+    "intro": "Maak kaarten zoals ontbijt, lunch en diner. Kies per kaart de gerechten en hun volgorde, en publiceer. Bediening en keuken zien alleen gepubliceerde kaarten.",
     "publishedVersion": "Versie {version} is live, gepubliceerd {date}",
     "neverPublished": "Nog niets gepubliceerd: de bediening gebruikt de recepten zoals ze zijn.",
     "changed": "Het concept of een recept erop wijkt af van wat live staat.",
@@ -150,7 +153,18 @@
     "dishCount": "{count, plural, one {# gerecht} other {# gerechten}}",
     "card": "Allergenenkaart {language} (PDF)",
     "cardError": "De allergenenkaart kon niet worden geopend.",
-    "cardHint": "Elke gepubliceerde versie heeft een eigen allergenenkaart, gemaakt van precies die versie. Gasten vinden de actuele kaart via het allergenenmenu."
+    "cardHint": "Elke gepubliceerde versie heeft een eigen allergenenkaart, gemaakt van precies die versie. Gasten vinden de actuele kaart via het allergenenmenu.",
+    "cards": {
+      "title": "Kaarten",
+      "new": "Kaart",
+      "newName": "Kaart {n}",
+      "name": "Naam van de kaart",
+      "from": "Van",
+      "until": "Tot",
+      "timesHint": "Bijvoorbeeld Ontbijt 07:00 tot 11:00. Tussen deze tijden opent de bediening en het gastenmenu deze kaart vanzelf. Leeg laten mag. Elke kaart publiceer je apart.",
+      "bothTimes": "Vul beide tijden in, of geen van beide.",
+      "delete": "Kaart verwijderen"
+    }
   },
   "floors": {
     "intro": "Verdiepingen staan in deze volgorde in de bedieningsapp. Een verborgen verdieping, zoals een gesloten terras, verdwijnt uit de bediening en houdt haar tafels.",
@@ -555,7 +569,8 @@
     "save": "{count, plural, one {# gerecht aan het concept toevoegen} other {# gerechten aan het concept toevoegen}}",
     "cancel": "Weggooien",
     "done": "{count, plural, one {# gerecht toegevoegd aan het menuconcept.} other {# gerechten toegevoegd aan het menuconcept.}} Loop ze nu snel na, gerecht voor gerecht.",
-    "review": "Nu nalopen"
+    "review": "Nu nalopen",
+    "card": "Op kaart"
   },
   "restaurant": {
     "intro": "Hoe het restaurant heet, waar het zit en hoe het eruitziet. Gasten zien de naam op de menukaart.",

@@ -27,7 +27,7 @@ export class CardRepository {
     );
   }
 
-  /** The latest published version, for the public link. Null for an unknown slug or no menu. */
+  /** Every published card together, for the public link. Null for an unknown slug or no menu. */
   async publishedBySlug(slug: string, locale: string): Promise<CardSource | null> {
     const location = await this.prisma.system().location.findUnique({
       where: { slug },
@@ -45,8 +45,9 @@ export class CardRepository {
     locale: string,
   ): Promise<CardSource | null> {
     return this.prisma.forTenant(ctx, async (tx) => {
-      const [v, location, allergens] = await Promise.all([
-        tx.menuVersion.findFirst({
+      // One published version per card (ontbijt, lunch, diner): the card shows them together.
+      const [versions, location, allergens] = await Promise.all([
+        tx.menuVersion.findMany({
           where: { locationId, ...where },
           orderBy: { publishedAt: 'desc' },
         }),
@@ -56,8 +57,14 @@ export class CardRepository {
           include: { translations: { where: { locale: { in: [locale, 'en'] } } } },
         }),
       ]);
-      if (!v?.snapshot || !location) return null;
-      const snapshot = v.snapshot as unknown as MenuSnapshot;
+      const v = versions.find((x) => x.snapshot);
+      if (!v || !location) return null;
+      const dishes = new Map<string, ResolvedDish>();
+      for (const x of versions) {
+        const snapshot = x.snapshot as unknown as MenuSnapshot | null;
+        for (const d of snapshot?.dishes[locale as 'en' | 'nl'] ?? snapshot?.dishes.en ?? [])
+          if (!dishes.has(d.id)) dishes.set(d.id, d);
+      }
       const names = new Map(
         allergens.map((a) => [
           a.code,
@@ -70,7 +77,7 @@ export class CardRepository {
         locationName: location.name,
         version: v.version,
         publishedAt: v.publishedAt ?? new Date(0),
-        dishes: snapshot.dishes[locale as 'en' | 'nl'] ?? snapshot.dishes.en,
+        dishes: [...dishes.values()],
         allergens: EU14.map((code) => ({ code, name: names.get(code) ?? code })),
       };
     });

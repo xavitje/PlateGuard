@@ -1,4 +1,4 @@
-import type { MenuDish } from '@plateguard/contracts';
+import { cardAt, type MenuCard, type MenuDish } from '@plateguard/contracts';
 import {
   assess,
   normalizeLabel,
@@ -42,6 +42,8 @@ interface Props {
   guest: GuestAllergy[];
   /** With a note when the waiter confirmed a "do not serve" dish, and the changes they picked. */
   onOrder: (dish: MenuDish, note?: string, choices?: Choice[]) => void;
+  /** Breakfast, lunch, dinner: with more than one, tabs, opening on the card that applies now. */
+  cards?: MenuCard[];
 }
 
 /** The parts of a dish the waiter can leave off or swap, as set in Recipes. */
@@ -58,8 +60,21 @@ export function adjustable(dish: MenuDish): Component[] {
  * served to this guest is only ordered after the waiter confirms it and says why, or changes it
  * (leave a part off, swap it) until it is safe.
  */
-export function DishPicker({ title, dishes, judged, verdictOf, guest, onOrder }: Props) {
+export function DishPicker({
+  title,
+  dishes: all,
+  judged,
+  verdictOf,
+  guest,
+  onOrder,
+  cards = [],
+}: Props) {
   const { t } = useTranslation();
+  const [cardId, setCardId] = useState(
+    () => cardAt(cards, new Date().toTimeString().slice(0, 5))?.id,
+  );
+  const card = cards.find((c) => c.id === cardId) ?? cards[0];
+  const dishes = card ? card.dishIds.flatMap((id) => all.filter((d) => d.id === id)) : all;
   const [mode, setMode] = useState<Mode>(readMode);
   const [added, setAdded] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<{ dish: MenuDish; choices?: Choice[] } | null>(null);
@@ -105,6 +120,25 @@ export function DishPicker({ title, dishes, judged, verdictOf, guest, onOrder }:
           ))}
         </div>
       </div>
+      {cards.length > 1 && (
+        <div
+          role="tablist"
+          aria-label={t('tables:pick.cards')}
+          className={`${segmentTrack} mx-1.5 mb-2`}
+        >
+          {cards.map((c) => (
+            <button
+              key={c.id}
+              role="tab"
+              aria-selected={c.id === card?.id}
+              className={segmentItem(c.id === card?.id)}
+              onClick={() => setCardId(c.id)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
       <p role="status" className="sr-only">
         {added ? t('tables:pick.added', { dish: added }) : ''}
       </p>

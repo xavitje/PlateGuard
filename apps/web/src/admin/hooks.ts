@@ -11,6 +11,7 @@ type Reads =
   | 'components'
   | 'dishes'
   | 'menuDraft'
+  | 'menus'
   | 'floors'
   | 'staff'
   | 'staffCandidates'

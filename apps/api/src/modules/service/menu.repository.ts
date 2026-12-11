@@ -1,14 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { localName, readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
-import { loadDishes, type TenantContext } from '@plateguard/db';
+import {
+  localName,
+  readAllergyOptions,
+  type AllergyOptions,
+  type MenuCard,
+} from '@plateguard/contracts';
+import { loadDishes, publishedCards, type TenantContext } from '@plateguard/db';
 import type { ResolvedDish, SearchableIngredient } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { MenuSnapshot } from '../recipes/recipes.repository.js';
 
 export interface CurrentMenu {
-  /** The published version service works from. Null until the location publishes a menu. */
-  versionId: string | null;
+  /** Every dish on a published card, each once. */
   dishes: ResolvedDish[];
+  cards: MenuCard[];
+  /** The published version a dish is judged from. Empty until the location publishes a menu. */
+  versionOf: Map<string, string>;
 }
 
 const snapshotDishes = (snapshot: unknown, locale: string): ResolvedDish[] => {
@@ -27,13 +34,32 @@ export class MenuRepository {
 
   current(ctx: TenantContext, locationId: string, locale: string): Promise<CurrentMenu> {
     return this.prisma.forTenant(ctx, async (tx) => {
-      const published = await tx.menuVersion.findFirst({
-        where: { locationId, status: 'PUBLISHED' },
-        orderBy: { publishedAt: 'desc' },
+      const published = await publishedCards(tx, locationId);
+      if (published.length === 0)
+        return {
+          dishes: await loadDishes(tx, locationId, locale),
+          cards: [],
+          versionOf: new Map(),
+        };
+      const dishes = new Map<string, ResolvedDish>();
+      const versionOf = new Map<string, string>();
+      const cards = published.map((c) => {
+        const list = snapshotDishes(c.snapshot, locale);
+        // A dish on two cards is judged from the first card it is on.
+        for (const d of list)
+          if (!dishes.has(d.id)) {
+            dishes.set(d.id, d);
+            versionOf.set(d.id, c.versionId);
+          }
+        return {
+          id: c.id,
+          name: c.name,
+          from: c.fromTime,
+          until: c.untilTime,
+          dishIds: list.map((d) => d.id),
+        };
       });
-      if (published)
-        return { versionId: published.id, dishes: snapshotDishes(published.snapshot, locale) };
-      return { versionId: null, dishes: await loadDishes(tx, locationId, locale) };
+      return { dishes: [...dishes.values()], cards, versionOf };
     });
   }
 

@@ -3,6 +3,7 @@ import type {
   DishResponse,
   EquipmentResponse,
   IngredientResponse,
+  MenuCardSummary,
   MenuDraftResponse,
   MenuVersionSummary,
 } from '@plateguard/contracts';
@@ -100,31 +101,58 @@ export function createMemoryAdmin(
       },
     ]),
   );
-  let draft = dishes.map((d) => d.id);
-  let published: string | null = JSON.stringify(draft);
-  const versions: MenuVersionSummary[] = [
-    { id: 'v1', version: 1, publishedAt: new Date(0).toISOString(), dishCount: draft.length },
+  // The demo's one card, published; more can be added.
+  type Card = MenuCardSummary & {
+    draft: string[];
+    publishedDraft: string | null;
+    fingerprint: string;
+    versions: MenuVersionSummary[];
+  };
+  const first = dishes.map((d) => d.id);
+  const cards: Card[] = [
+    {
+      id: 'menu',
+      name: 'Menu',
+      from: null,
+      until: null,
+      published: true,
+      draft: first,
+      publishedDraft: JSON.stringify(first),
+      fingerprint: '',
+      versions: [
+        { id: 'v1', version: 1, publishedAt: new Date(0).toISOString(), dishCount: first.length },
+      ],
+    },
   ];
+  // Like the API: by opening time, cards without one last.
+  const ordered = () => [...cards].sort((a, b) => (a.from ?? '~').localeCompare(b.from ?? '~'));
+  const card = (menuId?: string) => {
+    const c = menuId ? cards.find((x) => x.id === menuId) : ordered()[0];
+    if (!c) throw new ApiError(404, 'MENU_NOT_FOUND');
+    return c;
+  };
+  const summaries = (): MenuCardSummary[] =>
+    ordered().map(({ id, name, from, until, published }) => ({ id, name, from, until, published }));
   let nextId = 1;
   const id = (prefix: string) => `${prefix}-new-${nextId++}`;
   const usedIn = (i: IngredientResponse) => ({
     ...i,
     usedIn: [...components.values()].filter((c) => c.ingredientIds.includes(i.id)).length,
   });
-  const fingerprint = () =>
+  const fingerprint = (draft: string[]) =>
     JSON.stringify([
       draft,
       [...components.values()],
       [...ingredients.values()],
       [...dishRows.values()],
     ]);
-  let publishedFingerprint = fingerprint();
+  cards[0]!.fingerprint = fingerprint(first);
 
-  const menu = (): MenuDraftResponse => ({
-    menuId: 'menu',
-    name: 'Menu',
+  const menu = ({ id, name, draft, publishedDraft, versions, ...c }: Card): MenuDraftResponse => ({
+    menuId: id,
+    name,
     dishIds: draft,
-    changed: published !== JSON.stringify(draft) || publishedFingerprint !== fingerprint(),
+    changed: publishedDraft !== JSON.stringify(draft) || c.fingerprint !== fingerprint(draft),
     published: versions[0] ?? null,
     versions,
     warnings: draft.flatMap((dishId) => {
@@ -241,10 +269,41 @@ export function createMemoryAdmin(
       dishRows.set(row.id, row);
       return row;
     },
-    menuDraft: async () => menu(),
-    setMenuItems: async (_, dishIds) => {
-      draft = [...new Set(dishIds)];
-      return menu();
+    menus: async () => summaries(),
+    createMenu: async (_, body) => {
+      cards.push({
+        id: id('menu'),
+        name: body.name,
+        from: body.from ?? null,
+        until: body.until ?? null,
+        published: false,
+        draft: [],
+        publishedDraft: null,
+        fingerprint: '',
+        versions: [],
+      });
+      return summaries();
+    },
+    updateMenu: async (_, menuId, body) => {
+      Object.assign(card(menuId), {
+        name: body.name,
+        from: body.from ?? null,
+        until: body.until ?? null,
+      });
+      return summaries();
+    },
+    deleteMenu: async (_, menuId) => {
+      const c = card(menuId);
+      if (c.published) throw new ApiError(409, 'MENU_PUBLISHED');
+      if (cards.length === 1) throw new ApiError(409, 'MENU_LAST');
+      cards.splice(cards.indexOf(c), 1);
+      return summaries();
+    },
+    menuDraft: async (_, menuId) => menu(card(menuId)),
+    setMenuItems: async (_, dishIds, menuId) => {
+      const c = card(menuId);
+      c.draft = [...new Set(dishIds)];
+      return menu(c);
     },
     // The demo has no AI: it answers with one example dish.
     importMenu: async () => ({
@@ -287,17 +346,19 @@ export function createMemoryAdmin(
       ],
     }),
     allergenCard: async () => new Blob(['%PDF-1.7'], { type: 'application/pdf' }),
-    publishMenu: async () => {
-      if (draft.length === 0) throw new ApiError(400, 'MENU_EMPTY');
-      published = JSON.stringify(draft);
-      publishedFingerprint = fingerprint();
-      versions.unshift({
-        id: `v${versions.length + 1}`,
-        version: versions.length + 1,
+    publishMenu: async (_, menuId) => {
+      const c = card(menuId);
+      if (c.draft.length === 0) throw new ApiError(400, 'MENU_EMPTY');
+      c.publishedDraft = JSON.stringify(c.draft);
+      c.fingerprint = fingerprint(c.draft);
+      c.published = true;
+      c.versions.unshift({
+        id: `${c.id}-v${c.versions.length + 1}`,
+        version: c.versions.length + 1,
         publishedAt: new Date().toISOString(),
-        dishCount: draft.length,
+        dishCount: c.draft.length,
       });
-      return menu();
+      return menu(c);
     },
   };
 }
