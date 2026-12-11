@@ -336,4 +336,56 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       }),
     ).rejects.toThrow();
   });
+
+  it('names an ingredient in Dutch for a Dutch menu, in English otherwise', async () => {
+    const leek = await recipes.saveIngredient(ctx, chef, location, null, {
+      name: 'Leek',
+      nameNl: 'Prei',
+      synonyms: [],
+      contains: [],
+      mayContain: [],
+      absentConfirmed: [],
+      verified: false,
+    });
+    expect(leek.nameNl).toBe('Prei');
+    const menu = new MenuRepository(prisma);
+    const nl = (await menu.ingredients(ctx, 'nl')).find((i) => i.id === leek.id)!;
+    expect(nl.name).toBe('Prei');
+    expect(nl.synonyms).toContain('Leek');
+    expect((await menu.ingredients(ctx, 'en')).find((i) => i.id === leek.id)!.name).toBe('Leek');
+  });
+
+  it('deletes an ingredient only when no component uses it; a guest allergy to it stays', async () => {
+    // Bread is in the soup component: deleting it would drop gluten from the dish.
+    await expect(recipes.deleteIngredient(ctx, breadId)).rejects.toMatchObject({
+      response: { code: 'INGREDIENT_IN_USE', details: { components: ['Soup'] } },
+    });
+    const spare = await recipes.saveIngredient(ctx, chef, location, null, {
+      name: 'Celery',
+      nameNl: 'Selderij',
+      synonyms: [],
+      contains: ['CELERY'],
+      mayContain: [],
+      absentConfirmed: [],
+      verified: false,
+    });
+    const point = await db.servicePoint.findFirstOrThrow({ where: { locationId: loc } });
+    const visit = await db.visit.create({
+      data: { locationId: loc, servicePointId: point.id, openedById: userId },
+    });
+    const guest = await db.guest.create({ data: { visitId: visit.id, locationId: loc, seat: 1 } });
+    await db.guestAllergy.create({
+      data: { guestId: guest.id, locationId: loc, ingredientId: spare.id, recordedById: userId },
+    });
+    await recipes.deleteIngredient(ctx, spare.id);
+    expect((await recipes.ingredients(ctx)).some((i) => i.id === spare.id)).toBe(false);
+    expect(await db.guestAllergy.findFirstOrThrow({ where: { guestId: guest.id } })).toMatchObject({
+      ingredientId: null,
+      customLabel: 'Selderij',
+      customKey: 'selderij',
+    });
+    await expect(recipes.deleteIngredient(ctx, spare.id)).rejects.toMatchObject({
+      response: { code: 'INGREDIENT_NOT_FOUND' },
+    });
+  });
 });

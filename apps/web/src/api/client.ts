@@ -68,6 +68,8 @@ export interface AdminClient {
     id: string | null,
     body: IngredientDraft,
   ): Promise<IngredientResponse>;
+  /** Refused with INGREDIENT_IN_USE while a component uses it. */
+  deleteIngredient(location: string, id: string): Promise<void>;
   equipment(location: string): Promise<EquipmentResponse[]>;
   saveEquipment(
     location: string,
@@ -255,6 +257,7 @@ export function createHttpClient(
       allergens: (l, locale) => call(adm(l, `allergens?locale=${locale}`)),
       ingredients: (l) => call(adm(l, 'ingredients')),
       saveIngredient: (l, id, body) => save(l, 'ingredients', id, body),
+      deleteIngredient: (l, id) => call(adm(l, `ingredients/${id}`), { method: 'DELETE' }),
       equipment: (l) => call(adm(l, 'equipment')),
       saveEquipment: (l, id, body) => save(l, 'equipment', id, body),
       components: (l) => call(adm(l, 'components')),

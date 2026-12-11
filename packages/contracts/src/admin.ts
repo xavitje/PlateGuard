@@ -7,7 +7,9 @@ const Codes = z.array(AllergenCodeZ).max(40);
 
 /** An ingredient from a supplier. Changing its allergens without verifying again makes it unverified. */
 export const IngredientInputZ = z.strictObject({
+  /** English, and the fallback when there is no Dutch name. */
   name: Name,
+  nameNl: OptionalText,
   synonyms: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
   contains: Codes.default([]),
   mayContain: Codes.default([]),
@@ -29,6 +31,7 @@ export type IngredientDraft = z.input<typeof IngredientInputZ>;
 export interface IngredientResponse {
   id: string;
   name: string;
+  nameNl: string | null;
   synonyms: string[];
   contains: string[];
   mayContain: string[];
@@ -41,6 +44,10 @@ export interface IngredientResponse {
   /** Components that use it. */
   usedIn: number;
 }
+
+/** The name in the user's language; English when there is no Dutch one. */
+export const localName = (row: { name: string; nameNl?: string | null }, locale: string) =>
+  (locale === 'nl' && row.nameNl) || row.name;
 
 export const EquipmentInputZ = z.strictObject({ name: Name, allergens: Codes.default([]) });
 export type EquipmentInput = z.infer<typeof EquipmentInputZ>;
@@ -290,14 +297,22 @@ export type MenuImportInput = z.infer<typeof MenuImportInputZ>;
 
 /** What the AI read from the menu. A proposal only: nothing is saved until the owner imports it. */
 export interface ImportedDish {
+  /** English; the Dutch name beside it. */
   name: string;
+  nameNl?: string | null;
   category: string | null;
   priceCents: number | null;
   description: string | null;
   components: {
     name: string;
+    nameNl?: string | null;
     /** Allergens are a guess from the dish name and description: always saved unverified. */
-    ingredients: { name: string; contains: string[]; mayContain: string[] }[];
+    ingredients: {
+      name: string;
+      nameNl?: string | null;
+      contains: string[];
+      mayContain: string[];
+    }[];
   }[];
 }
 

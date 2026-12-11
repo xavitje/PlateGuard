@@ -12,13 +12,16 @@ import { z } from 'zod';
 const PROMPT = `These are photos or a PDF of a restaurant menu. Read every dish on it.
 
 For each dish:
-- name: exactly as written on the menu, in the menu's language.
+- name and nameNl: the dish in English and in Dutch. The one in the menu's language exactly as
+  written on the menu; the other a plain translation.
 - category: the menu section it is under (for example "Voorgerechten"), or null.
 - priceCents: the price in euro cents, or null when there is none.
 - description: the menu text under the dish, or null.
 - components: the parts a cook plates separately (for example "steak", "fries", "pepper sauce"),
   each with its likely ingredients. Use the menu text first; fill in what a typical recipe for
   this dish uses. Keep ingredient names short and generic ("butter", "wheat flour").
+- Every component and ingredient also has name (English) and nameNl (Dutch): "Butter" and
+  "Roomboter", "Fries" and "Friet".
 - For each ingredient, the allergens it contains and may contain, using only the codes given.
   When unsure whether an ingredient contains an allergen, list it under contains: a kitchen will
   check every allergen by hand, and a missed allergen is worse than an extra one.
@@ -36,15 +39,18 @@ export class MenuImportService {
       dishes: z.array(
         z.object({
           name: z.string(),
+          nameNl: z.string(),
           category: z.string().nullable(),
           priceCents: z.number().int().nullable(),
           description: z.string().nullable(),
           components: z.array(
             z.object({
               name: z.string(),
+              nameNl: z.string(),
               ingredients: z.array(
                 z.object({
                   name: z.string(),
+                  nameNl: z.string(),
                   contains: z.array(codes),
                   mayContain: z.array(codes),
                 }),
@@ -105,8 +111,10 @@ export class MenuImportService {
 /** Fits the AI's answer to what the recipe forms accept (names up to 120 characters). */
 function tidy(d: MenuImportProposal['dishes'][number]) {
   const cut = (s: string) => s.trim().slice(0, 120);
+  const nl = (s?: string | null) => (s && cut(s)) || null;
   return {
     name: cut(d.name),
+    nameNl: nl(d.nameNl),
     category: d.category ? cut(d.category) || null : null,
     priceCents:
       d.priceCents !== null && d.priceCents >= 0 && d.priceCents <= 1_000_000 ? d.priceCents : null,
@@ -114,10 +122,12 @@ function tidy(d: MenuImportProposal['dishes'][number]) {
     components: d.components
       .map((c) => ({
         name: cut(c.name),
+        nameNl: nl(c.nameNl),
         ingredients: c.ingredients
           .map((i) =>
             withLibrary({
               name: cut(i.name),
+              nameNl: nl(i.nameNl),
               contains: [...new Set(i.contains)],
               mayContain: [...new Set(i.mayContain)],
             }),
@@ -130,10 +140,11 @@ function tidy(d: MenuImportProposal['dishes'][number]) {
 }
 
 /** The ingredient library adds what the AI missed: couscous gets gluten even if it forgot. */
-function withLibrary(i: { name: string; contains: string[]; mayContain: string[] }) {
+function withLibrary<T extends { name: string; contains: string[]; mayContain: string[] }>(i: T) {
+  // Checked by both names: "Couscous" and "Couscous", but also "Flour" and "Bloem".
   const missing = missingAllergens(i);
   return {
-    name: i.name,
+    ...i,
     contains: [...i.contains, ...missing.contains],
     mayContain: [...i.mayContain, ...missing.mayContain],
   };

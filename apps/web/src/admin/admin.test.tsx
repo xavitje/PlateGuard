@@ -6,9 +6,9 @@ import { ServiceProvider } from '../service/ServiceProvider';
 import { MenuPage } from './MenuPage';
 import { RecipesPage } from './RecipesPage';
 
-function renderPage(page: React.ReactNode) {
+function renderPage(page: React.ReactNode, locale: 'en' | 'nl' = 'en') {
   return render(
-    <I18nProvider locale="en">
+    <I18nProvider locale={locale}>
       <ServiceProvider client={createMemoryClient()} signedIn>
         {page}
       </ServiceProvider>
@@ -22,7 +22,7 @@ describe('Recipes admin', () => {
   it('adds an ingredient with its allergens, verified', async () => {
     renderPage(<RecipesPage />);
     fireEvent.click(await screen.findByRole('button', { name: '+ New ingredient' }));
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Pesto' } });
+    fireEvent.change(screen.getByLabelText(/Name in English/), { target: { value: 'Pesto' } });
     const contains = screen.getByRole('group', { name: 'Contains' });
     fireEvent.click(await within(contains).findByRole('button', { name: 'Nuts' }));
     fireEvent.click(screen.getByLabelText(/Verified against the label/));
@@ -37,7 +37,7 @@ describe('Recipes admin', () => {
   it('fills in gluten for couscous and will not verify it without, unless the label says so', async () => {
     renderPage(<RecipesPage />);
     fireEvent.click(await screen.findByRole('button', { name: '+ New ingredient' }));
-    const name = screen.getByLabelText('Name');
+    const name = screen.getByLabelText(/Name in English/);
     fireEvent.change(name, { target: { value: 'Couscous' } });
     fireEvent.blur(name);
     const contains = screen.getByRole('group', { name: 'Contains' });
@@ -57,13 +57,42 @@ describe('Recipes admin', () => {
     renderPage(<RecipesPage />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Dishes' }));
     fireEvent.click(await screen.findByRole('button', { name: '+ New dish' }));
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Fries' } });
+    fireEvent.change(screen.getByLabelText(/Name in English/), { target: { value: 'Fries' } });
     const add = screen.getByRole('combobox', { name: 'Add a component' });
     await within(add).findByRole('option', { name: 'Fries' });
     fireEvent.change(add, { target: { value: 'c-fries' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('button', { name: 'Fries' })).toBeTruthy();
+  });
+});
+
+describe('Ingredient names and deleting', () => {
+  it('shows the Dutch name to a Dutch user, the English one where there is none', async () => {
+    renderPage(<RecipesPage />, 'nl');
+    fireEvent.click(await screen.findByRole('button', { name: '+ Nieuw ingrediënt' }));
+    fireEvent.change(screen.getByLabelText(/Naam in het Nederlands/), {
+      target: { value: 'Prei' },
+    });
+    fireEvent.change(screen.getByLabelText(/Naam in het Engels/), { target: { value: 'Leek' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
+    expect(await screen.findByRole('button', { name: /^Prei/ })).toBeTruthy();
+    // A demo ingredient without a Dutch name keeps its English one.
+    expect(screen.getByRole('button', { name: 'Butter' })).toBeTruthy();
+  });
+
+  it('deletes an unused ingredient after a confirmation, never one a component uses', async () => {
+    renderPage(<RecipesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Butter' }));
+    expect(await screen.findByText(/You can delete it once no component uses it/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete ingredient' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '+ New ingredient' }));
+    fireEvent.change(screen.getByLabelText(/Name in English/), { target: { value: 'Spare' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete ingredient' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Spare/ })).toBeNull());
   });
 });
 

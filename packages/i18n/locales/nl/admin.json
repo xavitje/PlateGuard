@@ -47,11 +47,15 @@
     "PLAN_LOCATION_LIMIT": "Je plan heeft geen ruimte voor nog een locatie. Meer locaties kan met een betaald plan.",
     "UNKNOWN_ALLERGEN": "Een van de allergenen is onbekend. Laad opnieuw en probeer het nog eens.",
     "DUPLICATE_ID": "Twee allergieën hebben dezelfde sleutel. Laad opnieuw en probeer het nog eens.",
-    "LIBRARY_ALLERGEN_UNCONFIRMED": "Volgens de ingrediëntenbibliotheek ontbreekt er een allergeen. Voeg het toe aan Bevat, of vink aan dat het etiket het niet vermeldt."
+    "LIBRARY_ALLERGEN_UNCONFIRMED": "Volgens de ingrediëntenbibliotheek ontbreekt er een allergeen. Voeg het toe aan Bevat, of vink aan dat het etiket het niet vermeldt.",
+    "INGREDIENT_IN_USE": "Dit ingrediënt zit nog in een component. Haal het daar eerst uit.",
+    "INGREDIENT_NOT_FOUND": "Dit ingrediënt bestaat niet meer. Laad opnieuw en probeer het nog eens."
   },
   "fields": {
     "name": "Naam",
-    "nameNl": "Naam in het Nederlands"
+    "nameNl": "Naam in het Nederlands",
+    "nameEn": "Naam in het Engels",
+    "nameHint": "Eén naam is genoeg: ontbreekt een taal, dan zie je de andere."
   },
   "recipes": {
     "intro": "Wijzigingen hier blijven in het concept. De bediening werkt met de gepubliceerde kaart tot je opnieuw publiceert onder Kaarten.",
@@ -88,7 +92,11 @@
     "libraryAddTraces": "Toevoegen aan Kan sporen bevatten",
     "librarySubstitute": "Hebben jullie ook een variant zonder {allergens}? Maak die als eigen ingrediënt en component, en zet hem bij het component onder ‘Kan vervangen worden door’. De gast krijgt standaard het gewone; de keuken krijgt de vervanger alleen voorgesteld als die zelf door de allergiecontrole komt.",
     "libraryBadge": "Allergeen mist?",
-    "libraryAutoFilled": "Aangevuld uit de ingrediëntenbibliotheek. Je kunt altijd zelf allergenen toevoegen."
+    "libraryAutoFilled": "Aangevuld uit de ingrediëntenbibliotheek. Je kunt altijd zelf allergenen toevoegen.",
+    "delete": "Ingrediënt verwijderen",
+    "deleteConfirm": "Dit ingrediënt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "deleteYes": "Ja, verwijderen",
+    "deleteInUse": "{count, plural, one {Verwijderen kan pas als geen component dit ingrediënt meer gebruikt. Haal het eerst uit: {components}.} other {Verwijderen kan pas als geen component dit ingrediënt meer gebruikt. Haal het eerst uit deze # componenten: {components}.}}"
   },
   "components": {
     "new": "Nieuw component",

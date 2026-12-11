@@ -351,7 +351,9 @@ model AllergenTranslation {
 model Ingredient {
   id             String    @id @default(uuid()) @db.Uuid
   organizationId String    @map("organization_id") @db.Uuid
+  /// The English name; also shown when there is no name in the user's language.
   name           String
+  nameNl         String?   @map("name_nl")
   /// Other names for the allergy search: "tomaat", "tomatoes", "cherry tomato".
   synonyms       String[]  @default([])
   supplier       String?
