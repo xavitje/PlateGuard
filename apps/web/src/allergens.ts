@@ -1,48 +1,24 @@
 import type { AllergyOptions } from '@plateguard/contracts';
 import {
+  ALLERGEN_NAMES as DOMAIN_ALLERGEN_NAMES,
   ALLERGY_OPTIONS,
   DEFAULT_QUICK_ALLERGIES,
   ownOptionKey,
+  type AllergenNames,
   type GuestAllergy,
 } from '@plateguard/domain';
 
-type Names = { en: string; nl: string };
+type Names = AllergenNames;
 type Lang = keyof Names;
 
 /**
  * What recipes contain: the EU allergens (Regulation 1169/2011) and their subtypes, as on the
- * allergen card and in the recipe screens. Until the API serves AllergenTranslation from the database.
+ * allergen card and in the recipe screens. From the one list in @plateguard/domain, which also seeds
+ * the database: the app label where it has one, otherwise the official name.
  */
-export const ALLERGEN_NAMES: Record<string, Names> = {
-  GLUTEN: { en: 'Gluten', nl: 'Gluten' },
-  GLUTEN_WHEAT: { en: 'Wheat', nl: 'Tarwe' },
-  GLUTEN_SPELT: { en: 'Spelt', nl: 'Spelt' },
-  GLUTEN_KAMUT: { en: 'Khorasan wheat (kamut)', nl: 'Khorasantarwe (kamut)' },
-  GLUTEN_RYE: { en: 'Rye', nl: 'Rogge' },
-  GLUTEN_BARLEY: { en: 'Barley', nl: 'Gerst' },
-  GLUTEN_OATS: { en: 'Oats', nl: 'Haver' },
-  MILK: { en: 'Milk (incl. lactose)', nl: 'Melk (incl. lactose)' },
-  EGGS: { en: 'Eggs', nl: 'Ei' },
-  NUTS: { en: 'Nuts', nl: 'Noten' },
-  NUTS_ALMOND: { en: 'Almond', nl: 'Amandel' },
-  NUTS_HAZELNUT: { en: 'Hazelnut', nl: 'Hazelnoot' },
-  NUTS_WALNUT: { en: 'Walnut', nl: 'Walnoot' },
-  NUTS_CASHEW: { en: 'Cashew', nl: 'Cashewnoot' },
-  NUTS_PECAN: { en: 'Pecan', nl: 'Pecannoot' },
-  NUTS_BRAZIL: { en: 'Brazil nut', nl: 'Paranoot' },
-  NUTS_PISTACHIO: { en: 'Pistachio', nl: 'Pistachenoot' },
-  NUTS_MACADAMIA: { en: 'Macadamia', nl: 'Macadamianoot' },
-  PEANUTS: { en: 'Peanuts', nl: "Pinda's" },
-  CELERY: { en: 'Celery', nl: 'Selderij' },
-  FISH: { en: 'Fish', nl: 'Vis' },
-  CRUSTACEANS: { en: 'Crustaceans', nl: 'Schaaldieren' },
-  SESAME: { en: 'Sesame', nl: 'Sesam' },
-  SOYBEANS: { en: 'Soy', nl: 'Soja' },
-  MUSTARD: { en: 'Mustard', nl: 'Mosterd' },
-  SULPHITES: { en: 'Sulphites', nl: 'Sulfiet' },
-  LUPIN: { en: 'Lupin', nl: 'Lupine' },
-  MOLLUSCS: { en: 'Molluscs', nl: 'Weekdieren' },
-};
+export const ALLERGEN_NAMES: Record<string, Names> = Object.fromEntries(
+  DOMAIN_ALLERGEN_NAMES.filter((a) => !a.condition).map((a) => [a.code, a.label ?? a.names]),
+);
 
 /**
  * What a guest has, as the waiter picks it and the kitchen reads it: the condition, not the
@@ -51,14 +27,11 @@ export const ALLERGEN_NAMES: Record<string, Names> = {
  * Options checked by hand are named by the food itself: that name is what the kitchen searches for.
  */
 export const ALLERGY_NAMES: Record<string, Names> = {
-  COELIAC: { en: 'Coeliac disease', nl: 'Coeliakie' },
-  GLUTEN_SENSITIVITY: {
-    en: 'Gluten sensitivity (non-coeliac)',
-    nl: 'Glutensensitiviteit (geen coeliakie)',
-  },
+  // The conditions (coeliac disease, lactose intolerance...) by their names in the one list.
+  ...Object.fromEntries(
+    DOMAIN_ALLERGEN_NAMES.filter((a) => a.condition).map((a) => [a.code, a.label ?? a.names]),
+  ),
   GLUTEN_WHEAT: { en: 'Wheat allergy', nl: 'Tarweallergie' },
-  COW_MILK_ALLERGY: { en: "Cow's milk allergy", nl: 'Koemelkallergie' },
-  LACTOSE_INTOLERANCE: { en: 'Lactose intolerance', nl: 'Lactose-intolerantie' },
   EGGS: { en: 'Egg allergy', nl: 'Ei-allergie' },
   PEANUTS: { en: 'Peanut allergy', nl: 'Pinda-allergie' },
   NUTS: { en: 'Tree nut allergy (all nuts)', nl: 'Notenallergie (alle noten)' },

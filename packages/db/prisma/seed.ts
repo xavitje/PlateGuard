@@ -5,10 +5,9 @@
  * Run as the table owner: pnpm db:seed
  */
 import { PrismaClient, type Prisma } from '@prisma/client';
-import { assess, type GuestAllergy } from '@plateguard/domain';
+import { ALLERGEN_NAMES, assess, type GuestAllergy } from '@plateguard/domain';
 import { loadDishes } from '../src/menu.js';
 import { hashPin } from '../src/pin.js';
-import { ALLERGEN_NAMES } from './seed-data/allergens.js';
 import { COMPONENTS, DISHES, FRYER, INGREDIENTS } from './seed-data/menu.js';
 
 const prisma = new PrismaClient();

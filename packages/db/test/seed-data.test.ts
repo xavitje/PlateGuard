@@ -1,30 +1,6 @@
-import { CONDITIONS, DEFAULT_TAXONOMY } from '@plateguard/domain';
+import { ALLERGEN_NAMES } from '@plateguard/domain';
 import { describe, expect, it } from 'vitest';
-import { ALLERGEN_NAMES } from '../prisma/seed-data/allergens.js';
 import { COMPONENTS, DISHES, INGREDIENTS } from '../prisma/seed-data/menu.js';
-
-describe('allergen seed data', () => {
-  it('matches the engine taxonomy exactly', () => {
-    const seeded = Object.fromEntries(
-      ALLERGEN_NAMES.filter((a) => !a.condition).map((a) => [a.code, a.parent ?? null]),
-    );
-    expect(seeded).toEqual({ ...DEFAULT_TAXONOMY });
-  });
-
-  it('has every guest condition, pointing at the allergen the engine matches it as', () => {
-    const seeded = Object.fromEntries(
-      ALLERGEN_NAMES.filter((a) => a.condition).map((a) => [a.code, a.parent]),
-    );
-    expect(seeded).toEqual({ ...CONDITIONS });
-  });
-
-  it('has an English and a Dutch name for every allergen', () => {
-    for (const a of ALLERGEN_NAMES) {
-      expect(a.names.en, a.code).toBeTruthy();
-      expect(a.names.nl, a.code).toBeTruthy();
-    }
-  });
-});
 
 describe('demo menu seed data', () => {
   const codes = new Set(ALLERGEN_NAMES.filter((a) => !a.condition).map((a) => a.code));

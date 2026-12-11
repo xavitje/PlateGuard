@@ -1,31 +1,49 @@
 /**
- * Official names of the 14 allergens of EU Regulation 1169/2011 (Annex II), with the built-in subtypes.
- * To add a language: add its names here. Codes must match DEFAULT_TAXONOMY in @plateguard/domain
- * (checked by packages/db/test/seed-data.test.ts).
+ * The one list of allergen names: the database seed (AllergenTranslation) and the app both read it.
+ * `names` are the official names of EU Regulation 1169/2011 (Annex II), with the built-in subtypes.
+ * `label` is what the app shows where that differs (shorter, or "incl. lactose"); omitted, the app
+ * shows `names`. Codes must match DEFAULT_TAXONOMY and CONDITIONS (checked in allergen-names.test.ts).
+ * A new subtype or language goes here only.
  */
-export interface AllergenSeed {
+export interface AllergenName {
   code: string;
   parent?: string;
-  /** A guest condition: parent is the allergen it stands for (CONDITIONS in @plateguard/domain). */
+  /** A guest condition: parent is the allergen it stands for (CONDITIONS). */
   condition?: true;
-  names: Record<string, string>;
+  names: AllergenNames;
+  label?: AllergenNames;
 }
 
-export const ALLERGEN_NAMES: AllergenSeed[] = [
-  { code: 'GLUTEN', names: { en: 'Cereals containing gluten', nl: 'Glutenbevattende granen' } },
+export type AllergenNames = { en: string; nl: string };
+
+export const ALLERGEN_NAMES: AllergenName[] = [
+  {
+    code: 'GLUTEN',
+    names: { en: 'Cereals containing gluten', nl: 'Glutenbevattende granen' },
+    label: { en: 'Gluten', nl: 'Gluten' },
+  },
   { code: 'CRUSTACEANS', names: { en: 'Crustaceans', nl: 'Schaaldieren' } },
-  { code: 'EGGS', names: { en: 'Eggs', nl: 'Eieren' } },
+  { code: 'EGGS', names: { en: 'Eggs', nl: 'Eieren' }, label: { en: 'Eggs', nl: 'Ei' } },
   { code: 'FISH', names: { en: 'Fish', nl: 'Vis' } },
   { code: 'PEANUTS', names: { en: 'Peanuts', nl: "Pinda's" } },
-  { code: 'SOYBEANS', names: { en: 'Soybeans', nl: 'Soja' } },
-  { code: 'MILK', names: { en: 'Milk', nl: 'Melk' } },
-  { code: 'NUTS', names: { en: 'Tree nuts', nl: 'Noten' } },
+  { code: 'SOYBEANS', names: { en: 'Soybeans', nl: 'Soja' }, label: { en: 'Soy', nl: 'Soja' } },
+  {
+    code: 'MILK',
+    names: { en: 'Milk', nl: 'Melk' },
+    label: { en: 'Milk (incl. lactose)', nl: 'Melk (incl. lactose)' },
+  },
+  { code: 'NUTS', names: { en: 'Tree nuts', nl: 'Noten' }, label: { en: 'Nuts', nl: 'Noten' } },
   { code: 'CELERY', names: { en: 'Celery', nl: 'Selderij' } },
   { code: 'MUSTARD', names: { en: 'Mustard', nl: 'Mosterd' } },
-  { code: 'SESAME', names: { en: 'Sesame seeds', nl: 'Sesamzaad' } },
+  {
+    code: 'SESAME',
+    names: { en: 'Sesame seeds', nl: 'Sesamzaad' },
+    label: { en: 'Sesame', nl: 'Sesam' },
+  },
   {
     code: 'SULPHITES',
     names: { en: 'Sulphur dioxide and sulphites', nl: 'Zwaveldioxide en sulfieten' },
+    label: { en: 'Sulphites', nl: 'Sulfiet' },
   },
   { code: 'LUPIN', names: { en: 'Lupin', nl: 'Lupine' } },
   { code: 'MOLLUSCS', names: { en: 'Molluscs', nl: 'Weekdieren' } },

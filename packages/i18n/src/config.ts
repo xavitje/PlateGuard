@@ -3,7 +3,7 @@
  *   1. copy locales/en/ to locales/de/ and translate it,
  *   2. add { code: 'de', name: 'Deutsch' } below,
  *   3. run pnpm --filter @plateguard/i18n generate (CI runs pnpm i18n:check),
- *   4. seed the allergen names in German (packages/db/prisma/seed-data/allergens.ts).
+ *   4. seed the allergen names in German (packages/domain/src/allergen-names.ts).
  */
 export const SUPPORTED_LOCALES = [
   { code: 'en', name: 'English' },

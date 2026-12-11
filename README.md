@@ -234,7 +234,7 @@ component names are stored per locale in the database. API, webhooks and audit s
 To add a language, for example German: copy `packages/i18n/locales/en/` to `locales/de/` and translate it,
 add `{ code: 'de', name: 'Deutsch' }` to `packages/i18n/src/config.ts`, run
 `pnpm --filter @plateguard/i18n generate`, and add the German allergen names to
-`packages/db/prisma/seed-data/allergens.ts`. `pnpm i18n:check` fails on missing or extra keys, invalid ICU,
+`packages/domain/src/allergen-names.ts`. `pnpm i18n:check` fails on missing or extra keys, invalid ICU,
 mismatched variables, and keys that no code uses.
 
 ## Integrations

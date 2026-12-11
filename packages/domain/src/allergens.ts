@@ -1,6 +1,6 @@
 /**
- * Allergen codes are language neutral. Names live in the database per locale
- * (AllergenTranslation); this module only knows codes and the subtype tree.
+ * Allergen codes are language neutral. This module knows the codes and the subtype tree; their names
+ * are in allergen-names.ts, seeded into the database per locale (AllergenTranslation).
  */
 
 export const EU14 = [
