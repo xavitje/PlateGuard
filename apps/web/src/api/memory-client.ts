@@ -37,7 +37,7 @@ import { createMemorySetup } from './memory-setup';
 
 const LOCATION = 'demo';
 const meFor = (role: Role) => ({
-  user: { id: 'demo', name: 'Demo Waiter', locale: 'en' },
+  user: { id: 'demo', name: 'Demo Waiter', locale: 'en', avatar: '' },
   locations: [
     {
       id: LOCATION,
@@ -327,7 +327,11 @@ export function createMemoryClient(
       expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
       me: ME,
     }),
-    me: async () => ME,
+    me: async () => structuredClone(ME),
+    setAvatar: async (body) => {
+      ME.user.avatar = body.avatar;
+      return body;
+    },
     guestMenu: async (slug, _, avoid) => {
       if (slug !== 'demo') throw new ApiError(404, 'LOCATION_NOT_FOUND');
       const guest = avoid.map((allergen) => ({ allergen, severity: 'ALLERGY' as const }));

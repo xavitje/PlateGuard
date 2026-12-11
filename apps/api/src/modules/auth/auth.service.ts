@@ -8,6 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type {
+  Avatar,
   LoginResponse,
   MeResponse,
   PinLogin,
@@ -51,7 +52,12 @@ export class AuthService {
     const locations = allowed.filter((l) => !sessionLocation || l.id === sessionLocation);
     return {
       ...(platformAdmin ? { platformAdmin } : {}),
-      user: { id: full.userId, name: full.name, locale: full.locale },
+      user: {
+        id: full.userId,
+        name: full.name,
+        locale: full.locale,
+        avatar: await this.auth.avatarOf(full.userId),
+      },
       locations: locations.map((l) => ({
         ...l,
         permissions: PERMISSIONS.filter((p) => can(full, p, l)),
@@ -60,6 +66,11 @@ export class AuthService {
         .filter((l) => !locations.includes(l))
         .map(({ id, name, slug }) => ({ id, name, slug })),
     };
+  }
+
+  async setAvatar(principal: Principal, body: Avatar): Promise<Avatar> {
+    await this.auth.setAvatar(principal.userId, body.avatar);
+    return body;
   }
 
   async signInLocation(slug: string): Promise<SignInLocationResponse> {

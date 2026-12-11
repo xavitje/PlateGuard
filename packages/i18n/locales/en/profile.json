@@ -28,5 +28,17 @@
     }
   },
   "otherLocations": "Other locations",
-  "switchHint": "Sign in there with your PIN for that location. This device then works for that location."
+  "switchHint": "Sign in there with your PIN for that location. This device then works for that location.",
+  "avatar": {
+    "title": "Profile picture",
+    "upload": "Choose photo",
+    "initials": "Use initials",
+    "emoji": "Or pick an emoji",
+    "hint": "A square photo works best, at least {size} × {size} pixels. JPG, PNG or WebP, up to {mb} MB. We crop it to a {size} × {size} square.",
+    "errors": {
+      "type": "Choose a JPG, PNG or WebP image.",
+      "size": "This photo is larger than {mb} MB. Choose a smaller one.",
+      "read": "This image could not be read. Try another one."
+    }
+  }
 }
