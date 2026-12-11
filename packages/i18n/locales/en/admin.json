@@ -47,11 +47,15 @@
     "PLAN_LOCATION_LIMIT": "Your plan has no room for another location. More locations come with a paid plan.",
     "UNKNOWN_ALLERGEN": "One of the allergens is unknown. Reload and try again.",
     "DUPLICATE_ID": "Two allergies have the same key. Reload and try again.",
-    "LIBRARY_ALLERGEN_UNCONFIRMED": "The ingredient library expects an allergen that is not listed. Add it to Contains, or tick that the label does not list it."
+    "LIBRARY_ALLERGEN_UNCONFIRMED": "The ingredient library expects an allergen that is not listed. Add it to Contains, or tick that the label does not list it.",
+    "INGREDIENT_IN_USE": "A component still uses this ingredient. Take it out there first.",
+    "INGREDIENT_NOT_FOUND": "This ingredient no longer exists. Reload and try again."
   },
   "fields": {
     "name": "Name",
-    "nameNl": "Name in Dutch"
+    "nameNl": "Name in Dutch",
+    "nameEn": "Name in English",
+    "nameHint": "One name is enough: where a language is missing, the other one shows."
   },
   "recipes": {
     "intro": "Changes here stay in the draft. Service keeps working from the published menu until you publish again under Menus.",
@@ -88,7 +92,11 @@
     "libraryAddTraces": "Add to May contain",
     "librarySubstitute": "Do you also have a version without {allergens}? Add it as its own ingredient and component, and set it on the component under ‘Can be replaced by’. Guests get the regular one by default; the kitchen is only offered the substitute when it passes the allergy check itself.",
     "libraryBadge": "Allergen missing?",
-    "libraryAutoFilled": "Filled in from the ingredient library. You can always add allergens yourself."
+    "libraryAutoFilled": "Filled in from the ingredient library. You can always add allergens yourself.",
+    "delete": "Delete ingredient",
+    "deleteConfirm": "Delete this ingredient? This cannot be undone.",
+    "deleteYes": "Yes, delete",
+    "deleteInUse": "{count, plural, one {You can delete it once no component uses it. Take it out of: {components}.} other {You can delete it once no component uses it. Take it out of these # components: {components}.}}"
   },
   "components": {
     "new": "New component",

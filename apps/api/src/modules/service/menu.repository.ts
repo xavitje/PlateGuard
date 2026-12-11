@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
+import { localName, readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
 import { loadDishes, type TenantContext } from '@plateguard/db';
 import type { ResolvedDish, SearchableIngredient } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
@@ -74,14 +74,19 @@ export class MenuRepository {
     });
   }
 
-  ingredients(ctx: TenantContext): Promise<SearchableIngredient[]> {
+  /** Named in the user's language, findable by the name in the other one too. */
+  ingredients(ctx: TenantContext, locale: string): Promise<SearchableIngredient[]> {
     return this.prisma.forTenant(ctx, async (tx) =>
       (
         await tx.ingredient.findMany({
-          select: { id: true, name: true, synonyms: true },
+          select: { id: true, name: true, nameNl: true, synonyms: true },
           orderBy: { name: 'asc' },
         })
-      ).map((i) => ({ id: i.id, name: i.name, synonyms: i.synonyms })),
+      ).map((i) => ({
+        id: i.id,
+        name: localName(i, locale),
+        synonyms: [...i.synonyms, i.name, ...(i.nameNl ? [i.nameNl] : [])],
+      })),
     );
   }
 

@@ -1,4 +1,4 @@
-import type { ImportedDish, MenuImportInput } from '@plateguard/contracts';
+import { localName, type ImportedDish, type MenuImportInput } from '@plateguard/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,12 @@ const key = (s: string) => s.trim().toLocaleLowerCase();
  * ingredients with the same name are used as they are; nothing is published.
  */
 export async function importDishes(admin: AdminClient, loc: string, dishes: ImportedDish[]) {
-  const ingredients = new Map((await admin.ingredients(loc)).map((i) => [key(i.name), i.id]));
+  // Known by either name: "Butter" or "Roomboter" is the butter already there.
+  const ingredients = new Map(
+    (await admin.ingredients(loc)).flatMap((i) =>
+      [i.name, i.nameNl ?? ''].filter(Boolean).map((n) => [key(n), i.id] as const),
+    ),
+  );
   // Same name and same ingredients: one component (the fries of three dishes).
   const components = new Map<string, string>();
   const dishIds: string[] = [];
@@ -25,11 +30,12 @@ export async function importDishes(admin: AdminClient, loc: string, dishes: Impo
     for (const c of dish.components) {
       const ingredientIds: string[] = [];
       for (const i of c.ingredients) {
-        let id = ingredients.get(key(i.name));
+        let id = ingredients.get(key(i.name)) ?? ingredients.get(key(i.nameNl ?? ''));
         if (!id) {
           id = (
             await admin.saveIngredient(loc, null, {
               name: i.name,
+              nameNl: i.nameNl,
               contains: i.contains,
               mayContain: i.mayContain,
               verified: false,
@@ -42,13 +48,16 @@ export async function importDishes(admin: AdminClient, loc: string, dishes: Impo
       const ck = `${key(c.name)}|${[...ingredientIds].sort().join()}`;
       let cid = components.get(ck);
       if (!cid) {
-        cid = (await admin.saveComponent(loc, null, { name: c.name, ingredientIds })).id;
+        cid = (
+          await admin.saveComponent(loc, null, { name: c.name, nameNl: c.nameNl, ingredientIds })
+        ).id;
         components.set(ck, cid);
       }
       if (!componentIds.includes(cid)) componentIds.push(cid);
     }
     const saved = await admin.saveDish(loc, null, {
       name: dish.name,
+      nameNl: dish.nameNl,
       category: dish.category,
       priceCents: dish.priceCents,
       componentIds,
@@ -84,7 +93,7 @@ const euro = (cents: number) =>
 
 /** Beheer > Receptuur > Menu importeren: photo or PDF in, checked dishes out as a draft. */
 export function MenuImport() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const client = useClient();
   const loc = useLocationId();
   const qc = useQueryClient();
@@ -168,7 +177,7 @@ export function MenuImport() {
                       setPicked(next);
                     }}
                   />
-                  {d.name}
+                  {localName(d, i18n.language)}
                   <span className="text-[13px] font-normal text-soft">
                     {[d.category, d.priceCents !== null && euro(d.priceCents)]
                       .filter(Boolean)
@@ -179,7 +188,7 @@ export function MenuImport() {
                 <ul className="mt-2 grid gap-1 text-[13.5px]">
                   {d.components.map((c, j) => (
                     <li key={j}>
-                      <span className="font-medium">{c.name}:</span>{' '}
+                      <span className="font-medium">{localName(c, i18n.language)}:</span>{' '}
                       {c.ingredients
                         .map((ing) => {
                           const all = [
@@ -188,7 +197,8 @@ export function MenuImport() {
                               (a) => `${t('admin:import.may')} ${names.get(a) ?? a}`,
                             ),
                           ];
-                          return all.length ? `${ing.name} (${all.join(', ')})` : ing.name;
+                          const name = localName(ing, i18n.language);
+                          return all.length ? `${name} (${all.join(', ')})` : name;
                         })
                         .join(', ')}
                     </li>

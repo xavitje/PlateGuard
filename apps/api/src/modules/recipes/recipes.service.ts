@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -146,6 +147,17 @@ export class RecipesService {
     );
     if (!saved) throw new NotFoundException({ code: 'INGREDIENT_NOT_FOUND' });
     return saved;
+  }
+
+  /** Refused while a component uses it: deleting must never quietly drop an allergen from a dish. */
+  async deleteIngredient(ctx: TenantContext, id: string) {
+    const result = await this.repo.deleteIngredient(ctx, id);
+    if (!result) throw new NotFoundException({ code: 'INGREDIENT_NOT_FOUND' });
+    if (!result.deleted)
+      throw new ConflictException({
+        code: 'INGREDIENT_IN_USE',
+        details: { components: result.usedIn },
+      });
   }
 
   equipment(ctx: TenantContext) {

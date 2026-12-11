@@ -53,6 +53,7 @@ export function createMemoryAdmin(
       ingredients.set(i.id, {
         id: i.id,
         name: i.name,
+        nameNl: null,
         synonyms: [],
         contains: i.contains,
         mayContain: i.mayContain,
@@ -164,7 +165,11 @@ export function createMemoryAdmin(
       const before = ingredients.get(key);
       if (existing && !before) throw new ApiError(404, 'INGREDIENT_NOT_FOUND');
       const draft = { contains: body.contains ?? [], mayContain: body.mayContain ?? [] };
-      const expected = missingAllergens({ ...draft, name: body.name }).contains;
+      const expected = missingAllergens({
+        ...draft,
+        name: body.name,
+        nameNl: body.nameNl,
+      }).contains;
       const confirmed = body.absentConfirmed ?? [];
       const unconfirmed = expected.filter((c) => !confirmed.includes(c));
       if (body.verified && unconfirmed.length > 0)
@@ -172,6 +177,7 @@ export function createMemoryAdmin(
       const row: IngredientResponse = {
         id: key,
         name: body.name,
+        nameNl: body.nameNl ?? null,
         synonyms: body.synonyms ?? [],
         contains: body.contains ?? [],
         mayContain: body.mayContain ?? [],
@@ -185,6 +191,14 @@ export function createMemoryAdmin(
       };
       ingredients.set(key, row);
       return usedIn(row);
+    },
+    deleteIngredient: async (_, key) => {
+      const row = ingredients.get(key);
+      if (!row) throw new ApiError(404, 'INGREDIENT_NOT_FOUND');
+      const users = [...components.values()].filter((c) => c.ingredientIds.includes(key));
+      if (users.length)
+        throw new ApiError(409, 'INGREDIENT_IN_USE', { components: users.map((c) => c.name) });
+      ingredients.delete(key);
     },
     equipment: async () => [...equipment.values()],
     saveEquipment: async (_, existing, body) => {
@@ -237,20 +251,35 @@ export function createMemoryAdmin(
       dishes: [
         {
           name: 'Pasta pesto',
+          nameNl: 'Pasta pesto',
           category: 'Hoofdgerechten',
           priceCents: 1650,
           description: 'Met basilicumpesto, pijnboompitten en Parmezaan',
           components: [
             {
               name: 'Pasta',
-              ingredients: [{ name: 'Wheat pasta', contains: ['GLUTEN', 'EGGS'], mayContain: [] }],
+              nameNl: 'Pasta',
+              ingredients: [
+                {
+                  name: 'Wheat pasta',
+                  nameNl: 'Tarwepasta',
+                  contains: ['GLUTEN', 'EGGS'],
+                  mayContain: [],
+                },
+              ],
             },
             {
               name: 'Pesto',
+              nameNl: 'Pesto',
               ingredients: [
-                { name: 'Basil', contains: [], mayContain: [] },
-                { name: 'Pine nuts', contains: [], mayContain: ['NUTS'] },
-                { name: 'Parmesan', contains: ['MILK'], mayContain: [] },
+                { name: 'Basil', nameNl: 'Basilicum', contains: [], mayContain: [] },
+                { name: 'Pine nuts', nameNl: 'Pijnboompitten', contains: [], mayContain: ['NUTS'] },
+                {
+                  name: 'Parmesan',
+                  nameNl: 'Parmezaanse kaas',
+                  contains: ['MILK'],
+                  mayContain: [],
+                },
               ],
             },
           ],

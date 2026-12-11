@@ -6,6 +6,7 @@ import type {
   IngredientDraft,
   IngredientResponse,
 } from '@plateguard/contracts';
+import { localName } from '@plateguard/contracts';
 import { missingAllergens } from '@plateguard/domain';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +58,63 @@ export function RecipesPage() {
   );
 }
 
+/** Rows named in the user's language and sorted that way, for lists and pickers. */
+function useLocalNames<T extends { name: string; nameNl: string | null }>(rows: T[]): T[] {
+  const lang = useTranslation().i18n.language;
+  return rows
+    .map((r) => ({ ...r, name: localName(r, lang) }))
+    .sort((a, b) => a.name.localeCompare(b.name, lang));
+}
+
+/**
+ * The Dutch and English name. One is enough: the other language shows it too. The English
+ * slot (name) is the one that is always filled, so it gets the Dutch name when English is empty.
+ */
+function useNames(row?: { name: string; nameNl: string | null }) {
+  const [nl, setNl] = useState(row?.nameNl ?? '');
+  const [en, setEn] = useState(row && row.name !== row.nameNl ? row.name : '');
+  return {
+    nl,
+    en,
+    setNl,
+    setEn,
+    body: { name: en.trim() || nl.trim(), nameNl: nl.trim() || null },
+  };
+}
+
+function NameFields({
+  names,
+  onBlur,
+}: {
+  names: ReturnType<typeof useNames>;
+  onBlur?: () => void;
+}) {
+  const { t } = useTranslation();
+  const none = !names.nl.trim() && !names.en.trim();
+  return (
+    <div className="grid items-start gap-3 sm:grid-cols-2">
+      <Field label={t('admin:fields.nameNl')}>
+        <input
+          className={input}
+          required={none}
+          value={names.nl}
+          onChange={(e) => names.setNl(e.target.value)}
+          onBlur={onBlur}
+        />
+      </Field>
+      <Field label={t('admin:fields.nameEn')} hint={t('admin:fields.nameHint')}>
+        <input
+          className={input}
+          required={none}
+          value={names.en}
+          onChange={(e) => names.setEn(e.target.value)}
+          onBlur={onBlur}
+        />
+      </Field>
+    </div>
+  );
+}
+
 const csv = (s: string) =>
   s
     .split(',')
@@ -65,9 +123,11 @@ const csv = (s: string) =>
 
 function Ingredients() {
   const { t } = useTranslation();
-  const rows = useAdmin('ingredients').data ?? [];
+  const rows = useLocalNames(useAdmin('ingredients').data ?? []);
   const [selected, setSelected] = useState<string | null>(null);
   const current = rows.find((r) => r.id === selected);
+  const raw = useAdmin('ingredients').data ?? [];
+  const rawIngredient = (id: string) => raw.find((r) => r.id === id);
   return (
     <MasterDetail
       items={rows.map((r) => ({
@@ -75,7 +135,7 @@ function Ingredients() {
         name: r.name,
         meta: (
           <>
-            {missingAllergens(r).contains.length > 0 && (
+            {missingAllergens(rawIngredient(r.id) ?? r).contains.length > 0 && (
               <span className="rounded-full bg-amber/15 px-2 text-[12px] font-semibold text-amber">
                 {t('admin:ingredients.libraryBadge')}
               </span>
@@ -94,7 +154,12 @@ function Ingredients() {
       newLabel={t('admin:ingredients.new')}
       detail={
         selected ? (
-          <IngredientForm key={selected} row={current} onSaved={(r) => setSelected(r.id)} />
+          <IngredientForm
+            key={selected}
+            row={current && rawIngredient(current.id)}
+            onSaved={(r) => setSelected(r.id)}
+            onDeleted={() => setSelected(null)}
+          />
         ) : (
           <p className="text-soft">{t('admin:pick')}</p>
         )
@@ -106,14 +171,17 @@ function Ingredients() {
 function IngredientForm({
   row,
   onSaved,
+  onDeleted,
 }: {
   row?: IngredientResponse;
   onSaved: (r: IngredientResponse) => void;
+  onDeleted: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const can = useCan();
   const allergens = useAllergens().data ?? [];
-  const [name, setName] = useState(row?.name ?? '');
+  const names = useNames(row);
+  const name = localName(names.body, i18n.language);
   const [synonyms, setSynonyms] = useState(row?.synonyms.join(', ') ?? '');
   const [contains, setContains] = useState(row?.contains ?? []);
   const [mayContain, setMayContain] = useState(row?.mayContain ?? []);
@@ -126,7 +194,7 @@ function IngredientForm({
   const nameOf = (code: string) => allergenLabel(allergens, code);
   const list = (codes: string[]) => codes.map(nameOf).join(', ');
   // What the library expects that is not listed, before and after the label confirmations.
-  const expected = missingAllergens({ name, contains, mayContain });
+  const expected = missingAllergens({ ...names.body, contains, mayContain });
   const unconfirmed = expected.contains.filter((c) => !absentConfirmed.includes(c));
   // A new ingredient gets the library's allergens as soon as its name is typed.
   const fill = () => {
@@ -150,7 +218,7 @@ function IngredientForm({
           [
             row?.id ?? null,
             {
-              name,
+              ...names.body,
               synonyms: csv(synonyms),
               // Typed and saved with Enter, before the name field lost focus.
               contains:
@@ -170,21 +238,15 @@ function IngredientForm({
         );
       }}
     >
-      <h2 className="text-xl font-semibold">{row?.name ?? t('admin:ingredients.new')}</h2>
+      <h2 className="text-xl font-semibold">
+        {row ? localName(row, i18n.language) : t('admin:ingredients.new')}
+      </h2>
       {row && row.usedIn > 0 && (
         <p className="text-[13.5px] text-soft">
           {t('admin:ingredients.usedIn', { count: row.usedIn })}
         </p>
       )}
-      <Field label={t('admin:fields.name')}>
-        <input
-          className={input}
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={fill}
-        />
-      </Field>
+      <NameFields names={names} onBlur={fill} />
       <Field label={t('admin:ingredients.synonyms')} hint={t('admin:ingredients.synonymsHint')}>
         <input className={input} value={synonyms} onChange={(e) => setSynonyms(e.target.value)} />
       </Field>
@@ -307,7 +369,59 @@ function IngredientForm({
           {t('admin:save')}
         </button>
       </div>
+      {row && <DeleteIngredient row={row} onDeleted={onDeleted} />}
     </form>
+  );
+}
+
+/**
+ * Deleting is only for an ingredient no component uses, so no dish quietly loses an allergen.
+ * One that is used names its components: take it out there first (or swap in the duplicate).
+ */
+function DeleteIngredient({ row, onDeleted }: { row: IngredientResponse; onDeleted: () => void }) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState(false);
+  const users = useLocalNames(useAdmin('components').data ?? []).filter((c) =>
+    c.ingredientIds.includes(row.id),
+  );
+  const remove = useAdminSave((c, l, id: string) => c.deleteIngredient(l, id));
+  if (users.length > 0)
+    return (
+      <p className="rounded-[12px] bg-line/40 p-3 text-[13.5px] text-soft">
+        {t('admin:ingredients.deleteInUse', {
+          count: users.length,
+          components: users.map((c) => c.name).join(', '),
+        })}
+      </p>
+    );
+  return (
+    <div className="grid gap-2 border-t border-line pt-4">
+      {asking ? (
+        <div role="alert" className="grid gap-2 rounded-[12px] bg-red/10 p-3 text-[13.5px]">
+          <p className="font-semibold">{t('admin:ingredients.deleteConfirm')}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`${button} text-red`}
+              disabled={remove.isPending}
+              onClick={() => remove.mutate([row.id], { onSuccess: onDeleted })}
+            >
+              {t('admin:ingredients.deleteYes')}
+            </button>
+            <button type="button" className={button} onClick={() => setAsking(false)}>
+              {t('admin:cancel')}
+            </button>
+          </div>
+          <SaveError error={remove.error} />
+        </div>
+      ) : (
+        <div>
+          <button type="button" className={`${button} text-red`} onClick={() => setAsking(true)}>
+            {t('admin:ingredients.delete')}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -317,7 +431,7 @@ function Components() {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <MasterDetail
-      items={rows}
+      items={useLocalNames(rows)}
       selected={selected}
       onSelect={setSelected}
       onNew={() => setSelected('new')}
@@ -347,11 +461,10 @@ function ComponentForm({
   all: ComponentResponse[];
   onSaved: (r: ComponentResponse) => void;
 }) {
-  const { t } = useTranslation();
-  const ingredients = useAdmin('ingredients').data ?? [];
+  const { t, i18n } = useTranslation();
+  const ingredients = useLocalNames(useAdmin('ingredients').data ?? []);
   const equipment = useAdmin('equipment').data ?? [];
-  const [name, setName] = useState(row?.name ?? '');
-  const [nameNl, setNameNl] = useState(row?.nameNl ?? '');
+  const names = useNames(row);
   const [omittable, setOmittable] = useState(row?.omittable ?? false);
   const [premixed, setPremixed] = useState(row?.premixed ?? false);
   const [suitableForSevere, setSuitable] = useState(row?.suitableForSevere ?? false);
@@ -359,7 +472,7 @@ function ComponentForm({
   const [equipmentIds, setEquipmentIds] = useState(row?.equipmentIds ?? []);
   const [childIds, setChildIds] = useState(row?.childIds ?? []);
   const [subs, setSubs] = useState(row?.substitutions ?? []);
-  const others = all.filter((c) => c.id !== row?.id);
+  const others = useLocalNames(all).filter((c) => c.id !== row?.id);
   const save = useAdminSave((c, l, id: string | null, body: ComponentDraft) =>
     c.saveComponent(l, id, body),
   );
@@ -372,8 +485,7 @@ function ComponentForm({
           [
             row?.id ?? null,
             {
-              name,
-              nameNl: nameNl || null,
+              ...names.body,
               omittable,
               premixed,
               suitableForSevere,
@@ -387,20 +499,10 @@ function ComponentForm({
         );
       }}
     >
-      <h2 className="text-xl font-semibold">{row?.name ?? t('admin:components.new')}</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t('admin:fields.name')}>
-          <input
-            className={input}
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </Field>
-        <Field label={t('admin:fields.nameNl')}>
-          <input className={input} value={nameNl} onChange={(e) => setNameNl(e.target.value)} />
-        </Field>
-      </div>
+      <h2 className="text-xl font-semibold">
+        {row ? localName(row, i18n.language) : t('admin:components.new')}
+      </h2>
+      <NameFields names={names} />
       <div className="grid gap-2">
         <Toggle
           label={t('admin:components.omittable')}
@@ -483,7 +585,7 @@ function Dishes() {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <MasterDetail
-      items={rows}
+      items={useLocalNames(rows)}
       selected={selected}
       onSelect={setSelected}
       onNew={() => setSelected('new')}
@@ -504,10 +606,9 @@ function Dishes() {
 }
 
 function DishForm({ row, onSaved }: { row?: DishResponse; onSaved: (r: DishResponse) => void }) {
-  const { t } = useTranslation();
-  const components = useAdmin('components').data ?? [];
-  const [name, setName] = useState(row?.name ?? '');
-  const [nameNl, setNameNl] = useState(row?.nameNl ?? '');
+  const { t, i18n } = useTranslation();
+  const components = useLocalNames(useAdmin('components').data ?? []);
+  const names = useNames(row);
   const [course, setCourse] = useState(row?.course ?? 1);
   const [category, setCategory] = useState(row?.category ?? '');
   const [subcategory, setSubcategory] = useState(row?.subcategory ?? '');
@@ -541,8 +642,7 @@ function DishForm({ row, onSaved }: { row?: DishResponse; onSaved: (r: DishRespo
           [
             row?.id ?? null,
             {
-              name,
-              nameNl: nameNl || null,
+              ...names.body,
               course,
               category: category.trim() || null,
               subcategory: subcategory.trim() || null,
@@ -554,19 +654,11 @@ function DishForm({ row, onSaved }: { row?: DishResponse; onSaved: (r: DishRespo
         );
       }}
     >
-      <h2 className="text-xl font-semibold">{row?.name ?? t('admin:dishes.new')}</h2>
+      <h2 className="text-xl font-semibold">
+        {row ? localName(row, i18n.language) : t('admin:dishes.new')}
+      </h2>
+      <NameFields names={names} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t('admin:fields.name')}>
-          <input
-            className={input}
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </Field>
-        <Field label={t('admin:fields.nameNl')}>
-          <input className={input} value={nameNl} onChange={(e) => setNameNl(e.target.value)} />
-        </Field>
         <Field label={t('admin:dishes.course')}>
           <input
             className={input}

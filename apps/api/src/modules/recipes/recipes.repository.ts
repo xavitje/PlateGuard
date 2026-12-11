@@ -11,7 +11,7 @@ import type {
 } from '@plateguard/contracts';
 import { readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
 import { audit, loadDishes, type Prisma, type TenantContext, type TenantTx } from '@plateguard/db';
-import type { ResolvedDish } from '@plateguard/domain';
+import { normalizeLabel, type ResolvedDish } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
 
 /** What a published menu freezes: every dish on it, resolved, in each language. */
@@ -120,6 +120,7 @@ export class RecipesRepository {
         : { verifiedAt: null, verifiedById: null, verifiedSource: null };
       const data = {
         name: input.name,
+        nameNl: input.nameNl ?? null,
         synonyms: input.synonyms,
         contains: input.contains,
         mayContain: input.mayContain,
@@ -137,6 +138,45 @@ export class RecipesRepository {
             include,
           });
       return toIngredient(row);
+    });
+  }
+
+  /**
+   * Deletes an ingredient no component uses. Used: the components it is in, and nothing is
+   * deleted. A guest allergy to it stays, as a typed-in allergy with its name.
+   */
+  deleteIngredient(
+    ctx: TenantContext,
+    id: string,
+  ): Promise<{ deleted: boolean; usedIn: string[] } | null> {
+    return this.tx(ctx, async (tx) => {
+      const row = await tx.ingredient.findUnique({
+        where: { id },
+        include: { components: { include: { component: { select: { name: true } } } } },
+      });
+      if (!row) return null;
+      if (row.components.length > 0)
+        return { deleted: false, usedIn: row.components.map((c) => c.component.name) };
+      const label = row.nameNl ?? row.name;
+      const customKey = normalizeLabel(label);
+      for (const a of await tx.guestAllergy.findMany({ where: { ingredientId: id } })) {
+        const clash = await tx.guestAllergy.findFirst({ where: { guestId: a.guestId, customKey } });
+        await (clash
+          ? tx.guestAllergy.delete({ where: { id: a.id } })
+          : tx.guestAllergy.update({
+              where: { id: a.id },
+              data: { ingredientId: null, customLabel: label, customKey },
+            }));
+      }
+      await tx.ingredient.delete({ where: { id } });
+      await audit(tx, ctx, {
+        locationId: null,
+        type: 'ingredient.deleted',
+        entity: 'ingredient',
+        entityId: id,
+        payload: { name: row.name, nameNl: row.nameNl, contains: row.contains },
+      });
+      return { deleted: true, usedIn: [] };
     });
   }
 
@@ -414,6 +454,7 @@ function toIngredient(
   return {
     id: i.id,
     name: i.name,
+    nameNl: i.nameNl,
     synonyms: i.synonyms,
     contains: i.contains,
     mayContain: i.mayContain,

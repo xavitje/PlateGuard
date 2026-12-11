@@ -55,7 +55,7 @@ export async function loadDishes(
       })),
       ingredients: c.ingredients.map((ci) => ({
         id: ci.ingredient.id,
-        name: ci.ingredient.name,
+        name: (locale === 'nl' && ci.ingredient.nameNl) || ci.ingredient.name,
         contains: ci.ingredient.contains,
         mayContain: ci.ingredient.mayContain,
         verified: ci.ingredient.verifiedAt !== null,

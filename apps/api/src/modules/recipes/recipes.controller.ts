@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
 import {
   AllergyOptionsZ,
   ComponentInputZ,
@@ -84,6 +95,12 @@ export class RecipesController {
     @Body(new ZodPipe(IngredientInputZ)) body: IngredientInput,
   ) {
     return this.recipes.saveIngredient(ctx, user, req.location!, id, body);
+  }
+
+  @Delete('ingredients/:id')
+  @HttpCode(204)
+  deleteIngredient(@Tenant() ctx: TenantContext, @Param('id', IdPipe) id: string) {
+    return this.recipes.deleteIngredient(ctx, id);
   }
 
   @Get('equipment')

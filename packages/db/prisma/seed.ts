@@ -228,12 +228,17 @@ async function seedMenu() {
         data: {
           ...org,
           name: i.name,
+          nameNl: i.nl,
           contains: i.contains ?? [],
           mayContain: i.mayContain ?? [],
           synonyms: i.synonyms ?? [],
           ...(i.unverified ? {} : { verifiedAt: new Date(), verifiedSource: 'demo' }),
         },
       });
+      changed = true;
+    } else if (!row.nameNl) {
+      // A demo from before ingredients had a Dutch name.
+      row = await prisma.ingredient.update({ where: { id: row.id }, data: { nameNl: i.nl } });
       changed = true;
     }
     ingredientIds.set(key, row.id);

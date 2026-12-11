@@ -598,11 +598,19 @@ export interface MissingAllergens {
  */
 export function missingAllergens(ingredient: {
   name: string;
+  /** Looked up too: what either name suggests counts. */
+  nameNl?: string | null;
   contains: AllergenCode[];
   mayContain: AllergenCode[];
   absentConfirmed?: AllergenCode[];
 }): MissingAllergens {
-  const lib = lookupIngredient(ingredient.name);
+  const libs = [ingredient.name, ingredient.nameNl ?? ''].filter(Boolean).map(lookupIngredient);
+  const union = (k: keyof LibraryMatch) => [...new Set(libs.flatMap((l) => l[k]))].sort();
+  const lib = {
+    contains: union('contains'),
+    mayContain: union('mayContain'),
+    matched: union('matched'),
+  };
   const confirmed = ingredient.absentConfirmed ?? [];
   return {
     contains: lib.contains.filter((c) => !listed(c, ingredient.contains) && !confirmed.includes(c)),
