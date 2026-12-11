@@ -48,6 +48,8 @@ describe('menu review', () => {
     const { client, loc } = await setup();
     expect(await screen.findByRole('heading', { name: 'Hummus' })).toBeTruthy();
     expect(screen.getByText('1 of 2')).toBeTruthy();
+    // Chickpeas list no allergen: a neutral label, so an empty row does not look forgotten.
+    expect(screen.getByText('No allergens')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Correct, confirm 2 ingredients' }));
     expect(await screen.findByRole('heading', { name: 'Cheesecake' })).toBeTruthy();
     const all = await client.admin.ingredients(loc);

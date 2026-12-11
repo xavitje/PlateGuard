@@ -97,6 +97,7 @@
     "librarySubstitute": "Hebben jullie ook een variant zonder {allergens}? Maak die als eigen ingrediënt en component, en zet hem bij het component onder ‘Kan vervangen worden door’. De gast krijgt standaard het gewone; de keuken krijgt de vervanger alleen voorgesteld als die zelf door de allergiecontrole komt.",
     "vagueBadge": "Onduidelijk",
     "vagueHint": "“{name}” is een soort product, geen ingrediënt. Geef het een concrete naam, zoals roomkaas in plaats van zuivel of cashewnoten in plaats van noten, voordat je het controleert.",
+    "noAllergens": "Geen allergenen",
     "mixQuestion": "Zit hier selderij, mosterd, sesam of gluten in?",
     "mixNone": "Nee, geen van deze",
     "libraryBadge": "Allergeen mist?",

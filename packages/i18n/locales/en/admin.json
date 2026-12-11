@@ -97,6 +97,7 @@
     "librarySubstitute": "Do you also have a version without {allergens}? Add it as its own ingredient and component, and set it on the component under ‘Can be replaced by’. Guests get the regular one by default; the kitchen is only offered the substitute when it passes the allergy check itself.",
     "vagueBadge": "Unclear",
     "vagueHint": "“{name}” is a kind of food, not one ingredient. Give it a concrete name, like cream cheese instead of dairy or cashews instead of nuts, before you check it.",
+    "noAllergens": "No allergens",
     "mixQuestion": "Does this contain celery, mustard, sesame or gluten?",
     "mixNone": "No, none of these",
     "libraryBadge": "Allergen missing?",

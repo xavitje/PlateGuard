@@ -221,7 +221,7 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
                           const name = vague(ing)
                             ? `${localName(ing, i18n.language)} ⚠ ${t('admin:ingredients.vagueBadge')}`
                             : localName(ing, i18n.language);
-                          return all.length ? `${name} (${all.join(', ')})` : name;
+                          return `${name} (${all.length ? all.join(', ') : t('admin:ingredients.noAllergens')})`;
                         })
                         .join(', ')}
                     </li>
