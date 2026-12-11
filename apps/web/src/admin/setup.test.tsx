@@ -185,6 +185,22 @@ describe('Restaurant profile admin', () => {
     fireEvent.click(within(list).getByRole('button', { name: 'Save' }));
     expect(await within(list).findByText('Zuid')).toBeTruthy();
   });
+
+  it('stops the restaurant only after its name is typed again', async () => {
+    renderPage(<RestaurantPage />);
+    const stop = await screen.findByRole('region', { name: 'Stop the restaurant' });
+    fireEvent.click(within(stop).getByRole('button', { name: 'Stop the restaurant' }));
+    const yes = within(stop).getByRole('button', { name: 'Stop the restaurant for good' });
+    expect((yes as HTMLButtonElement).disabled).toBe(true);
+    const typed = within(stop).getByLabelText(/^Type the name of your restaurant/);
+    fireEvent.change(typed, { target: { value: 'Something else' } });
+    expect((yes as HTMLButtonElement).disabled).toBe(true);
+    const name = (await screen.findByLabelText('Name')) as HTMLInputElement;
+    fireEvent.change(typed, { target: { value: ` ${name.value.toUpperCase()} ` } });
+    expect((yes as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(within(stop).getByRole('button', { name: 'Cancel' }));
+    expect(within(stop).queryByLabelText(/^Type the name/)).toBeNull();
+  });
 });
 
 describe('LocationProfileZ', () => {

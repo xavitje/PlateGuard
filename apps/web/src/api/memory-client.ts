@@ -71,6 +71,7 @@ export function createMemoryClient(
   let others: OrgLocation[] = [];
   const locations = (): OrgLocationsResponse => ({
     plan: 'full',
+    organization: profile.name,
     maxLocations: null,
     locations: [{ id: LOCATION, slug: 'demo', ...profile }, ...others],
   });
@@ -242,6 +243,8 @@ export function createMemoryClient(
         others = [...others, { id: `loc-${nextId++}`, slug: `demo-${nextId}`, ...body }];
         return locations();
       },
+      // The demo has nothing to stop: it starts fresh on every load.
+      closeRestaurant: async () => {},
       saveLocation: async (_, id, body) => {
         if (id === LOCATION) profile = body;
         else others = others.map((l) => (l.id === id ? { ...l, ...body } : l));

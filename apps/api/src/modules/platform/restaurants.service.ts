@@ -1,7 +1,13 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { LoginResponse } from '@plateguard/contracts';
 import type {
   Plan,
+  PlatformCloseRestaurant,
   PlatformRestaurant,
   PlatformStats,
   Signup,
@@ -11,8 +17,10 @@ import type {
 import { AuthRepository } from '../auth/auth.repository.js';
 import { AuthService, slugify } from '../auth/auth.service.js';
 import { issueToken } from '../auth/token.js';
+import { ClosureRepository, sameName } from '../setup/closure.repository.js';
 import { StaffRepository } from '../setup/staff.repository.js';
 import { PlatformRepository } from './platform.repository.js';
+import { PlatformService } from './platform.service.js';
 
 /** How long a restaurant stays open for a platform admin before they open it again. */
 export const OPEN_SECONDS = 2 * 60 * 60;
@@ -29,6 +37,8 @@ export class RestaurantsService {
     private readonly auth: AuthRepository,
     private readonly staff: StaffRepository,
     private readonly authService: AuthService,
+    private readonly closure: ClosureRepository,
+    private readonly platform: PlatformService,
   ) {}
 
   /**
@@ -91,6 +101,40 @@ export class RestaurantsService {
       entity: 'organization',
       entityId: organizationId,
       payload: { plan },
+    });
+    return this.list();
+  }
+
+  /**
+   * Removes a restaurant: its name typed again and a fresh authenticator code. It is closed at
+   * once and its personal data wiped after CLOSED_KEEP_DAYS (ClosureRepository); until then
+   * reopen() undoes it.
+   */
+  async close(
+    admin: { id: string; email: string },
+    organizationId: string,
+    input: PlatformCloseRestaurant,
+  ): Promise<PlatformRestaurant[]> {
+    const name = await this.closure.openName(organizationId);
+    if (!name) throw new NotFoundException({ code: 'RESTAURANT_NOT_FOUND' });
+    if (!sameName(input.name, name)) throw new BadRequestException({ code: 'NAME_MISMATCH' });
+    await this.platform.confirmCode(admin.id, input.code);
+    await this.closure.close(organizationId);
+    await this.repo.audit(organizationId, null, admin.email, {
+      type: 'platform.restaurant.closed',
+      entity: 'organization',
+      entityId: organizationId,
+    });
+    return this.list();
+  }
+
+  async reopen(admin: string, organizationId: string): Promise<PlatformRestaurant[]> {
+    if (!(await this.closure.reopen(organizationId)))
+      throw new ConflictException({ code: 'RESTAURANT_NOT_REOPENABLE' });
+    await this.repo.audit(organizationId, null, admin, {
+      type: 'platform.restaurant.reopened',
+      entity: 'organization',
+      entityId: organizationId,
     });
     return this.list();
   }

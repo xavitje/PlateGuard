@@ -87,6 +87,8 @@ export interface AdminClient {
   ): Promise<ComponentResponse>;
   dishes(location: string): Promise<DishResponse[]>;
   saveDish(location: string, id: string | null, body: DishDraft): Promise<DishResponse>;
+  /** Out of Receptuur and every draft; a published card keeps it until the next publish. */
+  deleteDish(location: string, id: string): Promise<void>;
   /** The cards (Ontbijt, Lunch, Diner). Without menuId, the calls below use the first card. */
   menus(location: string): Promise<MenuCardSummary[]>;
   createMenu(location: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
@@ -126,6 +128,8 @@ export interface AdminClient {
   locations(location: string): Promise<OrgLocationsResponse>;
   createLocation(location: string, body: NewLocation): Promise<OrgLocationsResponse>;
   saveLocation(location: string, id: string, body: LocationProfile): Promise<OrgLocationsResponse>;
+  /** Stops the whole restaurant (every location), with its name typed again. Owner only. */
+  closeRestaurant(location: string, name: string): Promise<void>;
   /** Kitchen printers that fetch allergy tickets themselves (Star CloudPRNT). */
   printers(location: string): Promise<PrintersResponse>;
   /** Answers with the address to enter in the printer: shown once. */
@@ -277,6 +281,7 @@ export function createHttpClient(
       saveComponent: (l, id, body) => save(l, 'components', id, body),
       dishes: (l) => call(adm(l, 'dishes')),
       saveDish: (l, id, body) => save(l, 'dishes', id, body),
+      deleteDish: (l, id) => call(adm(l, `dishes/${id}`), { method: 'DELETE' }),
       menus: (l) => call(adm(l, 'menus')),
       createMenu: (l, body) => call(adm(l, 'menus'), { method: 'POST', body }),
       updateMenu: (l, m, body) => call(adm(l, `menus/${m}`), { method: 'PUT', body }),
@@ -312,6 +317,8 @@ export function createHttpClient(
       locations: (l) => call(adm(l, 'locations')),
       createLocation: (l, body) => call(adm(l, 'locations'), { method: 'POST', body }),
       saveLocation: (l, id, body) => call(adm(l, `locations/${id}`), { method: 'PUT', body }),
+      closeRestaurant: (l, name) =>
+        call(adm(l, 'locations/close'), { method: 'POST', body: { name } }),
       printers: (l) => call(adm(l, 'printers')),
       addPrinter: (l, body) => call(adm(l, 'printers'), { method: 'POST', body }),
       newPrinterKey: (l, id) => call(adm(l, `printers/${id}/key`), { method: 'POST' }),

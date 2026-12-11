@@ -632,6 +632,7 @@ function Dishes() {
             key={selected}
             row={rows.find((r) => r.id === selected)}
             onSaved={(r) => setSelected(r.id)}
+            onDeleted={() => setSelected(null)}
           />
         ) : (
           <p className="text-soft">{t('admin:pick')}</p>
@@ -641,7 +642,15 @@ function Dishes() {
   );
 }
 
-function DishForm({ row, onSaved }: { row?: DishResponse; onSaved: (r: DishResponse) => void }) {
+function DishForm({
+  row,
+  onSaved,
+  onDeleted,
+}: {
+  row?: DishResponse;
+  onSaved: (r: DishResponse) => void;
+  onDeleted: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const components = useLocalNames(useAdmin('components').data ?? []);
   const names = useNames(row);
@@ -811,6 +820,49 @@ function DishForm({ row, onSaved }: { row?: DishResponse; onSaved: (r: DishRespo
           {t('admin:save')}
         </button>
       </div>
+      {row && <DeleteDish row={row} onDeleted={onDeleted} />}
     </form>
+  );
+}
+
+/**
+ * Two clicks: the button, then a yes that says what happens. The dish stays on a published card
+ * until the next publish, and history keeps naming it (soft delete on the server).
+ */
+function DeleteDish({ row, onDeleted }: { row: DishResponse; onDeleted: () => void }) {
+  const { t, i18n } = useTranslation();
+  const [asking, setAsking] = useState(false);
+  const remove = useAdminSave((c, l, id: string) => c.deleteDish(l, id));
+  return (
+    <div className="grid gap-2 border-t border-line pt-4">
+      {asking ? (
+        <div role="alert" className="grid gap-2 rounded-[12px] bg-red/10 p-3 text-[13.5px]">
+          <p className="font-semibold">
+            {t('admin:dishes.deleteConfirm', { name: localName(row, i18n.language) })}
+          </p>
+          <p>{t('admin:dishes.deleteExplain')}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`${button} text-red`}
+              disabled={remove.isPending}
+              onClick={() => remove.mutate([row.id], { onSuccess: onDeleted })}
+            >
+              {t('admin:dishes.deleteYes')}
+            </button>
+            <button type="button" className={button} onClick={() => setAsking(false)}>
+              {t('admin:cancel')}
+            </button>
+          </div>
+          <SaveError error={remove.error} />
+        </div>
+      ) : (
+        <div>
+          <button type="button" className={`${button} text-red`} onClick={() => setAsking(true)}>
+            {t('admin:dishes.delete')}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

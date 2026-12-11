@@ -1,4 +1,10 @@
-import { PLANS, type Plan, type PlatformRestaurant, type StaffMember } from '@plateguard/contracts';
+import {
+  CLOSED_KEEP_DAYS,
+  PLANS,
+  type Plan,
+  type PlatformRestaurant,
+  type StaffMember,
+} from '@plateguard/contracts';
 import { ROLES, type Role } from '@plateguard/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
@@ -38,7 +44,9 @@ export function PlatformRestaurants() {
           name: r.name,
           meta: (
             <span className="text-[12.5px] font-normal text-soft">
-              {t(`platform:plans.${r.plan}`, { defaultValue: r.plan })}
+              {r.closedAt
+                ? t('platform:closed')
+                : t(`platform:plans.${r.plan}`, { defaultValue: r.plan })}
             </span>
           ),
         }))}
@@ -185,16 +193,153 @@ function Restaurant({ restaurant }: { restaurant: PlatformRestaurant }) {
             : t('platform:noActivity')}
         </p>
       </div>
-      <PlanSelect
-        value={restaurant.plan}
-        onChange={(p) => plan.mutate(p)}
-        disabled={plan.isPending}
-      />
-      <SaveError error={plan.error} />
-      {restaurant.locations.map((l) => (
-        <LocationPeople key={l.id} location={l} />
-      ))}
+      {restaurant.closedAt ? (
+        <Closed restaurant={restaurant} />
+      ) : (
+        <>
+          <PlanSelect
+            value={restaurant.plan}
+            onChange={(p) => plan.mutate(p)}
+            disabled={plan.isPending}
+          />
+          <SaveError error={plan.error} />
+          {restaurant.locations.map((l) => (
+            <LocationPeople key={l.id} location={l} />
+          ))}
+          <Remove restaurant={restaurant} />
+        </>
+      )}
     </div>
+  );
+}
+
+const purgeDate = (closedAt: string) =>
+  new Date(new Date(closedAt).getTime() + CLOSED_KEEP_DAYS * 24 * 60 * 60 * 1000);
+const sameName = (typed: string, name: string) =>
+  typed.trim().toLocaleLowerCase('nl') === name.trim().toLocaleLowerCase('nl');
+
+/** A removed restaurant: when, when its team data goes, and undo until then. */
+function Closed({ restaurant }: { restaurant: PlatformRestaurant }) {
+  const { t, i18n } = useTranslation();
+  const queries = useQueryClient();
+  const date = (d: Date | string) => new Date(d).toLocaleDateString(i18n.language);
+  const reopen = useMutation({
+    mutationFn: () => platformApi.reopen(restaurant.id),
+    onSuccess: (list) => {
+      queries.setQueryData(RESTAURANTS, list);
+      void queries.invalidateQueries({ queryKey: STATS });
+    },
+  });
+  return (
+    <div className="grid gap-3 rounded-[12px] bg-mist/60 p-4 text-[14px]">
+      <p className="font-semibold">
+        {t('platform:closedOn', { date: date(restaurant.closedAt!) })}
+      </p>
+      <p className="text-soft">
+        {restaurant.purgedAt
+          ? t('platform:purgedOn', { date: date(restaurant.purgedAt) })
+          : t('platform:purgeOn', { date: date(purgeDate(restaurant.closedAt!)) })}
+      </p>
+      {!restaurant.purgedAt && (
+        <div>
+          <button
+            type="button"
+            className={button}
+            disabled={reopen.isPending}
+            onClick={() => reopen.mutate()}
+          >
+            {t('platform:reopen')}
+          </button>
+        </div>
+      )}
+      <SaveError error={reopen.error} />
+    </div>
+  );
+}
+
+/**
+ * Removing takes the restaurant's name typed again and a fresh authenticator code: a stolen or
+ * forgotten-open platform session alone can't do it.
+ */
+function Remove({ restaurant }: { restaurant: PlatformRestaurant }) {
+  const { t, i18n } = useTranslation();
+  const queries = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const remove = useMutation({
+    mutationFn: () => platformApi.close(restaurant.id, { name, code }),
+    onSuccess: (list) => {
+      queries.setQueryData(RESTAURANTS, list);
+      void queries.invalidateQueries({ queryKey: STATS });
+    },
+    onError: () => setCode(''),
+  });
+  const ready = sameName(name, restaurant.name) && /^\d{6}$/.test(code);
+  if (!asking)
+    return (
+      <div className="border-t border-line pt-4">
+        <button type="button" className={`${button} text-red`} onClick={() => setAsking(true)}>
+          {t('platform:remove')}
+        </button>
+      </div>
+    );
+  return (
+    <form
+      className="grid gap-3 rounded-[12px] bg-red/10 p-4 text-[14px]"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready) remove.mutate();
+      }}
+    >
+      <h4 className="text-[16px] font-semibold">
+        {t('platform:removeTitle', { name: restaurant.name })}
+      </h4>
+      <p>
+        {t('platform:removeWhat', {
+          date: purgeDate(new Date().toISOString()).toLocaleDateString(i18n.language),
+        })}
+      </p>
+      <Field label={t('platform:removeName', { name: restaurant.name })}>
+        <input
+          className={input}
+          autoComplete="off"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </Field>
+      <Field label={t('platform:removeCode')}>
+        <input
+          className={input}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={6}
+          value={code}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+        />
+      </Field>
+      <SaveError error={remove.error} />
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="submit"
+          className={`${button} text-red`}
+          disabled={!ready || remove.isPending}
+        >
+          {t('platform:removeYes')}
+        </button>
+        <button
+          type="button"
+          className={button}
+          onClick={() => {
+            setAsking(false);
+            setName('');
+            setCode('');
+          }}
+        >
+          {t('admin:cancel')}
+        </button>
+      </div>
+    </form>
   );
 }
 

@@ -1,10 +1,10 @@
-import type { LocationProfile, OrgLocation } from '@plateguard/contracts';
+import { CLOSED_KEEP_DAYS, type LocationProfile, type OrgLocation } from '@plateguard/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../shell/TabsLayout';
-import { useLocationId } from '../service/ServiceProvider';
-import { useAdmin, useAdminSave } from './hooks';
+import { useLocationId, useSession } from '../service/ServiceProvider';
+import { useAdmin, useAdminSave, useCan } from './hooks';
 import { button, Field, input, primary, SaveError } from './ui';
 
 /** Phone photos are too big to keep: made at most 1200 px wide or high, as a JPEG. */
@@ -39,7 +39,93 @@ export function RestaurantPage() {
         <p className="text-soft">{t('common:loading')}</p>
       )}
       <Locations />
+      <StopRestaurant />
     </div>
+  );
+}
+
+const sameName = (typed: string, name: string) =>
+  typed.trim().toLocaleLowerCase('nl') === name.trim().toLocaleLowerCase('nl');
+
+/**
+ * The owner ends the account: a button, then what happens and the restaurant's name typed again.
+ * Not one click, not ten. Signs out after, since every session of the restaurant ends.
+ */
+function StopRestaurant() {
+  const { t } = useTranslation();
+  const can = useCan();
+  const session = useSession();
+  const name = useAdmin('locations').data?.organization;
+  const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState('');
+  const stop = useAdminSave((c, l, n: string) => c.closeRestaurant(l, n));
+  if (!can('org.billing') || !name) return null;
+  return (
+    <section className="grid gap-3 border-t border-line pt-5" aria-labelledby="stop-title">
+      <div>
+        <h2 id="stop-title" className="text-[17px] font-semibold">
+          {t('admin:restaurant.stopTitle')}
+        </h2>
+        <p className="text-[14px] text-soft">{t('admin:restaurant.stopIntro')}</p>
+      </div>
+      {asking ? (
+        <form
+          className="grid gap-3 rounded-2xl bg-red/10 p-4 text-[14px]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            stop.mutate([typed], {
+              onSuccess: () => {
+                session.signOut();
+                window.location.assign('/');
+              },
+            });
+          }}
+        >
+          <p className="font-semibold">{t('admin:restaurant.stopNow')}</p>
+          <ul className="grid list-disc gap-1.5 pl-5">
+            <li>{t('admin:restaurant.stopSignOut')}</li>
+            <li>{t('admin:restaurant.stopGuests')}</li>
+            <li>{t('admin:restaurant.stopUndo', { days: CLOSED_KEEP_DAYS })}</li>
+            <li>{t('admin:restaurant.stopWipe', { days: CLOSED_KEEP_DAYS })}</li>
+            <li>{t('admin:restaurant.stopKeep')}</li>
+          </ul>
+          <Field label={t('admin:restaurant.stopType', { name })}>
+            <input
+              className={input}
+              value={typed}
+              autoComplete="off"
+              onChange={(e) => setTyped(e.target.value)}
+            />
+          </Field>
+          <SaveError error={stop.error} />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              className={`${button} text-red`}
+              disabled={!sameName(typed, name) || stop.isPending}
+            >
+              {t('admin:restaurant.stopYes')}
+            </button>
+            <button
+              type="button"
+              className={button}
+              onClick={() => {
+                setAsking(false);
+                setTyped('');
+              }}
+            >
+              {t('admin:cancel')}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div>
+          <button type="button" className={`${button} text-red`} onClick={() => setAsking(true)}>
+            {t('admin:restaurant.stop')}
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 

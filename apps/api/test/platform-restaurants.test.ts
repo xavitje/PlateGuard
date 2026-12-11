@@ -10,6 +10,9 @@ import { SessionGuard } from '../src/modules/auth/session.guard.js';
 import { PlatformGuard } from '../src/modules/platform/platform.guard.js';
 import { lastWeeks, PlatformRepository } from '../src/modules/platform/platform.repository.js';
 import { OPEN_SECONDS, RestaurantsService } from '../src/modules/platform/restaurants.service.js';
+import { PlatformService } from '../src/modules/platform/platform.service.js';
+import { newTotpSecret, totpCode, totpStep } from '../src/modules/platform/totp.js';
+import { ClosureRepository } from '../src/modules/setup/closure.repository.js';
 import { StaffRepository } from '../src/modules/setup/staff.repository.js';
 
 process.env.JWT_SECRET ??= 'test-secret-at-least-16';
@@ -55,11 +58,15 @@ describe.skipIf(!process.env.DATABASE_URL)('restaurants on request', () => {
   const prisma = new PrismaService();
   const authRepo = new AuthRepository(prisma);
   const auth = new AuthService(authRepo);
+  const platformRepo = new PlatformRepository(prisma);
+  const closure = new ClosureRepository(prisma);
   const platform = new RestaurantsService(
-    new PlatformRepository(prisma),
+    platformRepo,
     authRepo,
     new StaffRepository(prisma),
     auth,
+    closure,
+    new PlatformService(platformRepo),
   );
   const tag = randomUUID().slice(0, 8);
   const admin = 'rafi@example.com';
@@ -192,6 +199,70 @@ describe.skipIf(!process.env.DATABASE_URL)('restaurants on request', () => {
     // A removed admin's open restaurant closes at once.
     await prisma.system().platformAdmin.delete({ where: { id: admin.id } });
     await expect(call(here!)).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('removes a restaurant with its name and a fresh code, can undo it, and wipes people later', async () => {
+    const secret = newTotpSecret();
+    const admin = await prisma.system().platformAdmin.create({
+      data: { email: `close-${tag}@example.com`, passwordHash: 'x', totpSecret: secret },
+    });
+    const made = (
+      await platform.create(admin.email, {
+        restaurant: `Gesloten ${tag}`,
+        name: 'Sam',
+        email: `sam-${tag}@example.com`,
+        pin: '9753',
+        plan: 'free',
+      })
+    ).find((r) => r.name === `Gesloten ${tag}`)!;
+    const loc = made.locations[0]!;
+    const code = (offset = 0) => totpCode(secret, totpStep(Date.now()) + offset);
+
+    await expect(
+      platform.close(admin, made.id, { name: 'Iets anders', code: code() }),
+    ).rejects.toMatchObject({ response: { code: 'NAME_MISMATCH' } });
+    await expect(
+      platform.close(admin, made.id, { name: made.name, code: '000000' }),
+    ).rejects.toMatchObject({ status: 403, response: { code: 'CODE_INVALID' } });
+    const closed = await platform.close(admin, made.id, {
+      name: ` gesloten ${tag.toUpperCase()} `.toLowerCase(),
+      code: code(),
+    });
+    expect(closed.find((r) => r.id === made.id)?.closedAt).toBeTruthy();
+    // The code is spent: the same one can't be used twice.
+    await expect(
+      platform.close(admin, made.id, { name: made.name, code: code() }),
+    ).rejects.toMatchObject({ status: 404 });
+    // Closed: no PIN sign-in, no sign-in page, no opening by the platform.
+    await expect(
+      auth.loginWithPin({ locationId: loc.id, name: 'Sam', pin: '9753' }),
+    ).rejects.toMatchObject({ status: 403 });
+    await expect(auth.signInLocation(loc.slug)).rejects.toMatchObject({ status: 404 });
+    await expect(platform.open(admin, loc.id)).rejects.toMatchObject({ status: 404 });
+
+    await platform.reopen(admin.email, made.id);
+    await expect(
+      auth.loginWithPin({ locationId: loc.id, name: 'Sam', pin: '9753' }),
+    ).resolves.toBeTruthy();
+
+    // Closed long enough ago: the purge wipes the people, the restaurant row and history stay.
+    await closure.close(made.id, new Date(Date.now() - 31 * 24 * 60 * 60 * 1000));
+    expect(await closure.purge()).toBeGreaterThanOrEqual(1);
+    const org = await prisma.system().organization.findUniqueOrThrow({ where: { id: made.id } });
+    expect(org.purgedAt).toBeTruthy();
+    expect(await prisma.system().staffPin.count({ where: { locationId: loc.id } })).toBe(0);
+    expect(await prisma.system().user.count({ where: { email: `sam-${tag}@example.com` } })).toBe(
+      0,
+    );
+    await expect(platform.reopen(admin.email, made.id)).rejects.toMatchObject({ status: 409 });
+    const events = await prisma.system().auditEvent.findMany({
+      where: { organizationId: made.id, type: { startsWith: 'platform.restaurant.' } },
+    });
+    expect(events.map((e) => e.type).sort()).toEqual([
+      'platform.restaurant.closed',
+      'platform.restaurant.created',
+      'platform.restaurant.reopened',
+    ]);
   });
 
   it('refuses an unknown restaurant, location or person', async () => {

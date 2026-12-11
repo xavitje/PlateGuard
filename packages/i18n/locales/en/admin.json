@@ -53,7 +53,12 @@
     "MENU_PUBLISHED": "This card has been published and is kept: orders were judged with it.",
     "MENU_LAST": "At least one card has to stay.",
     "MENU_NOT_FOUND": "This card no longer exists. Reload.",
-    "TABLES_EXIST": "There are tables in the floor plan already. Change them there."
+    "TABLES_EXIST": "There are tables in the floor plan already. Change them there.",
+    "CODE_INVALID": "The code is wrong or already used. Wait for the next code in your app.",
+    "LOGIN_LOCKED": "Too many wrong codes. Try again in a quarter of an hour.",
+    "NAME_MISMATCH": "The name does not match. Type it as it is shown above.",
+    "RESTAURANT_NOT_FOUND": "This restaurant no longer exists or has already stopped.",
+    "RESTAURANT_NOT_REOPENABLE": "This restaurant can no longer be reopened: the team data has been wiped."
   },
   "fields": {
     "name": "Name",
@@ -132,7 +137,11 @@
     "category": "Category",
     "categoryHint": "e.g. Mains",
     "subcategory": "Subcategory (optional)",
-    "subcategoryHint": "e.g. Fish"
+    "subcategoryHint": "e.g. Fish",
+    "delete": "Delete dish",
+    "deleteConfirm": "Delete {name}?",
+    "deleteExplain": "The dish leaves Recipes and the draft of every card. A card that is already published keeps it until you publish again. Earlier orders, visits and incidents still name the dish.",
+    "deleteYes": "Yes, delete"
   },
   "menu": {
     "intro": "Make cards such as breakfast, lunch and dinner. Pick each card's dishes and their order, and publish. Service and kitchen only see published cards.",
@@ -599,7 +608,18 @@
     "copyMenu": "Copy the menu of",
     "copyMenuNone": "Don't copy, start empty",
     "copyMenuHint": "The dishes and the menu arrive as a draft at the new location. Guests see nothing until you publish there.",
-    "limit": "{count, plural, one {Your plan has # location.} other {Your plan has # locations.}} More locations come with a paid plan: get in touch with us."
+    "limit": "{count, plural, one {Your plan has # location.} other {Your plan has # locations.}} More locations come with a paid plan: get in touch with us.",
+    "stopTitle": "Stop the restaurant",
+    "stopIntro": "No longer want to use PlateGuard? Stop the whole restaurant here, with all its locations.",
+    "stop": "Stop the restaurant",
+    "stopNow": "What happens when you stop",
+    "stopSignOut": "Everyone is signed out at once and can no longer sign in, on the tablets too.",
+    "stopGuests": "The guest menu and the allergen card can no longer be opened. Links with your till stop.",
+    "stopUndo": "A mistake? Within {days} days we can switch the restaurant back on at your request. Nothing is gone by then.",
+    "stopWipe": "After {days} days we wipe the names, email addresses and PINs of your team and the keys of your till link.",
+    "stopKeep": "We keep the allergy history (published cards, judged plates, incidents and the log), without guest data. It may be needed if questions about an incident come up later.",
+    "stopType": "Type the name of your restaurant to confirm: {name}",
+    "stopYes": "Stop the restaurant for good"
   },
   "start": {
     "title": "Get started",

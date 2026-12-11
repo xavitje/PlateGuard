@@ -1,4 +1,10 @@
-import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { PlatformLogin, PlatformLoginResponse, PlatformReset } from '@plateguard/contracts';
 import { DUMMY_HASH } from '../auth/auth.service.js';
 import { issuePlatformToken } from '../auth/token.js';
@@ -34,6 +40,25 @@ export class PlatformService {
     return res;
   }
 
+  /**
+   * A fresh authenticator code from a signed-in admin, before something that can't be undone
+   * by them alone (removing a restaurant). Same tries, lockout and one-use rule as signing in.
+   */
+  async confirmCode(adminId: string, code: string, now = Date.now()): Promise<void> {
+    const admin = await this.repo.codeOf(adminId);
+    if (!admin) throw new UnauthorizedException({ code: 'AUTH_REQUIRED' });
+    const step = await this.checkCode(
+      admin,
+      code,
+      now,
+      true,
+      () =>
+        // 403, not 401: a wrong code must not end the admin's session.
+        new ForbiddenException({ code: 'CODE_INVALID' }),
+    );
+    await this.repo.codeUsed(admin.id, step);
+  }
+
   private async signIn(
     email: string,
     code: string,
@@ -43,19 +68,35 @@ export class PlatformService {
     const admin = await this.repo.findByEmail(email);
     const passwordOk = await passwordMatches(admin?.passwordHash ?? DUMMY_HASH);
     if (!admin) throw new UnauthorizedException({ code: 'LOGIN_INVALID' });
+    const step = await this.checkCode(
+      admin,
+      code,
+      now,
+      passwordOk,
+      () => new UnauthorizedException({ code: 'LOGIN_INVALID' }),
+    );
+    await this.repo.signedIn(admin.id, step);
+    return { ...issuePlatformToken(admin.id, now), me: { email: admin.email } };
+  }
+
+  /** Counts the try, then checks the code (and `ok`); the fifth failure in a row locks. */
+  private async checkCode(
+    admin: { id: string; totpSecret: string; totpLastStep: number | null },
+    code: string,
+    now: number,
+    ok: boolean,
+    invalid: () => HttpException,
+  ): Promise<number> {
     const tries = await this.repo.reserveTry(admin.id, MAX_PLATFORM_TRIES, new Date(now));
     if (tries === null) throw new HttpException({ code: 'LOGIN_LOCKED' }, HttpStatus.LOCKED);
-
     const step = matchTotp(admin.totpSecret, code, now);
-    const codeOk = step !== null && step > (admin.totpLastStep ?? -1);
-    if (!passwordOk || !codeOk) {
+    if (!ok || step === null || step <= (admin.totpLastStep ?? -1)) {
       if (tries >= MAX_PLATFORM_TRIES) {
         await this.repo.failed(admin.id, 0, new Date(now + LOCK_MINUTES * 60_000));
         throw new HttpException({ code: 'LOGIN_LOCKED' }, HttpStatus.LOCKED);
       }
-      throw new UnauthorizedException({ code: 'LOGIN_INVALID' });
+      throw invalid();
     }
-    await this.repo.signedIn(admin.id, step);
-    return { ...issuePlatformToken(admin.id, now), me: { email: admin.email } };
+    return step;
   }
 }

@@ -21,8 +21,8 @@ export class GuestRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async published(slug: string, locale: string): Promise<PublishedMenu | null> {
-    const location = await this.prisma.system().location.findUnique({
-      where: { slug },
+    const location = await this.prisma.system().location.findFirst({
+      where: { slug, organization: { closedAt: null } },
       select: { id: true, organizationId: true, name: true },
     });
     if (!location) return null;

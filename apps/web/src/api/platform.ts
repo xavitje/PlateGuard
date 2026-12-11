@@ -1,6 +1,7 @@
 import type {
   LoginResponse,
   Plan,
+  PlatformCloseRestaurant,
   PlatformLogin,
   PlatformLoginResponse,
   PlatformMe,
@@ -49,6 +50,10 @@ export const platformApi = {
     call<PlatformRestaurant[]>('/restaurants', 'POST', body),
   setPlan: (id: string, plan: Plan) =>
     call<PlatformRestaurant[]>(`/restaurants/${encodeURIComponent(id)}/plan`, 'PUT', { plan }),
+  close: (id: string, body: PlatformCloseRestaurant) =>
+    call<PlatformRestaurant[]>(`/restaurants/${encodeURIComponent(id)}/close`, 'POST', body),
+  reopen: (id: string) =>
+    call<PlatformRestaurant[]>(`/restaurants/${encodeURIComponent(id)}/reopen`, 'POST', {}),
   open: (locationId: string) =>
     call<LoginResponse>(`/locations/${encodeURIComponent(locationId)}/open`, 'POST', {}),
   staff: (locationId: string) => call<StaffMember[]>(staffPath(locationId)),

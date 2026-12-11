@@ -96,5 +96,16 @@
       "platform": "Platform admin",
       "other": "Other"
     }
-  }
+  },
+  "remove": "Remove restaurant",
+  "removeTitle": "Remove {name}",
+  "removeWhat": "The restaurant closes at once: nobody can sign in, the guest menu and till link stop. Until {date} you can reopen it here. After that the names, email addresses and PINs of the team and the till keys are wiped. The allergy history is kept, without guest data.",
+  "removeName": "Type the name of the restaurant: {name}",
+  "removeCode": "New code from your authenticator app",
+  "removeYes": "Remove for good",
+  "closed": "Removed",
+  "closedOn": "Removed on {date}.",
+  "purgeOn": "Team data will be wiped on {date}. Until then you can reopen it.",
+  "purgedOn": "Team data wiped on {date}.",
+  "reopen": "Reopen"
 }

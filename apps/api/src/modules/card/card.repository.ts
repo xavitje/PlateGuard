@@ -29,8 +29,8 @@ export class CardRepository {
 
   /** Every published card together, for the public link. Null for an unknown slug or no menu. */
   async publishedBySlug(slug: string, locale: string): Promise<CardSource | null> {
-    const location = await this.prisma.system().location.findUnique({
-      where: { slug },
+    const location = await this.prisma.system().location.findFirst({
+      where: { slug, organization: { closedAt: null } },
       select: { id: true, organizationId: true },
     });
     if (!location) return null;

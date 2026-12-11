@@ -96,5 +96,16 @@
       "platform": "Platformbeheer",
       "other": "Overig"
     }
-  }
+  },
+  "remove": "Restaurant verwijderen",
+  "removeTitle": "{name} verwijderen",
+  "removeWhat": "Het restaurant gaat meteen dicht: niemand kan nog inloggen, het gastmenu en de kassakoppeling stoppen. Tot {date} kun je het hier weer openen. Daarna worden de namen, e-mailadressen en pincodes van het team en de kassasleutels gewist. De allergiegeschiedenis blijft bewaard, zonder gastgegevens.",
+  "removeName": "Typ de naam van het restaurant: {name}",
+  "removeCode": "Nieuwe code uit je authenticator-app",
+  "removeYes": "Definitief verwijderen",
+  "closed": "Verwijderd",
+  "closedOn": "Verwijderd op {date}.",
+  "purgeOn": "Gegevens van het team worden gewist op {date}. Tot dan kun je het weer openen.",
+  "purgedOn": "Gegevens van het team gewist op {date}.",
+  "reopen": "Weer openen"
 }
