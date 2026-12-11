@@ -697,5 +697,11 @@
     "done": "Klaar: alle gerechten zijn nagelopen. Overgeslagen gerechten vind je hier de volgende keer terug.",
     "nothing": "Er is niets na te lopen: alle ingrediënten zijn gecontroleerd.",
     "stuck": "{count, plural, one {Los eerst het rode ingrediënt op, of sla dit gerecht over.} other {Los eerst de # rode ingrediënten op, of sla dit gerecht over.}}"
+  },
+  "groups": {
+    "menu": "Menu",
+    "restaurant": "Restaurant & team",
+    "safety": "Veiligheid",
+    "integrations": "Koppelingen"
   }
 }

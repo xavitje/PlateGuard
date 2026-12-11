@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { createMemoryClient } from '../api/memory-client';
@@ -39,5 +39,49 @@ describe('App frame', () => {
     const admin = await within(tabBar).findByRole('link', { name: 'Admin' });
     expect(admin.getAttribute('aria-current')).toBe('page');
     expect(within(tabBar).getByRole('link', { name: 'Tables' })).toBeTruthy();
+  });
+});
+
+describe('Admin in the sidebar', () => {
+  it('shows the groups, folds away on a click, and puts the sections of a group above the screen', async () => {
+    const { AdminLayout } = await import('../routes/AdminPage');
+    const router = createMemoryRouter(
+      [
+        {
+          element: <TabsLayout />,
+          children: [
+            {
+              path: '/admin',
+              element: <AdminLayout />,
+              children: [{ path: 'menus', element: <p>Menus screen</p> }],
+            },
+          ],
+        },
+      ],
+      { initialEntries: ['/admin/menus'] },
+    );
+    render(
+      <I18nProvider locale="en">
+        <ServiceProvider client={createMemoryClient(undefined, undefined, 'OWNER')} signedIn>
+          <RouterProvider router={router} />
+        </ServiceProvider>
+      </I18nProvider>,
+    );
+    expect(await screen.findByText('Menus screen')).toBeTruthy();
+    const sidebar = (await screen.findAllByRole('navigation', { name: 'Main menu' }))[0]!;
+    const toggle = within(sidebar).getByRole('button', { name: 'Admin' });
+    const group = await within(sidebar).findByRole('link', { name: 'Menu' });
+    expect(group.getAttribute('aria-current')).toBe('page');
+    expect(within(sidebar).queryByRole('link', { name: 'Webhooks' })).toBeNull();
+
+    const tabs = screen.getByRole('navigation', { name: 'Menu' });
+    expect(within(tabs).getByRole('link', { name: 'Recipes' })).toBeTruthy();
+    expect(within(tabs).getByRole('link', { name: 'Allergies' })).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(within(sidebar).queryByRole('link', { name: 'Menu' })).toBeNull();
+    fireEvent.click(toggle);
+    expect(within(sidebar).getByRole('link', { name: 'Menu' })).toBeTruthy();
   });
 });

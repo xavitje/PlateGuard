@@ -1,9 +1,10 @@
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
   AdminIcon,
   AlertsIcon,
+  ChevronLeft,
   KitchenIcon,
   Logo,
   ProfileIcon,
@@ -11,7 +12,7 @@ import {
 } from '../components/icons';
 import { Avatar } from '../components/Avatar';
 import { useAlerts, useMe, useSession } from '../service/ServiceProvider';
-import { ADMIN_SECTIONS } from './adminSections';
+import { useAdminNav } from './adminSections';
 import { homeFor, workspaces } from './home';
 
 interface Place {
@@ -116,10 +117,6 @@ function Sidebar({ places }: { places: Place[] }) {
   const { t } = useTranslation();
   const me = useMe().data;
   const { pathname } = useLocation();
-  const permissions = me?.locations[0]?.permissions ?? [];
-  const sections = ADMIN_SECTIONS.filter(
-    (s) => !s.permission || permissions.includes(s.permission),
-  );
 
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-card px-3 pt-5 pb-3 lg:flex">
@@ -144,7 +141,7 @@ function Sidebar({ places }: { places: Place[] }) {
       >
         {places.map(({ to, label, Icon, badge }) =>
           to === '/admin' ? (
-            <AdminGroup key={to} label={label} sections={sections} pathname={pathname} />
+            <AdminGroup key={to} label={label} pathname={pathname} />
           ) : (
             <NavLink key={to} to={to} className={({ isActive }) => sideLink(isActive)}>
               <Icon width={20} height={20} className="shrink-0" />
@@ -185,50 +182,64 @@ function Sidebar({ places }: { places: Place[] }) {
   );
 }
 
-function AdminGroup({
-  label,
-  sections,
-  pathname,
-}: {
-  label: string;
-  sections: typeof ADMIN_SECTIONS;
-  pathname: string;
-}) {
+function AdminGroup({ label, pathname }: { label: string; pathname: string }) {
   const { t } = useTranslation();
-  const open = pathname.startsWith('/admin');
+  const { groups } = useAdminNav();
+  const inAdmin = pathname.startsWith('/admin');
+  // Open by default; a click on Admin folds it away, and that choice is kept.
+  const [open, setOpen] = useState(() => localStorage.getItem(ADMIN_NAV_KEY) !== 'closed');
+  const toggle = () => {
+    localStorage.setItem(ADMIN_NAV_KEY, open ? 'closed' : 'open');
+    setOpen(!open);
+  };
   return (
     <div className="mt-4 grid gap-0.5 border-t border-line pt-4">
-      <Link
-        to="/admin"
-        aria-current={open && pathname === '/admin' ? 'page' : undefined}
-        className={`flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14.5px] font-semibold no-underline transition-colors duration-150 ${
-          open ? 'text-ink' : 'text-soft hover:bg-mist hover:text-ink'
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="admin-nav"
+        onClick={toggle}
+        className={`press flex min-h-11 w-full items-center gap-3 rounded-[11px] px-3 text-left text-[14.5px] font-semibold transition-colors duration-150 ${
+          inAdmin && !open
+            ? 'bg-brand-soft text-brand-ink'
+            : inAdmin
+              ? 'text-ink'
+              : 'text-soft hover:bg-mist hover:text-ink'
         }`}
       >
         <AdminIcon width={20} height={20} className="shrink-0" />
-        {label}
-      </Link>
-      <ul className="ml-[22px] grid gap-0.5 border-l border-line pl-2.5">
-        {sections.map((s) => (
-          <li key={s.slug}>
-            <NavLink
-              to={`/admin/${s.slug}`}
-              className={({ isActive }) =>
-                `flex min-h-9 items-center rounded-[9px] px-2.5 text-[13.5px] no-underline transition-colors duration-150 ${
-                  isActive
+        <span className="flex-1">{label}</span>
+        <ChevronLeft
+          width={16}
+          height={16}
+          aria-hidden
+          className={`shrink-0 transition-transform duration-200 ${open ? '-rotate-90' : 'rotate-180'}`}
+        />
+      </button>
+      {open && (
+        <ul id="admin-nav" className="ml-[22px] grid gap-0.5 border-l border-line pl-2.5">
+          {groups.map((g) => (
+            <li key={g.group}>
+              <Link
+                to={g.to}
+                aria-current={g.active ? 'page' : undefined}
+                className={`flex min-h-9 items-center rounded-[9px] px-2.5 text-[13.5px] no-underline transition-colors duration-150 ${
+                  g.active
                     ? 'bg-brand-soft font-semibold text-brand-ink'
                     : 'text-soft hover:bg-mist hover:text-ink'
-                }`
-              }
-            >
-              {t(s.key)}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
+                }`}
+              >
+                {t(g.key)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
+
+const ADMIN_NAV_KEY = 'pg.adminNav';
 
 /** The title of a screen, with an optional line under it and actions on the right. */
 export function PageHeader({
