@@ -111,7 +111,8 @@ export class RecipesRepository {
       const unchanged =
         before &&
         sameSet(before.contains, input.contains) &&
-        sameSet(before.mayContain, input.mayContain);
+        sameSet(before.mayContain, input.mayContain) &&
+        sameSet(before.absentConfirmed, input.absentConfirmed);
       const verification = input.verified
         ? unchanged && before.verifiedAt
           ? {}
@@ -122,6 +123,7 @@ export class RecipesRepository {
         synonyms: input.synonyms,
         contains: input.contains,
         mayContain: input.mayContain,
+        absentConfirmed: input.absentConfirmed,
         supplier: input.supplier ?? null,
         brand: input.brand ?? null,
         articleNumber: input.articleNumber ?? null,
@@ -415,6 +417,7 @@ function toIngredient(
     synonyms: i.synonyms,
     contains: i.contains,
     mayContain: i.mayContain,
+    absentConfirmed: i.absentConfirmed,
     supplier: i.supplier,
     brand: i.brand,
     articleNumber: i.articleNumber,

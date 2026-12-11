@@ -34,6 +34,25 @@ describe('Recipes admin', () => {
     ).toBe('true');
   });
 
+  it('fills in gluten for couscous and will not verify it without, unless the label says so', async () => {
+    renderPage(<RecipesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: '+ New ingredient' }));
+    const name = screen.getByLabelText('Name');
+    fireEvent.change(name, { target: { value: 'Couscous' } });
+    fireEvent.blur(name);
+    const contains = screen.getByRole('group', { name: 'Contains' });
+    const wheat = await within(contains).findByRole('button', { name: 'Wheat' });
+    expect(wheat.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(wheat);
+    expect(screen.getByRole('alert').textContent).toContain('Gluten (wheat)');
+    fireEvent.click(screen.getByLabelText(/Verified against the label/));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/library expects an allergen/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Label checked: no/));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Checked on the label/)).toBeTruthy();
+  });
+
   it('builds a dish from components, in plate order', async () => {
     renderPage(<RecipesPage />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Dishes' }));

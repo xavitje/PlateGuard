@@ -17,6 +17,7 @@ import {
   ALLERGY_OPTIONS,
   can,
   isKnownAllergen,
+  missingAllergens,
   ownOptionKey,
   type Component,
   type Principal,
@@ -26,7 +27,10 @@ import type { TenantContext } from '../auth/permissions.js';
 import { RecipesRepository, type MenuSnapshot } from './recipes.repository.js';
 
 /** Problems a chef should see before guests do. Publishing is still allowed: the engine says UNKNOWN. */
-export function publishWarnings(dishes: ResolvedDish[]): PublishWarning[] {
+export function publishWarnings(
+  dishes: ResolvedDish[],
+  absentConfirmed: ReadonlyMap<string, string[]> = new Map(),
+): PublishWarning[] {
   const warnings = new Map<string, PublishWarning>();
   const walk = (dish: ResolvedDish, c: Component) => {
     if (c.ingredients.length === 0 && c.components.length === 0)
@@ -36,7 +40,19 @@ export function publishWarnings(dishes: ResolvedDish[]): PublishWarning[] {
         dishName: dish.name,
         name: c.name,
       });
-    for (const i of c.ingredients)
+    for (const i of c.ingredients) {
+      const missing = missingAllergens({
+        ...i,
+        absentConfirmed: absentConfirmed.get(i.id) ?? [],
+      }).contains;
+      if (missing.length > 0)
+        warnings.set(`${dish.id}:l:${i.id}`, {
+          code: 'LIBRARY_ALLERGEN_MISSING',
+          dishId: dish.id,
+          dishName: dish.name,
+          name: i.name,
+          allergens: missing,
+        });
       if (!i.verified)
         warnings.set(`${dish.id}:i:${i.id}`, {
           code: 'UNVERIFIED_INGREDIENT',
@@ -44,6 +60,7 @@ export function publishWarnings(dishes: ResolvedDish[]): PublishWarning[] {
           dishName: dish.name,
           name: i.name,
         });
+    }
     for (const child of c.components) walk(dish, child);
     for (const s of c.substitutions) walk(dish, s.replacement);
   };
@@ -110,7 +127,23 @@ export class RecipesService {
         code: 'FORBIDDEN',
         details: { permission: 'ingredient.verify' },
       });
-    const saved = await this.repo.saveIngredient(ctx, id, input, user.userId);
+    // The library expects gluten in couscous: a label check that says otherwise must say so.
+    const expected = missingAllergens({ ...input, absentConfirmed: [] }).contains;
+    const unconfirmed = expected.filter((c) => !input.absentConfirmed.includes(c));
+    if (input.verified && unconfirmed.length > 0)
+      throw new BadRequestException({
+        code: 'LIBRARY_ALLERGEN_UNCONFIRMED',
+        details: { allergens: unconfirmed },
+      });
+    const absentConfirmed = input.verified
+      ? input.absentConfirmed.filter((c) => expected.includes(c))
+      : [];
+    const saved = await this.repo.saveIngredient(
+      ctx,
+      id,
+      { ...input, absentConfirmed },
+      user.userId,
+    );
     if (!saved) throw new NotFoundException({ code: 'INGREDIENT_NOT_FOUND' });
     return saved;
   }
@@ -160,6 +193,9 @@ export class RecipesService {
   async menu(ctx: TenantContext, locationId: string): Promise<MenuDraftResponse> {
     const { menu, dishIds, versions } = await this.repo.menu(ctx, locationId);
     const draft = await this.repo.draftSnapshot(ctx, locationId, dishIds);
+    const confirmed = new Map(
+      (await this.repo.ingredients(ctx)).map((i) => [i.id, i.absentConfirmed]),
+    );
     const summaries = versions.map(summary);
     const published = versions.find((v) => v.status === 'PUBLISHED');
     return {
@@ -169,7 +205,7 @@ export class RecipesService {
       changed: !published || canonical(published.snapshot) !== canonical(draft),
       published: published ? summary(published) : null,
       versions: summaries,
-      warnings: publishWarnings(draft.dishes.en),
+      warnings: publishWarnings(draft.dishes.en, confirmed),
     };
   }
 

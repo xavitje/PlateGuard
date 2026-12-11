@@ -46,7 +46,8 @@
     "EMAIL_TAKEN": "Dit e-mailadres hoort al bij een account. Gebruik een ander.",
     "PLAN_LOCATION_LIMIT": "Je plan heeft geen ruimte voor nog een locatie. Meer locaties kan met een betaald plan.",
     "UNKNOWN_ALLERGEN": "Een van de allergenen is onbekend. Laad opnieuw en probeer het nog eens.",
-    "DUPLICATE_ID": "Twee allergieën hebben dezelfde sleutel. Laad opnieuw en probeer het nog eens."
+    "DUPLICATE_ID": "Twee allergieën hebben dezelfde sleutel. Laad opnieuw en probeer het nog eens.",
+    "LIBRARY_ALLERGEN_UNCONFIRMED": "Volgens de ingrediëntenbibliotheek ontbreekt er een allergeen. Voeg het toe aan Bevat, of vink aan dat het etiket het niet vermeldt."
   },
   "fields": {
     "name": "Naam",
@@ -75,7 +76,19 @@
     "verified": "Gecontroleerd op etiket of specificatieblad",
     "verifiedHint": "Een niet-gecontroleerd ingrediënt maakt elk gerecht ermee “onbekend” voor allergiegasten.",
     "verifyNotAllowed": "Alleen een chef, manager of eigenaar kan ingrediënten controleren.",
-    "reverify": "De allergenen zijn gewijzigd. Opslaan met dit vinkje legt een nieuwe controle vast, door jou, nu."
+    "reverify": "De allergenen zijn gewijzigd. Opslaan met dit vinkje legt een nieuwe controle vast, door jou, nu.",
+    "libraryTitle": "{name} bevat meestal: {allergens}",
+    "libraryMissing": "Dit staat nog niet bij Bevat. Voeg het toe, of controleer het etiket. Staat het er echt niet op, bijvoorbeeld bij een glutenvrije variant? Vink het dan hieronder aan.",
+    "libraryAllConfirmed": "Op het etiket gecontroleerd: dit product bevat het niet.",
+    "libraryAdd": "Toevoegen aan Bevat",
+    "libraryConfirm": "Etiket gecontroleerd: bevat geen {allergen}",
+    "libraryConfirmHint": "Dit legt een controle vast, door jou, nu.",
+    "libraryConfirmNotAllowed": "Alleen een chef, manager of eigenaar kan dit bevestigen.",
+    "libraryTraces": "Controleer het etiket ook op sporen van: {allergens}",
+    "libraryAddTraces": "Toevoegen aan Kan sporen bevatten",
+    "librarySubstitute": "Hebben jullie ook een variant zonder {allergens}? Maak die als eigen ingrediënt en component, en zet hem bij het component onder ‘Kan vervangen worden door’. De gast krijgt standaard het gewone; de keuken krijgt de vervanger alleen voorgesteld als die zelf door de allergiecontrole komt.",
+    "libraryBadge": "Allergeen mist?",
+    "libraryAutoFilled": "Aangevuld uit de ingrediëntenbibliotheek. Je kunt altijd zelf allergenen toevoegen."
   },
   "components": {
     "new": "Nieuw component",
@@ -89,7 +102,8 @@
     "children": "Gemaakt met deze componenten",
     "substitutes": "Kan vervangen worden door",
     "substituteSevere": "Veilig bij ernstig",
-    "equipment": "Bereid met"
+    "equipment": "Bereid met",
+    "substitutesHint": "Bijvoorbeeld glutenvrije pasta. De gast krijgt standaard dit component; een vervanger wordt alleen voorgesteld als die zelf door de allergiecontrole komt."
   },
   "dishes": {
     "new": "Nieuw gerecht",
@@ -115,7 +129,8 @@
     "warnings": "{count, plural, one {# punt om te controleren voor publiceren} other {# punten om te controleren voor publiceren}}",
     "warning": {
       "UNVERIFIED_INGREDIENT": "{dish}: {name} is niet gecontroleerd, dus het gerecht staat op onbekend voor allergiegasten.",
-      "EMPTY_COMPONENT": "{dish}: {name} heeft geen ingrediënten."
+      "EMPTY_COMPONENT": "{dish}: {name} heeft geen ingrediënten.",
+      "LIBRARY_ALLERGEN_MISSING": "{dish}: {name} bevat meestal {allergens}, maar dat staat niet bij het ingrediënt."
     },
     "dishes": "Gerechten",
     "history": "Gepubliceerde versies",

@@ -11,6 +11,11 @@ export const IngredientInputZ = z.strictObject({
   synonyms: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
   contains: Codes.default([]),
   mayContain: Codes.default([]),
+  /**
+   * Allergens the ingredient library expects (gluten in couscous) that the label check found
+   * absent. Only with verified: verifying with an expected allergen neither listed nor here is refused.
+   */
+  absentConfirmed: Codes.default([]),
   supplier: OptionalText,
   brand: OptionalText,
   articleNumber: OptionalText,
@@ -27,6 +32,7 @@ export interface IngredientResponse {
   synonyms: string[];
   contains: string[];
   mayContain: string[];
+  absentConfirmed: string[];
   supplier: string | null;
   brand: string | null;
   articleNumber: string | null;
@@ -109,10 +115,12 @@ export interface MenuVersionSummary {
 
 /** A problem that publishing would put in front of guests and waiters. */
 export interface PublishWarning {
-  code: 'UNVERIFIED_INGREDIENT' | 'EMPTY_COMPONENT';
+  code: 'UNVERIFIED_INGREDIENT' | 'EMPTY_COMPONENT' | 'LIBRARY_ALLERGEN_MISSING';
   dishId: string;
   dishName: string;
   name: string;
+  /** LIBRARY_ALLERGEN_MISSING: what the library expects that the label does not list. */
+  allergens?: string[];
 }
 
 export interface MenuDraftResponse {

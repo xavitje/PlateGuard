@@ -6,6 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { MenuImportInput, MenuImportProposal } from '@plateguard/contracts';
+import { missingAllergens } from '@plateguard/domain';
 import { z } from 'zod';
 
 const PROMPT = `These are photos or a PDF of a restaurant menu. Read every dish on it.
@@ -114,14 +115,26 @@ function tidy(d: MenuImportProposal['dishes'][number]) {
       .map((c) => ({
         name: cut(c.name),
         ingredients: c.ingredients
-          .map((i) => ({
-            name: cut(i.name),
-            contains: [...new Set(i.contains)],
-            mayContain: [...new Set(i.mayContain)],
-          }))
+          .map((i) =>
+            withLibrary({
+              name: cut(i.name),
+              contains: [...new Set(i.contains)],
+              mayContain: [...new Set(i.mayContain)],
+            }),
+          )
           .filter((i) => i.name),
       }))
       .filter((c) => c.name)
       .slice(0, 30),
+  };
+}
+
+/** The ingredient library adds what the AI missed: couscous gets gluten even if it forgot. */
+function withLibrary(i: { name: string; contains: string[]; mayContain: string[] }) {
+  const missing = missingAllergens(i);
+  return {
+    name: i.name,
+    contains: [...i.contains, ...missing.contains],
+    mayContain: [...i.mayContain, ...missing.mayContain],
   };
 }

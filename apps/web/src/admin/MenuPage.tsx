@@ -1,8 +1,8 @@
 import type { MenuDraftResponse } from '@plateguard/contracts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAdmin, useAdminSave, useAllergenCard, useCan } from './hooks';
-import { button, primary, SaveError, Toggle } from './ui';
+import { useAdmin, useAdminSave, useAllergenCard, useAllergens, useCan } from './hooks';
+import { allergenLabel, button, primary, SaveError, Toggle } from './ui';
 import { PageHeader } from '../shell/TabsLayout';
 
 /**
@@ -11,6 +11,8 @@ import { PageHeader } from '../shell/TabsLayout';
  */
 export function MenuPage() {
   const { t, i18n } = useTranslation();
+  const allergens = useAllergens().data ?? [];
+  const allergenName = (code: string) => allergenLabel(allergens, code);
   const can = useCan();
   const draft = useAdmin('menuDraft').data;
   const dishes = useAdmin('dishes').data ?? [];
@@ -101,7 +103,11 @@ export function MenuPage() {
             <ul className="grid gap-0.5 text-[13.5px]">
               {draft.warnings.map((w) => (
                 <li key={`${w.dishId}-${w.code}-${w.name}`}>
-                  {t(`admin:menu.warning.${w.code}`, { dish: w.dishName, name: w.name })}
+                  {t(`admin:menu.warning.${w.code}`, {
+                    dish: w.dishName,
+                    name: w.name,
+                    allergens: (w.allergens ?? []).map(allergenName).join(', '),
+                  })}
                 </li>
               ))}
             </ul>
