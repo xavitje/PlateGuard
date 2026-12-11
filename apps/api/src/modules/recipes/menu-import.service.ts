@@ -21,8 +21,9 @@ For each dish:
   each with its likely ingredients. Use the menu text first; fill in what a typical recipe for
   this dish uses. Keep ingredient names short and generic ("butter", "wheat flour").
 - An ingredient is one product, without how it is cooked: "paprika", not "geroosterde paprika";
-  "salmon", not "smoked salmon". Never a kind of food such as "zuivel", "dairy", "herbs", "nuts" or
-  "sauce": name what it is ("cream cheese", "coriander", "cashew") or, for a sauce, its ingredients.
+  "salmon", not "smoked salmon". Never a kind of food such as "zuivel", "dairy", "nuts" or "sauce":
+  name what it is ("cream cheese", "cashew") or, for a sauce, its ingredients. A herb the menu names
+  is its own ingredient ("coriander"); an unnamed mix of herbs or spices is "Herbs" / "Kruiden".
 - Every component and ingredient also has name (English) and nameNl (Dutch): "Butter" and
   "Roomboter", "Fries" and "Friet".
 - For each ingredient, the allergens it contains and may contain, using only the codes given.

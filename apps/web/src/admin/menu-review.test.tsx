@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 const ing = (name: string, contains: string[] = []) => ({ name, contains, mayContain: [] });
 
-async function setup() {
+async function setup(extra: Parameters<typeof importDishes>[2] = []) {
   const client = createMemoryClient();
   const loc = 'loc';
   // Everything already there counts as checked, so only the imported dishes are to review.
@@ -31,6 +31,7 @@ async function setup() {
       description: null,
       components: [{ name: 'Filling', ingredients: [ing('Dairy', ['MILK']), ing('Mango')] }],
     },
+    ...extra,
   ]);
   render(
     <I18nProvider locale="en">
@@ -69,5 +70,33 @@ describe('menu review', () => {
       target: { value: within(pick).getByRole('option', { name: 'Tahini' }).getAttribute('value') },
     });
     await waitFor(() => expect(screen.queryByText(/is a kind of food/)).toBeNull());
+  });
+
+  it('asks once what a herb mix holds, and adds what was ticked', async () => {
+    const { client, loc } = await setup([
+      {
+        name: 'Chicken',
+        category: 'Mains',
+        priceCents: 1800,
+        description: null,
+        components: [{ name: 'Chicken', ingredients: [ing('Herbs'), ing('Chicken')] }],
+      },
+    ]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Skip' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Skip' }));
+    await screen.findByRole('heading', { name: 'Chicken' });
+    expect(screen.queryByText(/is a kind of food/)).toBeNull();
+    const confirm = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'Correct, confirm 2 ingredients',
+    });
+    expect(confirm.disabled).toBe(true);
+    expect(screen.getByText('Does this contain celery, mustard, sesame or gluten?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Mustard/ }));
+    expect(confirm.disabled).toBe(false);
+    fireEvent.click(confirm);
+    await screen.findByText(/every dish has been reviewed/);
+    const herbs = (await client.admin.ingredients(loc)).find((i) => i.name === 'Herbs');
+    expect(herbs?.verifiedAt).not.toBeNull();
+    expect(herbs?.contains).toEqual(['MUSTARD']);
   });
 });

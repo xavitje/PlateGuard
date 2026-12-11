@@ -7,7 +7,7 @@ import type {
   IngredientResponse,
 } from '@plateguard/contracts';
 import { localName } from '@plateguard/contracts';
-import { missingAllergens } from '@plateguard/domain';
+import { MIX_ALLERGENS, missingAllergens } from '@plateguard/domain';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAdmin, useAdminSave, useAllergens, useCan } from './hooks';
@@ -21,6 +21,8 @@ import {
   MasterDetail,
   primary,
   SaveError,
+  mix,
+  MixQuestion,
   Toggle,
   vague,
 } from './ui';
@@ -203,6 +205,11 @@ export function IngredientForm({
   const [autoFilled, setAutoFilled] = useState(false);
   // "Zuivel" cannot be checked: only a concrete product has a label.
   const isVague = vague(names.body);
+  // "Kruiden" is checked once someone said which of celery, mustard, sesame or gluten it holds.
+  const [mixAnswer, setMixAnswer] = useState<string[] | undefined>();
+  const mixAsked =
+    mix(names.body) && !row?.verifiedAt && !MIX_ALLERGENS.every((c) => contains.includes(c));
+  const canVerify = !isVague && (!mixAsked || mixAnswer !== undefined);
   const nameOf = (code: string) => allergenLabel(allergens, code);
   const list = (codes: string[]) => codes.map(nameOf).join(', ');
   // What the library expects that is not listed, before and after the label confirmations.
@@ -233,17 +240,22 @@ export function IngredientForm({
               ...names.body,
               synonyms: csv(synonyms),
               // Typed and saved with Enter, before the name field lost focus.
-              contains:
-                row || autoFilled ? contains : [...new Set([...contains, ...expected.contains])],
+              contains: [
+                ...new Set([
+                  ...contains,
+                  ...(row || autoFilled ? [] : expected.contains),
+                  ...(mixAnswer ?? []),
+                ]),
+              ],
               mayContain:
                 row || autoFilled
                   ? mayContain
                   : [...new Set([...mayContain, ...expected.mayContain])],
-              absentConfirmed: verified && !isVague ? absentConfirmed : [],
+              absentConfirmed: verified && canVerify ? absentConfirmed : [],
               supplier: supplier || null,
               brand: brand || null,
               articleNumber: articleNumber || null,
-              verified: verified && !isVague,
+              verified: verified && canVerify,
             },
           ],
           { onSuccess: onSaved },
@@ -358,6 +370,14 @@ export function IngredientForm({
           />
         </Field>
       </div>
+      {mixAsked && can('ingredient.verify') && (
+        <MixQuestion
+          allergens={allergens}
+          fixed={contains}
+          chosen={mixAnswer}
+          onChange={setMixAnswer}
+        />
+      )}
       <Toggle
         label={t('admin:ingredients.verified')}
         hint={
@@ -365,8 +385,8 @@ export function IngredientForm({
             ? t('admin:ingredients.verifiedHint')
             : t('admin:ingredients.verifyNotAllowed')
         }
-        checked={verified && !isVague}
-        disabled={!can('ingredient.verify') || isVague}
+        checked={verified && canVerify}
+        disabled={!can('ingredient.verify') || !canVerify}
         onChange={(on) => {
           setVerified(on);
           if (!on) setAbsentConfirmed([]);

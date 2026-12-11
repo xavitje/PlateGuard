@@ -3,6 +3,7 @@ import {
   cleanIngredientName,
   lookupIngredient,
   missingAllergens,
+  seasoningMix,
   vagueIngredient,
 } from '../src/index.js';
 
@@ -131,10 +132,13 @@ describe('cleanIngredientName', () => {
 describe('vagueIngredient', () => {
   it('names the strictest allergens for a kind of food', () => {
     expect(vagueIngredient('Zuivel')).toEqual({ contains: ['MILK'], mayContain: [] });
-    expect(vagueIngredient('Herbs and spices')?.mayContain).toEqual(['CELERY', 'MUSTARD']);
     expect(vagueIngredient('Saus')).toEqual({ contains: [], mayContain: [] });
   });
-  it('is null for a real ingredient', () => {
+  it('is null for a real ingredient, and for herbs: those are asked about instead', () => {
+    expect(vagueIngredient('Kruiden')).toBeNull();
+    expect(seasoningMix('Kruiden')).toBe(true);
+    expect(seasoningMix('Herbs and spices')).toBe(true);
+    expect(seasoningMix('Koriander')).toBe(false);
     expect(vagueIngredient('Roomkaas')).toBeNull();
     expect(vagueIngredient('Matcha')).toBeNull();
   });

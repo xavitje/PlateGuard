@@ -4,25 +4,30 @@ import {
   type DishResponse,
   type IngredientResponse,
 } from '@plateguard/contracts';
-import { missingAllergens } from '@plateguard/domain';
+import { MIX_ALLERGENS, missingAllergens } from '@plateguard/domain';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAdmin, useAdminSave, useAllergens, useCan } from './hooks';
 import { IngredientForm } from './RecipesPage';
-import { allergenLabel, button, input, primary, SaveError, vague } from './ui';
+import { allergenLabel, button, input, mix, MixQuestion, primary, SaveError, vague } from './ui';
+
+/** Herbs answered by every mix allergen already listed need no question. */
+const mixOpen = (i: IngredientResponse) =>
+  mix(i) && !MIX_ALLERGENS.every((c) => i.contains.includes(c));
 
 /** Why "Klopt" cannot confirm this ingredient yet, or null when it can. */
-function blocked(i: IngredientResponse): 'vague' | 'library' | null {
+function blocked(i: IngredientResponse, answer: string[] | undefined) {
   if (vague(i)) return 'vague';
-  return missingAllergens(i).contains.length ? 'library' : null;
+  if (missingAllergens(i).contains.length) return 'library';
+  return mixOpen(i) && !answer ? 'mix' : null;
 }
 
 /** The ingredient as it is, now confirmed: the same body the ingredient form saves. */
-const confirmed = (i: IngredientResponse) => ({
+const confirmed = (i: IngredientResponse, add: string[] = []) => ({
   name: i.name,
   nameNl: i.nameNl,
   synonyms: i.synonyms,
-  contains: i.contains,
+  contains: [...new Set([...i.contains, ...add])],
   mayContain: i.mayContain,
   absentConfirmed: i.absentConfirmed,
   supplier: i.supplier,
@@ -61,8 +66,10 @@ export function MenuReview() {
   const [queue, setQueue] = useState<string[] | null>(null);
   const [at, setAt] = useState(0);
   const [editing, setEditing] = useState<string | null>(null);
+  // The herb question per ingredient: the allergens ticked, [] for "none of these".
+  const [answers, setAnswers] = useState<Record<string, string[] | undefined>>({});
   const confirm = useAdminSave(async (c, l, list: IngredientResponse[]) => {
-    for (const i of list) await c.saveIngredient(l, i.id, confirmed(i));
+    for (const i of list) await c.saveIngredient(l, i.id, confirmed(i, answers[i.id]));
   });
   const replace = useAdminSave((c, l, comp: ComponentResponse, from: string, to: string) => {
     const { id, ...body } = comp;
@@ -100,7 +107,7 @@ export function MenuReview() {
     );
 
   const open = ingredientsOf(dish).filter((i) => !i.verifiedAt);
-  const stuck = open.filter((i) => blocked(i));
+  const stuck = open.filter((i) => blocked(i, answers[i.id]));
   const next = () => {
     setEditing(null);
     setAt(at + 1);
@@ -127,7 +134,7 @@ export function MenuReview() {
               {c.ingredientIds.map((id) => {
                 const i = ingById.get(id);
                 if (!i) return null;
-                const why = !i.verifiedAt && blocked(i);
+                const why = !i.verifiedAt && blocked(i, answers[i.id]);
                 return (
                   <li key={id} className="grid gap-2">
                     <div className="flex flex-wrap items-center gap-2 text-[14px]">
@@ -182,7 +189,15 @@ export function MenuReview() {
                         </span>
                       )}
                     </div>
-                    {why && (
+                    {!i.verifiedAt && mixOpen(i) && (
+                      <MixQuestion
+                        allergens={allergens}
+                        fixed={i.contains}
+                        chosen={answers[id]}
+                        onChange={(codes) => setAnswers({ ...answers, [id]: codes })}
+                      />
+                    )}
+                    {why && why !== 'mix' && (
                       <p className="text-[13px] text-red">
                         {why === 'vague'
                           ? t('admin:ingredients.vagueHint', { name: localName(i, i18n.language) })
