@@ -34,7 +34,7 @@ function CardPicker({
     c.createMenu(l, { name: t('admin:menu.cards.newName', { n: cards.length + 1 }) }),
   );
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-tour="menu-cards" className="flex flex-wrap items-center gap-2">
       <div role="tablist" aria-label={t('admin:menu.cards.title')} className={segmentTrack}>
         {cards.map((c) => (
           <button

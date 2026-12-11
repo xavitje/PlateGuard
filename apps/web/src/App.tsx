@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet } from 'react-router';
 import { DashboardPage } from './admin/DashboardPage';
 import { FloorPlanPage } from './admin/FloorPlanPage';
 import { AllergiesPage } from './admin/AllergiesPage';
@@ -26,6 +26,7 @@ import { TableDetailPage } from './routes/TableDetailPage';
 import { TablesPage } from './routes/TablesPage';
 import { HomeRedirect } from './shell/HomeRedirect';
 import { useSession } from './service/ServiceProvider';
+import { Tour } from './shell/Tour';
 import { TabsLayout } from './shell/TabsLayout';
 
 /**
@@ -40,6 +41,13 @@ export const router = createBrowserRouter([
   {
     // One error screen for every route: a crash anywhere, and every unknown address below.
     errorElement: <ErrorPage />,
+    // The guided tour sits above every screen, so a step can move between them.
+    element: (
+      <>
+        <Outlet />
+        <Tour />
+      </>
+    ),
     children: [
       {
         element: <TabsLayout />,

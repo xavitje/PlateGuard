@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryClient } from '../api/memory-client';
 import { I18nProvider } from '../i18n';
 import { ServiceProvider } from '../service/ServiceProvider';
-import { Tour, tourSteps } from './Tour';
+import { act } from 'react';
+import { startTour, Tour, tourSteps } from './Tour';
 
 afterEach(() => {
   cleanup();
@@ -12,7 +13,7 @@ afterEach(() => {
 });
 
 function show(path: string) {
-  const router = createMemoryRouter([{ path: '/profile', element: <Tour /> }], {
+  const router = createMemoryRouter([{ path: '*', element: <Tour /> }], {
     initialEntries: [path],
   });
   render(
@@ -41,6 +42,13 @@ describe('Tour', () => {
     ]);
   });
 
+  it('opens the screen of each step', async () => {
+    const router = show('/profile');
+    await screen.findByRole('dialog', { name: 'Welcome to PlateGuard' });
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(router.state.location.pathname).toBe('/tables');
+  });
+
   it('opens once by itself, and again from Profile', async () => {
     show('/profile');
     expect(await screen.findByRole('dialog', { name: 'Welcome to PlateGuard' })).toBeTruthy();
@@ -55,9 +63,10 @@ describe('Tour', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     cleanup();
 
-    const router = show('/profile?tour');
+    show('/profile');
+    act(startTour);
     expect(await screen.findByRole('dialog', { name: 'Welcome to PlateGuard' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
-    expect(router.state.location.search).toBe('');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

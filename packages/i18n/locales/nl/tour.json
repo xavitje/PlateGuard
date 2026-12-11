@@ -16,69 +16,69 @@
     "general": {
       "what": {
         "title": "Welkom bij PlateGuard",
-        "body": "PlateGuard legt elk bord naast de allergieën van de gast en waarschuwt als er iets niet klopt. Het is een hulpmiddel: jij en je collega’s beslissen, de app niet."
+        "body": "PlateGuard legt elk bord naast de allergieën van de gast en waarschuwt als iets niet klopt. Jij en je collega’s beslissen, de app niet."
       },
       "nav": {
         "title": "Je weg vinden",
-        "body": "Op een telefoon staan de onderdelen in de balk onderaan, op een laptop in de zijbalk. Onder Profiel kies je taal en licht of donker, wissel je van gebruiker en open je deze rondleiding opnieuw."
+        "body": "Hier vind je alle onderdelen. Onder Profiel kies je taal en licht of donker, en start je deze rondleiding opnieuw."
       },
       "outcomes": {
-        "title": "Wat de uitkomsten betekenen",
-        "body": "Bij elk gerecht zie je een van deze labels. “Niets gevonden” is grijs en betekent nooit “veilig”: het betekent alleen dat de receptuur niets bekends bevat. Bij “Onbekend” controleer je altijd zelf, met de hand."
-      },
-      "alerts": {
-        "title": "Meldingen",
-        "body": "Bestelt iemand iets wat niet past bij een allergie, of stuurt de keuken een bord terug? Dan komt dat bij Meldingen, met een rood getal op het tabblad."
+        "title": "Wat de labels betekenen",
+        "body": "“Niets gevonden” is grijs en betekent nooit “veilig”. Bij “Onbekend” controleer je altijd zelf."
       }
     },
     "waiter": {
       "seat": {
-        "title": "Allergie per stoel",
-        "body": "Open een tafel en tik op een stoel. Vraag de gast naar allergieën en dieetwensen en kies ze uit de lijst, bijvoorbeeld coeliakie of notenallergie. Staat het er niet tussen, typ het dan zelf: de keuken controleert dat met de hand."
+        "title": "Kies een tafel",
+        "body": "Tik op een tafel om de stoelen te openen. Een gekleurde rand betekent dat er een allergie aan tafel zit."
       },
       "info": {
-        "title": "Uitleg per allergie",
-        "body": "Houd een allergieknop lang ingedrukt, of tik op de i-knop bij een stoel, voor uitleg: wat de allergie is en in welke gerechten hij zich verstopt."
+        "title": "Allergie per stoel",
+        "body": "Kies de stoel en tik de allergieën van de gast aan. Houd een knop lang ingedrukt voor uitleg. Staat het er niet tussen? Typ het zelf."
       },
       "order": {
         "title": "Bestellen",
-        "body": "De kaart voor een stoel toont per gerecht een label. Bestel je toch iets met “Niet serveren”, dan krijg je een melding en ziet de keuken het. Overleg bij twijfel altijd eerst met de gast en de keuken."
+        "body": "Elk gerecht krijgt een label voor deze stoel. Bij twijfel eerst overleggen met gast en keuken."
+      },
+      "alerts": {
+        "title": "Meldingen",
+        "body": "Bestelt iemand iets wat niet past, of stuurt de keuken een bord terug? Dan zie je het hier, met een rood getal."
       }
     },
     "kitchen": {
       "screen": {
         "title": "Het keukenscherm",
-        "body": "Bonnen staan per tafel en gang, de oudste eerst, met hoe lang ze al wachten. Gelijke borden staan samen op één regel."
+        "body": "Bonnen per tafel en gang, de oudste eerst, met wachttijd. Gelijke borden staan op één regel."
       },
       "ticket": {
-        "title": "Bonnen met een allergie",
-        "body": "Een bon met een allergie laat zien om welke gast en welke allergie het gaat, met dezelfde labels als in de bediening. Zie je “VERBINDING WEG” over het hele scherm, vertrouw dan niet op wat er staat en vraag het na bij de bediening."
+        "title": "Een bon met allergie",
+        "body": "Hier zie je voor welke gast en welke allergie. Staat er “VERBINDING WEG” over het scherm? Vertrouw het dan niet en vraag het na."
       },
       "override": {
         "title": "Toch goedkeuren",
-        "body": "Staat een bord op “Niet serveren” maar weet je zeker dat het klopt, bijvoorbeeld omdat je het hebt aangepast? Kies dan “Toch goedkeuren” en vul de reden in. Dat wordt vastgelegd, met je naam en tijd."
+        "body": "Weet je zeker dat een geblokkeerd bord klopt, bijvoorbeeld omdat je het aanpaste? Keur het goed met een reden. Dat wordt vastgelegd."
       }
     },
     "owner": {
       "import": {
-        "title": "Je menu inlezen",
-        "body": "Onder Menu > Receptuur > Menu importeren lees je je menukaart in, van foto’s of een PDF (bij een nieuwe zaak ook via Aan de slag). De allergenen zijn een voorstel: loop elk gerecht na onder Nalopen. Er wordt niets gepubliceerd zonder jou."
+        "title": "Menu inlezen",
+        "body": "Lees je menukaart in vanaf foto’s of een PDF. De allergenen zijn een voorstel: loop daarna alles na onder Nalopen."
       },
       "library": {
-        "title": "Ingrediënten en allergenen",
-        "body": "Onder Menu > Receptuur > Ingrediënten vult PlateGuard bij bekende ingrediënten de allergenen zelf in. Een nieuw ingrediënt blijft “onbekend” tot je het hebt gecontroleerd. Kijk op het etiket van jouw leverancier: merken verschillen."
+        "title": "Ingrediënten",
+        "body": "Bij bekende ingrediënten vult PlateGuard de allergenen zelf in. Nieuwe blijven “onbekend” tot jij ze controleert, met het etiket erbij."
       },
       "cards": {
         "title": "Kaarten",
-        "body": "Onder Menu > Kaarten maak je bijvoorbeeld ontbijt, lunch en diner, met tijden. Bediening en keuken zien alleen wat je publiceert; elke kaart publiceer je apart."
+        "body": "Maak kaarten zoals ontbijt, lunch en diner, met tijden. Bediening en keuken zien alleen wat je publiceert."
       },
       "staff": {
         "title": "Personeel",
-        "body": "Onder Restaurant & team > Personeel zet je je team erin met een pincode en een rol: bediening, keuken of beheer. De rol bepaalt wat iemand ziet, en welke rondleiding."
+        "body": "Geef je team een pincode en een rol. De rol bepaalt wat iemand ziet, en welke rondleiding."
       },
       "floor": {
         "title": "Plattegrond",
-        "body": "Onder Restaurant & team > Plattegrond teken je je tafels en stoelen zoals ze in de zaak staan. Dan tikt de bediening op de juiste stoel en weet de keuken precies voor wie een bord is."
+        "body": "Zet je tafels en stoelen neer zoals in de zaak, zodat de bediening de juiste stoel kiest."
       }
     }
   }

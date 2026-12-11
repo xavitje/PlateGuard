@@ -69,7 +69,8 @@ describe('Admin in the sidebar', () => {
     );
     expect(await screen.findByText('Menus screen')).toBeTruthy();
     const sidebar = (await screen.findAllByRole('navigation', { name: 'Main menu' }))[0]!;
-    const toggle = within(sidebar).getByRole('button', { name: 'Admin' });
+    // The Admin entry waits for the user's permissions, which can land after the screen.
+    const toggle = await within(sidebar).findByRole('button', { name: 'Admin' });
     const group = await within(sidebar).findByRole('link', { name: 'Menu' });
     expect(group.getAttribute('aria-current')).toBe('page');
     expect(within(sidebar).queryByRole('link', { name: 'Webhooks' })).toBeNull();

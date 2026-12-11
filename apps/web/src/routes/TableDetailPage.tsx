@@ -206,7 +206,7 @@ export function TableDetailPage() {
             ))}
           </div>
 
-          <section className="mb-3 rounded-[18px] bg-card px-3.5 py-1">
+          <section data-tour="allergies" className="mb-3 rounded-[18px] bg-card px-3.5 py-1">
             {current.length === 0 && (
               <div className="flex items-center justify-between gap-3 py-3">
                 <p className="text-sm text-soft">{t('tables:askAllergies')}</p>
@@ -272,7 +272,7 @@ export function TableDetailPage() {
                 </div>
               );
             })}
-            <div className="flex flex-wrap gap-1.5 pt-2.5 pb-3">
+            <div data-tour="quick-allergies" className="flex flex-wrap gap-1.5 pt-2.5 pb-3">
               {quick.map((c) => (
                 <QuickButton
                   key={c.key}
@@ -454,17 +454,19 @@ export function TableDetailPage() {
             ))}
           </section>
 
-          <DishPicker
-            title={t('tables:menuForSeat', { seat })}
-            dishes={dishes}
-            cards={menu.data.cards}
-            judged={current.length > 0}
-            verdictOf={(id) => verdicts.find((v) => v.dish.id === id)!.result}
-            guest={current}
-            onOrder={(dish, note, choices) =>
-              write.mutate({ kind: 'order', seat, dishId: dish.id, note, choices })
-            }
-          />
+          <div data-tour="menu">
+            <DishPicker
+              title={t('tables:menuForSeat', { seat })}
+              dishes={dishes}
+              cards={menu.data.cards}
+              judged={current.length > 0}
+              verdictOf={(id) => verdicts.find((v) => v.dish.id === id)!.result}
+              guest={current}
+              onOrder={(dish, note, choices) =>
+                write.mutate({ kind: 'order', seat, dishId: dish.id, note, choices })
+              }
+            />
+          </div>
           <p className="mx-1.5 mt-2 text-[12.5px] text-soft">{t('tables:menuGuidance')}</p>
           <IncidentReport
             label={label}

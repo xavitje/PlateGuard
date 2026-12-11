@@ -23,36 +23,38 @@ export function StaffPage() {
           <span className="font-mono text-ink select-all break-all">{signInLink}</span>
         </p>
       )}
-      <MasterDetail
-        items={rows.map((m) => ({
-          id: m.id,
-          name: m.name,
-          meta: (
-            <span className="text-[12.5px] font-normal text-soft">
-              {m.locked
-                ? t('admin:staff.locked')
-                : [...m.orgRoles, ...m.roles].map((r) => t(`admin:staff.roles.${r}`)).join(', ')}
-              {m.elsewhere.length > 0 &&
-                ` · ${t('admin:staff.alsoAt', { places: m.elsewhere.join(', ') })}`}
-            </span>
-          ),
-        }))}
-        selected={selected}
-        onSelect={setSelected}
-        onNew={() => setSelected('new')}
-        newLabel={t('admin:staff.new')}
-        detail={
-          selected ? (
-            <StaffForm
-              key={selected}
-              member={rows.find((m) => m.id === selected)}
-              onDone={(id) => setSelected(id)}
-            />
-          ) : (
-            <p className="text-soft">{t('admin:pick')}</p>
-          )
-        }
-      />
+      <div data-tour="staff">
+        <MasterDetail
+          items={rows.map((m) => ({
+            id: m.id,
+            name: m.name,
+            meta: (
+              <span className="text-[12.5px] font-normal text-soft">
+                {m.locked
+                  ? t('admin:staff.locked')
+                  : [...m.orgRoles, ...m.roles].map((r) => t(`admin:staff.roles.${r}`)).join(', ')}
+                {m.elsewhere.length > 0 &&
+                  ` · ${t('admin:staff.alsoAt', { places: m.elsewhere.join(', ') })}`}
+              </span>
+            ),
+          }))}
+          selected={selected}
+          onSelect={setSelected}
+          onNew={() => setSelected('new')}
+          newLabel={t('admin:staff.new')}
+          detail={
+            selected ? (
+              <StaffForm
+                key={selected}
+                member={rows.find((m) => m.id === selected)}
+                onDone={(id) => setSelected(id)}
+              />
+            ) : (
+              <p className="text-soft">{t('admin:pick')}</p>
+            )
+          }
+        />
+      </div>
     </>
   );
 }

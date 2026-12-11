@@ -16,69 +16,69 @@
     "general": {
       "what": {
         "title": "Welcome to PlateGuard",
-        "body": "PlateGuard checks every plate against the guest’s allergies and warns you when something is off. It is a tool: you and your colleagues decide, not the app."
+        "body": "PlateGuard checks every plate against the guest’s allergies and warns you when something is off. You and your colleagues decide, not the app."
       },
       "nav": {
         "title": "Finding your way",
-        "body": "On a phone the places sit in the bar at the bottom, on a laptop in the sidebar. Under Profile you pick your language and light or dark, switch user, and open this tour again."
+        "body": "Everything lives here. Under Profile you pick your language and light or dark, and start this tour again."
       },
       "outcomes": {
-        "title": "What the outcomes mean",
-        "body": "Every dish shows one of these labels. “None found” is grey and never means “safe”: it only means the recipe holds nothing known. With “Unknown” you always check by hand."
-      },
-      "alerts": {
-        "title": "Alerts",
-        "body": "When someone orders a dish that does not suit an allergy, or the kitchen sends a plate back, it shows up under Alerts, with a red count on the tab."
+        "title": "What the labels mean",
+        "body": "“None found” is grey and never means “safe”. With “Unknown” you always check yourself."
       }
     },
     "waiter": {
       "seat": {
-        "title": "Allergies per seat",
-        "body": "Open a table and tap a seat. Ask the guest about allergies and dietary needs and pick them from the list, for example coeliac disease or nut allergy. Not listed? Type it: the kitchen checks it by hand."
+        "title": "Pick a table",
+        "body": "Tap a table to open its seats. A coloured border means someone at the table has an allergy."
       },
       "info": {
-        "title": "What each allergy means",
-        "body": "Press and hold an allergy button, or tap the i button on a seat, to read what the allergy is and which dishes it hides in."
+        "title": "Allergies per seat",
+        "body": "Pick the seat and tap the guest’s allergies. Press and hold a button for an explanation. Not listed? Type it."
       },
       "order": {
         "title": "Ordering",
-        "body": "The menu for a seat shows a label per dish. If you still order something marked “Do not serve”, you get an alert and the kitchen sees it. When in doubt, talk to the guest and the kitchen first."
+        "body": "Every dish gets a label for this seat. When in doubt, talk to the guest and the kitchen first."
+      },
+      "alerts": {
+        "title": "Alerts",
+        "body": "When someone orders something that does not fit, or the kitchen sends a plate back, it shows up here with a red count."
       }
     },
     "kitchen": {
       "screen": {
         "title": "The kitchen display",
-        "body": "Tickets are grouped by table and course, oldest first, with how long they have waited. Identical plates share one line."
+        "body": "Tickets by table and course, oldest first, with waiting time. Identical plates share one line."
       },
       "ticket": {
-        "title": "Tickets with an allergy",
-        "body": "A ticket with an allergy shows which guest and which allergy, with the same labels as in service. If “CONNECTION LOST” fills the screen, do not trust what it shows and check with service."
+        "title": "A ticket with an allergy",
+        "body": "Here you see which guest and which allergy. If “CONNECTION LOST” fills the screen, do not trust it and check with service."
       },
       "override": {
         "title": "Approve anyway",
-        "body": "Is a plate marked “Do not serve” but you are sure it is right, for example because you adapted it? Choose “Approve anyway” and give the reason. It is recorded with your name and the time."
+        "body": "Sure a blocked plate is right, for example because you adapted it? Approve it with a reason. It is recorded."
       }
     },
     "owner": {
       "import": {
         "title": "Import your menu",
-        "body": "Under Menu > Recipes > Import menu you read in your menu from photos or a PDF (a new restaurant can also use Get started). The allergens are a suggestion: review every dish under Review. Nothing is published without you."
+        "body": "Read in your menu from photos or a PDF. The allergens are a suggestion: review everything under Review afterwards."
       },
       "library": {
-        "title": "Ingredients and allergens",
-        "body": "Under Menu > Recipes > Ingredients PlateGuard fills in the allergens itself for known ingredients. A new ingredient stays “unknown” until you have checked it. Look at your supplier’s label: brands differ."
+        "title": "Ingredients",
+        "body": "For known ingredients PlateGuard fills in the allergens itself. New ones stay “unknown” until you check them against the label."
       },
       "cards": {
         "title": "Menus",
-        "body": "Under Menu > Menus you make, for example, breakfast, lunch and dinner, with times. Service and kitchen only see what you publish; each menu is published on its own."
+        "body": "Make menus such as breakfast, lunch and dinner, with times. Service and kitchen only see what you publish."
       },
       "staff": {
         "title": "Staff",
-        "body": "Under Restaurant & team > Staff you add your team with a PIN and a role: service, kitchen or admin. The role decides what someone sees, and which tour they get."
+        "body": "Give your team a PIN and a role. The role decides what someone sees, and which tour they get."
       },
       "floor": {
         "title": "Floor plan",
-        "body": "Under Restaurant & team > Floor plan you draw your tables and seats as they stand in the room. Service then taps the right seat, and the kitchen knows exactly who a plate is for."
+        "body": "Place your tables and seats as they stand in the room, so service picks the right seat."
       }
     }
   }
