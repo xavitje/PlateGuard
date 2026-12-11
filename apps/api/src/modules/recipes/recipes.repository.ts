@@ -157,17 +157,11 @@ export class RecipesRepository {
       if (!row) return null;
       if (row.components.length > 0)
         return { deleted: false, usedIn: row.components.map((c) => c.component.name) };
-      const label = row.nameNl ?? row.name;
-      const customKey = normalizeLabel(label);
-      for (const a of await tx.guestAllergy.findMany({ where: { ingredientId: id } })) {
-        const clash = await tx.guestAllergy.findFirst({ where: { guestId: a.guestId, customKey } });
-        await (clash
-          ? tx.guestAllergy.delete({ where: { id: a.id } })
-          : tx.guestAllergy.update({
-              where: { id: a.id },
-              data: { ingredientId: null, customLabel: label, customKey },
-            }));
-      }
+      // Both names, so staff in either language can read it.
+      const label =
+        row.nameNl && row.nameNl !== row.name ? `${row.nameNl} / ${row.name}` : row.name;
+      // At every location: see migration 20261211000300.
+      await tx.$queryRaw`SELECT keep_guest_allergies_of_ingredient(${id}::uuid, ${label}, ${normalizeLabel(label)})`;
       await tx.ingredient.delete({ where: { id } });
       await audit(tx, ctx, {
         locationId: null,
