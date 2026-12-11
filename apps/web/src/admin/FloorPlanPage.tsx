@@ -119,6 +119,7 @@ function FloorCard({
   const removed = floor.tables.filter((tb) => !tb.active);
   return (
     <section
+      data-tour="floor"
       aria-label={floor.name}
       className="grid gap-4 rounded-[18px] bg-card p-4 shadow-card sm:p-5"
     >

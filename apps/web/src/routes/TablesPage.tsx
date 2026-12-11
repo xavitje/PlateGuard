@@ -106,6 +106,7 @@ function TableTile({
   return (
     <Link
       to={`/tables/${tb.label}`}
+      data-tour={tb.allergyGuests > 0 ? 'table-allergy' : 'table'}
       style={style}
       aria-label={t('tables:table', { label: tb.label })}
       className={`press grid gap-0.5 text-ink no-underline ${className} ${

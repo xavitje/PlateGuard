@@ -48,6 +48,7 @@ export function RecipesPage() {
           <button
             key={k}
             role="tab"
+            data-tour={`recipes-${k}`}
             aria-selected={tab === k}
             onClick={() => setTab(k)}
             className={segmentItem(tab === k)}

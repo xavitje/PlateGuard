@@ -10,6 +10,7 @@ import { segmentItem, segmentTrack } from '../components/segment';
 import { rememberLocale } from '../i18n';
 import { useClient, useMe, useSession } from '../service/ServiceProvider';
 import { workspaces, WORKSPACE_PATH } from '../shell/home';
+import { startTour } from '../shell/Tour';
 import { PageTitle } from '../shell/TabsLayout';
 import { applyTheme, storedTheme, THEMES, type Theme } from '../theme';
 
@@ -129,8 +130,8 @@ export function ProfilePage() {
         </>
       )}
 
-      <nav aria-label={t('tour:open')} className="mt-4 rounded-[18px] bg-card px-3.5">
-        <Link to="?tour" className={`${row} text-ink no-underline`}>
+      <section className="mt-4 rounded-[18px] bg-card px-3.5">
+        <button type="button" onClick={startTour} className={row}>
           <span className="grid">
             {t('tour:open')}
             <span className="text-[13px] text-soft">{t('tour:openHint')}</span>
@@ -138,8 +139,8 @@ export function ProfilePage() {
           <span aria-hidden className="text-soft">
             ›
           </span>
-        </Link>
-      </nav>
+        </button>
+      </section>
 
       <section className="mt-4 rounded-[18px] bg-card px-3.5">
         <button className={row} type="button" onClick={signOut}>

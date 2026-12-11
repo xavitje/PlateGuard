@@ -14,7 +14,6 @@ import { Avatar } from '../components/Avatar';
 import { useAlerts, useMe, useSession } from '../service/ServiceProvider';
 import { useAdminNav } from './adminSections';
 import { homeFor, workspaces } from './home';
-import { Tour } from './Tour';
 
 interface Place {
   to: string;
@@ -73,8 +72,8 @@ export function TabsLayout() {
         <PlatformBanner />
         <Outlet />
       </main>
-      <Tour />
       <nav
+        data-tour="nav"
         aria-label={t('common:mainNav')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[color-mix(in_srgb,var(--pg-mist)_82%,transparent)] pb-[max(env(safe-area-inset-bottom),10px)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"
       >
@@ -86,6 +85,7 @@ export function TabsLayout() {
             <li key={to}>
               <NavLink
                 to={to}
+                data-tour={to === '/alerts' ? 'alerts' : undefined}
                 className={({ isActive }) =>
                   `press relative grid min-h-[50px] justify-items-center gap-0.5 py-1 text-[11px] font-medium no-underline ${
                     isActive ? 'text-brand-ink' : 'text-soft'
@@ -138,6 +138,7 @@ function Sidebar({ places }: { places: Place[] }) {
       )}
 
       <nav
+        data-tour="nav"
         aria-label={t('common:mainNav')}
         className="grid min-h-0 flex-1 content-start gap-0.5 overflow-y-auto"
       >
@@ -145,7 +146,12 @@ function Sidebar({ places }: { places: Place[] }) {
           to === '/admin' ? (
             <AdminGroup key={to} label={label} pathname={pathname} />
           ) : (
-            <NavLink key={to} to={to} className={({ isActive }) => sideLink(isActive)}>
+            <NavLink
+              key={to}
+              to={to}
+              data-tour={to === '/alerts' ? 'alerts' : undefined}
+              className={({ isActive }) => sideLink(isActive)}
+            >
               <Icon width={20} height={20} className="shrink-0" />
               <span className="flex-1">{label}</span>
               {badge > 0 && (

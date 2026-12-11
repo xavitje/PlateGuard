@@ -9,7 +9,6 @@ import { Logo } from '../components/icons';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useKitchen, useKitchenAction, useSession } from '../service/ServiceProvider';
 import { PlatformBanner } from '../shell/TabsLayout';
-import { Tour } from '../shell/Tour';
 import { groupTickets } from './kitchen-groups';
 
 const REASONS = ['unsafe', 'missing', 'wrong'] as const;
@@ -98,7 +97,6 @@ export function KitchenPage() {
         <div className="px-3 pt-3 empty:hidden sm:px-6">
           <PlatformBanner />
         </div>
-        <Tour />
         <div className="grid md:min-h-dvh md:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-3 sm:px-6 md:col-span-2">
             <h1 className="flex items-center gap-2.5 text-[22px] font-semibold tracking-[-0.02em]">
@@ -292,7 +290,7 @@ function TicketList({
   const { t } = useTranslation();
   const { time, age } = useClock();
   return (
-    <div className="grid gap-3">
+    <div data-tour="tickets" className="grid gap-3">
       {groupTickets(tickets).map((g) => (
         <section key={`${g.table}-${g.course}`} className="grid min-w-0 gap-1.5">
           <h3 className="flex items-baseline justify-between gap-2 px-1 text-[15px] font-semibold">
@@ -419,6 +417,7 @@ function TicketCard({
 
   return (
     <section
+      data-tour="ticket"
       aria-label={ticket.dishName}
       className="m-3 mt-0 grid min-w-0 content-start gap-3.5 rounded-[18px] bg-card p-3.5 sm:p-[18px] md:m-0 md:rounded-none md:bg-transparent md:p-8 lg:px-10"
     >
@@ -650,7 +649,11 @@ function TicketCard({
               </button>
             )}
           {toCheck && ticket.overridable && can('plate.override') && (
-            <button className={`${grey} flex-none`} onClick={() => setApproving(true)}>
+            <button
+              data-tour="override"
+              className={`${grey} flex-none`}
+              onClick={() => setApproving(true)}
+            >
               {t('kitchen:override.approve')}
             </button>
           )}
