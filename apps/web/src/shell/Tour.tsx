@@ -1,7 +1,7 @@
 import type { FloorResponse } from '@plateguard/contracts';
 import type { Outcome, Permission } from '@plateguard/domain';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { primary } from '../admin/ui';
@@ -26,7 +26,7 @@ const PARTS = {
   ],
   waiter: [
     { id: 'seat', path: '/tables', target: ['table-allergy', 'table'] },
-    { id: 'info', path: 'table', target: ['allergies'] },
+    { id: 'info', path: 'table', target: ['quick-allergies', 'allergies'] },
     { id: 'order', path: 'table', target: ['menu'] },
     { id: 'alerts', path: '/alerts', target: ['alerts'] },
   ],
@@ -103,28 +103,45 @@ function findTarget(names: string[]): HTMLElement | null {
   return null;
 }
 
+interface Target {
+  rect: DOMRect | null;
+  /** Laptop: the card at the bottom right, because at the top it would hide the element. */
+  below: boolean;
+  /** Phone: the card right next to the element, in the free space above or below it. */
+  beside: CSSProperties | null;
+}
+
 /**
- * Follows the step's element: its box for the ring, and whether the card, at the top, would hide
- * it (then the card moves to the bottom). Screens load after navigating and pages scroll, so it
- * keeps looking.
+ * Follows the step's element: its box for the ring, and where the card goes so it does not hide
+ * it. Screens load after navigating and pages scroll, so it keeps looking.
  */
-function useTarget(names: string[]): { rect: DOMRect | null; below: boolean } {
-  const [state, setState] = useState<{ rect: DOMRect | null; below: boolean }>({
-    rect: null,
-    below: false,
-  });
+function useTarget(names: string[]): Target {
+  const [state, setState] = useState<Target>({ rect: null, below: false, beside: null });
   useEffect(() => {
     let scrolled = false;
     const update = () => {
       const el = findTarget(names);
       if (el && !scrolled) {
         scrolled = true;
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
       const rect = el ? el.getBoundingClientRect() : null;
       const card = document.getElementById('tour-card');
       let below = false;
-      if (rect && card) {
+      let beside: CSSProperties | null = null;
+      if (rect && card && window.innerWidth < 640) {
+        const h = window.innerHeight;
+        const gap = 12;
+        // Kept clear of the screen edges and the tab bar (about 90px) at the bottom.
+        const maxTop = h - card.offsetHeight - 96;
+        beside =
+          rect.top + rect.height / 2 < h / 2
+            ? { top: Math.max(8, Math.min(rect.bottom + gap, maxTop)), bottom: 'auto' }
+            : {
+                top: Math.max(8, Math.min(rect.top - gap - card.offsetHeight, maxTop)),
+                bottom: 'auto',
+              };
+      } else if (rect && card) {
         const c = card.getBoundingClientRect();
         const top = parseFloat(getComputedStyle(card).getPropertyValue('--tour-top')) || 8;
         below =
@@ -133,7 +150,7 @@ function useTarget(names: string[]): { rect: DOMRect | null; below: boolean } {
           rect.left < c.right &&
           rect.right > c.left;
       }
-      setState({ rect, below });
+      setState({ rect, below, beside });
     };
     update();
     const timer = setInterval(update, 200);
@@ -183,7 +200,7 @@ export function Tour() {
   useEffect(() => next.current?.focus({ preventScroll: true }), [open, index]);
   const steps = tourSteps(me?.locations[0]?.permissions ?? []);
   const step = steps[Math.min(index, steps.length - 1)]!;
-  const { rect, below } = useTarget(open ? step.target : NOTHING);
+  const { rect, below, beside } = useTarget(open ? step.target : NOTHING);
 
   if (!open || !me || !userId) return null;
   const last = index >= steps.length - 1;
@@ -213,6 +230,7 @@ export function Tour() {
       {rect && <Spotlight rect={rect} />}
       <div
         id="tour-card"
+        style={beside ?? undefined}
         role="dialog"
         aria-labelledby="tour-title"
         onKeyDown={(e) => e.key === 'Escape' && close()}

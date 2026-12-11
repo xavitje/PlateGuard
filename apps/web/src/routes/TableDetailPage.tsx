@@ -272,7 +272,7 @@ export function TableDetailPage() {
                 </div>
               );
             })}
-            <div className="flex flex-wrap gap-1.5 pt-2.5 pb-3">
+            <div data-tour="quick-allergies" className="flex flex-wrap gap-1.5 pt-2.5 pb-3">
               {quick.map((c) => (
                 <QuickButton
                   key={c.key}
