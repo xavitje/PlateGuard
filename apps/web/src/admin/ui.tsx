@@ -253,6 +253,17 @@ export function MasterDetail({
   );
 }
 
+/** A list or page that did not load: not a save, so never says "not saved". */
+export function LoadError({ error }: { error: unknown }) {
+  const { t } = useTranslation();
+  if (!error) return null;
+  return (
+    <p role="alert" className="text-[14px] font-medium text-red">
+      {t('common:loadError')}
+    </p>
+  );
+}
+
 /** The error code of a failed save, as a sentence. */
 export function SaveError({ error }: { error: unknown }) {
   const { t } = useTranslation();

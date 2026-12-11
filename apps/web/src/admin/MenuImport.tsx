@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AdminClient } from '../api/client';
+import { Upload } from '../components/icons';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { useAllergens } from './hooks';
 import { button, primary, SaveError } from './ui';
@@ -133,13 +134,21 @@ export function MenuImport() {
     <div className="grid max-w-3xl gap-4">
       <p className="text-soft">{t('admin:import.intro')}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <input
-          type="file"
-          multiple
-          aria-label={t('admin:import.files')}
-          accept="image/jpeg,image/png,image/webp,application/pdf"
-          onChange={(e) => setFiles([...(e.target.files ?? [])])}
-        />
+        <label className={`${button} inline-flex cursor-pointer items-center gap-2`}>
+          <Upload width={18} height={18} />
+          {t('admin:import.choose')}
+          <input
+            type="file"
+            multiple
+            aria-label={t('admin:import.files')}
+            accept="image/jpeg,image/png,image/webp,application/pdf"
+            className="sr-only"
+            onChange={(e) => setFiles([...(e.target.files ?? [])])}
+          />
+        </label>
+        <span className="min-w-0 truncate text-[13.5px] text-soft">
+          {files.length === 0 ? t('admin:import.noFiles') : files.map((f) => f.name).join(', ')}
+        </span>
         <button
           className={primary}
           disabled={files.length === 0 || read.isPending}

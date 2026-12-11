@@ -541,6 +541,8 @@
   "import": {
     "intro": "Upload photos or a PDF of your current menu. PlateGuard reads the dishes, their parts and likely ingredients. You check everything before it is saved.",
     "files": "Menu photos or PDF",
+    "choose": "Choose files",
+    "noFiles": "No file chosen yet",
     "read": "Read menu",
     "reading": "Reading… this can take a minute",
     "tooLarge": "These files are too big together. Use fewer photos or a smaller PDF (at most about 3 MB).",

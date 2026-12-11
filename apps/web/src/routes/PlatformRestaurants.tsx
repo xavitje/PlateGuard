@@ -5,7 +5,16 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useSession } from '../service/ServiceProvider';
-import { Field, input, MasterDetail, primary, primarySoft, SaveError, button } from '../admin/ui';
+import {
+  Field,
+  input,
+  MasterDetail,
+  primary,
+  primarySoft,
+  SaveError,
+  LoadError,
+  button,
+} from '../admin/ui';
 import { platformApi } from '../api/platform';
 
 const RESTAURANTS = ['platform', 'restaurants'];
@@ -22,7 +31,7 @@ export function PlatformRestaurants() {
   return (
     <>
       <h2 className="mb-3 text-[22px] font-bold tracking-[-0.02em]">{t('platform:restaurants')}</h2>
-      {list.isError && <SaveError error={list.error} />}
+      <LoadError error={list.error} />
       <MasterDetail
         items={rows.map((r) => ({
           id: r.id,
@@ -242,7 +251,7 @@ function LocationPeople({ location }: { location: PlatformRestaurant['locations'
         </p>
       </div>
       <h5 className="text-[13.5px] font-medium text-soft">{t('platform:people')}</h5>
-      <SaveError error={staff.error} />
+      <LoadError error={staff.error} />
       <ul className="grid gap-2">
         {(staff.data ?? []).map((m) => (
           <Person key={m.id} locationId={location.id} member={m} onSaved={saved} />

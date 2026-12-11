@@ -541,6 +541,8 @@
   "import": {
     "intro": "Upload foto's of een PDF van je huidige menukaart. PlateGuard leest de gerechten, hun onderdelen en waarschijnlijke ingrediënten. Jij controleert alles voordat het wordt opgeslagen.",
     "files": "Foto's of PDF van de menukaart",
+    "choose": "Bestanden kiezen",
+    "noFiles": "Nog geen bestand gekozen",
     "read": "Menu inlezen",
     "reading": "Bezig met lezen… dit kan een minuut duren",
     "tooLarge": "Deze bestanden zijn samen te groot. Gebruik minder foto's of een kleinere PDF (maximaal ongeveer 3 MB).",

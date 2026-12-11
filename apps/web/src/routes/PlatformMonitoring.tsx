@@ -2,7 +2,7 @@ import type { MonitoringDay } from '@plateguard/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SaveError } from '../admin/ui';
+import { LoadError } from '../admin/ui';
 import { platformApi } from '../api/platform';
 import { Tile } from './PlatformStats';
 
@@ -10,7 +10,7 @@ import { Tile } from './PlatformStats';
 export function PlatformMonitoring() {
   const { t, i18n } = useTranslation();
   const q = useQuery({ queryKey: ['platform', 'monitoring'], queryFn: platformApi.monitoring });
-  if (q.isError) return <SaveError error={q.error} />;
+  if (q.isError) return <LoadError error={q.error} />;
   const m = q.data;
   if (!m) return null;
   const sum = (days: MonitoringDay[], k: keyof Omit<MonitoringDay, 'day'>) =>
