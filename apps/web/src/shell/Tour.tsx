@@ -159,13 +159,16 @@ function useTarget(names: string[]): Target {
   return state;
 }
 
-/** A ring around the step's element. It never catches a click. */
+/**
+ * A ring around the step's element, in the brand's saffron (design-tokens signal) so it stands out
+ * against the green. It never catches a click.
+ */
 function Spotlight({ rect }: { rect: DOMRect }) {
   const pad = 6;
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed z-40 rounded-[14px] shadow-[0_0_0_3px_var(--pg-brand),0_0_0_9px_color-mix(in_srgb,var(--pg-brand)_25%,transparent)] transition-all duration-200 motion-safe:animate-pulse"
+      className="pointer-events-none fixed z-40 rounded-[14px] shadow-[0_0_0_4px_#e3a83b,0_0_0_10px_rgba(227,168,59,0.35),0_0_28px_10px_rgba(227,168,59,0.45)] transition-all duration-200 motion-safe:animate-pulse"
       style={{
         top: rect.top - pad,
         left: rect.left - pad,
