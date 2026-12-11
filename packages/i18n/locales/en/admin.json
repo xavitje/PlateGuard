@@ -63,7 +63,8 @@
       "ingredients": "Ingredients",
       "components": "Components",
       "dishes": "Dishes",
-      "import": "Import menu"
+      "import": "Import menu",
+      "review": "Review"
     }
   },
   "ingredients": {
@@ -553,7 +554,8 @@
     "may": "may contain",
     "save": "{count, plural, one {Add # dish to the draft} other {Add # dishes to the draft}}",
     "cancel": "Discard",
-    "done": "{count, plural, one {# dish added to the menu draft.} other {# dishes added to the menu draft.}} Check the new ingredients under Ingredients before you publish."
+    "done": "{count, plural, one {# dish added to the menu draft.} other {# dishes added to the menu draft.}} Now go through them quickly, dish by dish.",
+    "review": "Review now"
   },
   "restaurant": {
     "intro": "What the restaurant is called, where it is and what it looks like. Guests see the name on the menu.",
@@ -660,5 +662,22 @@
     "add": "Add to the list",
     "remove": "Remove {name} from the list",
     "saved": "Saved. Waiters see it the next time the app loads."
+  },
+  "review": {
+    "intro": "Dish by dish: check that the ingredients and allergens are right. \"Correct, next\" marks every ingredient of this dish as checked. What you skip stays \"unknown\" for allergy guests.",
+    "progress": "{at} of {total}",
+    "checked": "checked",
+    "edit": "Edit",
+    "replace": "Replace {name} with another ingredient",
+    "replacePick": "Replace with…",
+    "library": "The library expects an allergen here that is missing. Edit the ingredient or confirm the label.",
+    "shared": "An ingredient or part used in more dishes changes in all of them.",
+    "confirm": "{count, plural, one {Correct, confirm # ingredient} other {Correct, confirm # ingredients}}",
+    "next": "Next",
+    "skip": "Skip",
+    "back": "Previous",
+    "done": "Done: every dish has been reviewed. Skipped dishes are here again next time.",
+    "nothing": "Nothing to review: every ingredient is checked.",
+    "stuck": "{count, plural, one {Fix the red ingredient first, or skip this dish.} other {Fix the # red ingredients first, or skip this dish.}}"
   }
 }
