@@ -64,13 +64,27 @@ export const Plus = (p: SVGProps<SVGSVGElement>) => (
 );
 
 export function Logo({ size = 32 }: { size?: number }) {
+  // The app icon from the brand book: shield with an empty plate, fork and knife, on forest green.
   return (
-    <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-      <rect width="44" height="44" rx="12" fill="#2f5bff" />
-      <circle cx="22" cy="22" r="11.5" fill="none" stroke="#fff" strokeWidth="3.6" />
-      <circle cx="22" cy="22" r="4.2" fill="#fff" />
-      <circle cx="31.5" cy="12.5" r="5.2" fill="#2f5bff" />
-      <circle cx="31.5" cy="12.5" r="3.4" fill="#ffd34d" />
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="11" fill="#1e4d3b" />
+      <g transform="translate(6.5 6) scale(.73)">
+        <path
+          d="M24 3.5 40 9.3v12.9c0 10-6.6 18-16 22.3C14.6 40.2 8 32.2 8 22.2V9.3Z"
+          fill="#f5f0e6"
+        />
+        <circle cx="24" cy="22" r="6.8" fill="#1e4d3b" />
+        <path
+          d="M12.6 13.6v5.4M14.6 13.6v16.6M16.6 13.6v5.4M12.6 19c0 1.6 .9 2.4 2 2.4s2-.8 2-2.4"
+          fill="none"
+          stroke="#1e4d3b"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M32.2 13.4c2 .9 2.9 3.6 2.9 7.6v1.2h-2.9Z" fill="#1e4d3b" />
+        <rect x="32.2" y="21.4" width="1.7" height="8.8" rx=".85" fill="#1e4d3b" />
+      </g>
     </svg>
   );
 }

@@ -1,14 +1,14 @@
 /** The same values as tokens.css, for places that need them in code (PWA manifest, canvas, PDF). */
 export const colors = {
-  brand: '#2f5bff',
-  brandSoft: '#eaf0ff',
-  ink: '#0f1115',
-  mist: '#f4f5f7',
-  line: '#e6e8ec',
-  signal: '#ffd34d',
+  brand: '#1e4d3b',
+  brandSoft: '#dfe9e2',
+  ink: '#13201b',
+  mist: '#f5f0e6',
+  line: '#e2dccf',
+  signal: '#e3a83b',
   red: '#e5484d',
   amber: '#f5a524',
-  kitchenBg: '#111317',
+  kitchenBg: '#111a16',
 } as const;
 
 export const outcomeColors = {
@@ -22,4 +22,4 @@ export const outcomeColors = {
 
 export const radius = { sm: 9, md: 14, lg: 20 } as const;
 export const targetMin = { app: 44, kitchen: 64 } as const;
-export const fontStack = "'Geist', 'Inter', system-ui, -apple-system, sans-serif";
+export const fontStack = "'Inter', system-ui, -apple-system, sans-serif";

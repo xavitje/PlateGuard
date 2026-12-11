@@ -1,23 +1,23 @@
 /*
- * PlateGuard house style v3 ("modern"): calm, fast, friendly. One clear blue, soft surfaces,
- * outcomes you read in half a second. Never green: "no allergen found" is neutral, not "safe".
+ * PlateGuard house style v4 (brand book): forest green and saffron on cream. Calm, warm surfaces,
+ * outcomes you read in half a second. Brand green is never an outcome: "no allergen found" is neutral grey, not "safe".
  * Unknown is always hatched so it never reads as "none found".
  */
 :root {
   color-scheme: light dark;
 
-  --pg-brand: #2f5bff;
-  --pg-brand-ink: light-dark(#2f5bff, #8aa3ff);
-  --pg-brand-soft: light-dark(#eaf0ff, #1b2550);
-  --pg-signal: #ffd34d; /* only the light in the app icon */
+  --pg-brand: #1e4d3b;
+  --pg-brand-ink: light-dark(#1e4d3b, #8cc7a6);
+  --pg-brand-soft: light-dark(#dfe9e2, #1f3a2f);
+  --pg-signal: #e3a83b; /* saffron: brand accent only, never an outcome */
 
-  --pg-bg: light-dark(#ffffff, #0d0e11);
-  --pg-mist: light-dark(#f4f5f7, #15171c);
-  --pg-card: light-dark(#ffffff, #1a1d23);
-  --pg-raised: light-dark(#ffffff, #2e333d); /* the chosen option in a segmented control */
-  --pg-ink: light-dark(#0f1115, #f2f3f5);
-  --pg-soft: light-dark(#5b616e, #9aa1ad);
-  --pg-line: light-dark(#e6e8ec, #2a2e36);
+  --pg-bg: light-dark(#ffffff, #0e1612);
+  --pg-mist: light-dark(#f5f0e6, #13201b);
+  --pg-card: light-dark(#ffffff, #1b2b24);
+  --pg-raised: light-dark(#ffffff, #2f4238); /* the chosen option in a segmented control */
+  --pg-ink: light-dark(#13201b, #f5f0e6);
+  --pg-soft: light-dark(#5d6660, #a9b3ad);
+  --pg-line: light-dark(#e2dccf, #2c3d35);
 
   --pg-red: #e5484d;
   --pg-amber: #f5a524;
@@ -38,7 +38,7 @@
   --pg-out-none-bg: light-dark(#f1f2f5, #2a2e36);
   --pg-out-none: light-dark(#3d434f, #cfd3da);
 
-  --pg-font: 'Geist', 'Inter', system-ui, -apple-system, sans-serif;
+  --pg-font: 'Inter', system-ui, -apple-system, sans-serif;
   --pg-radius-sm: 9px; /* segments, tags */
   --pg-radius-md: 14px; /* buttons, cards in the app */
   --pg-radius-lg: 20px; /* panels */
@@ -60,9 +60,9 @@
 
 /* The kitchen display follows the app's light or dark choice, with deeper layers and bigger targets. */
 [data-theme='kitchen'] {
-  --pg-mist: light-dark(#eef0f3, #0b0c0f);
-  --pg-bg: light-dark(#ffffff, #111317);
-  --pg-card: light-dark(#f4f5f7, #1a1d23);
+  --pg-mist: light-dark(#eee8dc, #0b120f);
+  --pg-bg: light-dark(#ffffff, #111a16);
+  --pg-card: light-dark(#f5f0e6, #1b2b24);
   --pg-ok-bg: light-dark(#e3f1e6, #1f2b22);
   --pg-target-min: var(--pg-target-kitchen);
 }

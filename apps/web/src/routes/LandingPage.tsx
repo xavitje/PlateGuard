@@ -34,10 +34,12 @@ export function LandingPage() {
       <header className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-[19px] font-semibold tracking-[-0.03em] text-ink no-underline"
+          className="flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.035em] text-ink no-underline"
         >
           <Logo size={30} />
-          PlateGuard
+          <span>
+            Plate<span className="text-brand-ink">Guard</span>
+          </span>
         </Link>
         <nav className="ml-auto flex items-center gap-x-5 gap-y-2 text-[14.5px]">
           <a href="#how" className="hidden text-soft no-underline hover:text-ink sm:inline">
