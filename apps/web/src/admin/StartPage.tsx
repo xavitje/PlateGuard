@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useMe } from '../service/ServiceProvider';
 import { PageHeader } from '../shell/TabsLayout';
 import { useAdmin, useAllergenCard } from './hooks';
@@ -14,6 +14,7 @@ import { button, primary } from './ui';
  */
 export function StartPage() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const dishes = useAdmin('dishes').data;
   const draft = useAdmin('menuDraft').data;
   const slug = useMe().data?.locations[0]?.slug;
@@ -44,7 +45,7 @@ export function StartPage() {
         ) : (
           <>
             <p className="mb-3 text-[14.5px] text-soft">{t('admin:start.step1Text')}</p>
-            <MenuImport />
+            <MenuImport onReview={() => navigate('/admin/recipes?tab=review')} />
           </>
         )}
       </Step>

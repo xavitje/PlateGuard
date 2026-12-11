@@ -63,7 +63,8 @@
       "ingredients": "Ingrediënten",
       "components": "Componenten",
       "dishes": "Gerechten",
-      "import": "Menu importeren"
+      "import": "Menu importeren",
+      "review": "Nalopen"
     }
   },
   "ingredients": {
@@ -553,7 +554,8 @@
     "may": "kan bevatten",
     "save": "{count, plural, one {# gerecht aan het concept toevoegen} other {# gerechten aan het concept toevoegen}}",
     "cancel": "Weggooien",
-    "done": "{count, plural, one {# gerecht toegevoegd aan het menuconcept.} other {# gerechten toegevoegd aan het menuconcept.}} Controleer de nieuwe ingrediënten onder Ingrediënten voordat je publiceert."
+    "done": "{count, plural, one {# gerecht toegevoegd aan het menuconcept.} other {# gerechten toegevoegd aan het menuconcept.}} Loop ze nu snel na, gerecht voor gerecht.",
+    "review": "Nu nalopen"
   },
   "restaurant": {
     "intro": "Hoe het restaurant heet, waar het zit en hoe het eruitziet. Gasten zien de naam op de menukaart.",
@@ -660,5 +662,22 @@
     "add": "Toevoegen aan de lijst",
     "remove": "{name} uit de lijst halen",
     "saved": "Opgeslagen. De bediening ziet het bij de volgende keer laden."
+  },
+  "review": {
+    "intro": "Gerecht voor gerecht: kijk of de ingrediënten en allergenen kloppen. \"Klopt, volgende\" markeert alle ingrediënten van dit gerecht als gecontroleerd. Wat je overslaat, blijft \"onbekend\" voor allergiegasten.",
+    "progress": "{at} van {total}",
+    "checked": "gecontroleerd",
+    "edit": "Aanpassen",
+    "replace": "{name} vervangen door een ander ingrediënt",
+    "replacePick": "Vervangen door…",
+    "library": "De bibliotheek verwacht hier een allergeen dat ontbreekt. Pas het ingrediënt aan of bevestig het etiket.",
+    "shared": "Een ingrediënt of onderdeel dat in meer gerechten zit, verandert in al die gerechten.",
+    "confirm": "{count, plural, one {Klopt, # ingrediënt bevestigen} other {Klopt, # ingrediënten bevestigen}}",
+    "next": "Volgende",
+    "skip": "Overslaan",
+    "back": "Vorige",
+    "done": "Klaar: alle gerechten zijn nagelopen. Overgeslagen gerechten vind je hier de volgende keer terug.",
+    "nothing": "Er is niets na te lopen: alle ingrediënten zijn gecontroleerd.",
+    "stuck": "{count, plural, one {Los eerst het rode ingrediënt op, of sla dit gerecht over.} other {Los eerst de # rode ingrediënten op, of sla dit gerecht over.}}"
   }
 }

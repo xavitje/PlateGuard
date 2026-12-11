@@ -25,16 +25,19 @@ import {
   vague,
 } from './ui';
 import { MenuImport } from './MenuImport';
+import { MenuReview } from './MenuReview';
 import { PageHeader } from '../shell/TabsLayout';
 import { segmentItem, segmentTrack } from '../components/segment';
 
-const TABS = ['ingredients', 'components', 'dishes', 'import'] as const;
+const TABS = ['ingredients', 'components', 'dishes', 'import', 'review'] as const;
 type Tab = (typeof TABS)[number];
 
 /** The recipe database: ingredients, the components made from them, and the dishes. */
 export function RecipesPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('ingredients');
+  // ?tab=review: straight to reviewing after a menu import on the start page.
+  const asked = new URLSearchParams(window.location.search).get('tab') as Tab;
+  const [tab, setTab] = useState<Tab>(TABS.includes(asked) ? asked : 'ingredients');
   return (
     <>
       <PageHeader title={t('admin:nav.recipes')} description={t('admin:recipes.intro')} />
@@ -54,7 +57,8 @@ export function RecipesPage() {
       {tab === 'ingredients' && <Ingredients />}
       {tab === 'components' && <Components />}
       {tab === 'dishes' && <Dishes />}
-      {tab === 'import' && <MenuImport />}
+      {tab === 'import' && <MenuImport onReview={() => setTab('review')} />}
+      {tab === 'review' && <MenuReview />}
     </>
   );
 }
@@ -174,7 +178,7 @@ function Ingredients() {
   );
 }
 
-function IngredientForm({
+export function IngredientForm({
   row,
   onSaved,
   onDeleted,

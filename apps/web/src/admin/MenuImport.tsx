@@ -93,7 +93,7 @@ const euro = (cents: number) =>
   (cents / 100).toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' });
 
 /** Beheer > Receptuur > Menu importeren: photo or PDF in, checked dishes out as a draft. */
-export function MenuImport() {
+export function MenuImport({ onReview }: { onReview: () => void }) {
   const { t, i18n } = useTranslation();
   const client = useClient();
   const loc = useLocationId();
@@ -163,9 +163,12 @@ export function MenuImport() {
         <SaveError error={read.error} />
       )}
       {save.isSuccess && !dishes && (
-        <p className="rounded-lg bg-green/10 p-3 text-[13.5px]">
-          {t('admin:import.done', { count: save.data })}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-green/10 p-3 text-[13.5px]">
+          <p>{t('admin:import.done', { count: save.data })}</p>
+          <button className={primary} onClick={onReview}>
+            {t('admin:import.review')}
+          </button>
+        </div>
       )}
       {dishes && (
         <>
