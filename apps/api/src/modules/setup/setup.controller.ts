@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req } from '@nestjs/common';
 import {
+  CloseRestaurantZ,
   FloorInputZ,
   FloorLayoutZ,
   FloorOrderZ,
@@ -9,6 +10,7 @@ import {
   StaffLinkZ,
   StaffPinZ,
   TableInputZ,
+  type CloseRestaurant,
   type FloorInput,
   type FloorLayout,
   type LocationProfile,
@@ -228,5 +230,17 @@ export class LocationsController {
     @Body(new ZodPipe(LocationProfileZ)) body: LocationProfile,
   ) {
     return this.locations.update(ctx, req.location!, id, body);
+  }
+
+  /** Stops the restaurant, all locations. Only an owner (org.billing): it ends the account. */
+  @Post('close')
+  @HttpCode(204)
+  @RequirePermission('org.billing')
+  close(
+    @Tenant() ctx: TenantContext,
+    @Req() req: AuthedRequest,
+    @Body(new ZodPipe(CloseRestaurantZ)) body: CloseRestaurant,
+  ) {
+    return this.locations.close(ctx, req.location!, body);
   }
 }

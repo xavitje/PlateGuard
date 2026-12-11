@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   maxLocations,
+  type CloseRestaurant,
   type LocationProfile,
   type NewLocation,
   type OrgLocationsResponse,
@@ -14,6 +15,7 @@ import { randomUUID } from 'node:crypto';
 import { AuthRepository } from '../auth/auth.repository.js';
 import { slugify } from '../auth/auth.service.js';
 import type { TenantContext } from '../auth/permissions.js';
+import { ClosureRepository, sameName } from './closure.repository.js';
 import { LocationsRepository } from './locations.repository.js';
 import { ProfileRepository } from './profile.repository.js';
 
@@ -29,11 +31,13 @@ export class LocationsService {
     private readonly repo: LocationsRepository,
     private readonly profiles: ProfileRepository,
     private readonly auth: AuthRepository,
+    private readonly closure: ClosureRepository,
   ) {}
 
   async list(ctx: TenantContext, location: Location): Promise<OrgLocationsResponse> {
-    const plan = await this.repo.plan(location.organizationId);
+    const { name, plan } = await this.repo.org(location.organizationId);
     return {
+      organization: name,
       plan,
       maxLocations: maxLocations(plan),
       locations: await this.repo.list(await this.orgContext(ctx, location)),
@@ -46,7 +50,7 @@ export class LocationsService {
     input: NewLocation,
   ): Promise<OrgLocationsResponse> {
     const org = await this.orgContext(ctx, location);
-    const max = maxLocations(await this.repo.plan(location.organizationId));
+    const max = maxLocations((await this.repo.org(location.organizationId)).plan);
     if (max !== null && org.locationIds.length >= max)
       throw new ConflictException({ code: 'PLAN_LOCATION_LIMIT', details: { max } });
     const copyMenuFrom = input.copyMenuFrom ?? null;
@@ -77,6 +81,23 @@ export class LocationsService {
     if (!org.locationIds.includes(id)) throw new NotFoundException({ code: 'LOCATION_NOT_FOUND' });
     await this.profiles.save(org, id, profile);
     return this.list(ctx, location);
+  }
+
+  /**
+   * The owner stops the whole restaurant, every location, with its name typed again. Everyone
+   * is signed out at once; see ClosureRepository for what is kept and for how long.
+   */
+  async close(ctx: TenantContext, location: Location, input: CloseRestaurant): Promise<void> {
+    const name = await this.closure.openName(location.organizationId);
+    if (!name) throw new NotFoundException({ code: 'RESTAURANT_NOT_FOUND' });
+    if (!sameName(input.name, name)) throw new BadRequestException({ code: 'NAME_MISMATCH' });
+    await this.repo.closed(ctx, location.id);
+    await this.closure.close(location.organizationId);
+  }
+
+  /** Wipes the personal data of restaurants stopped long enough ago (daily cron). */
+  purgeClosed(): Promise<number> {
+    return this.closure.purge();
   }
 
   private async orgContext(ctx: TenantContext, location: Location): Promise<TenantContext> {

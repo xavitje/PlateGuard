@@ -149,6 +149,10 @@ model Organization {
   /// The terms and data processing agreement the owner accepted at sign-up, and when.
   termsVersion    String?   @map("terms_version")
   termsAcceptedAt DateTime? @map("terms_accepted_at")
+  /// Stopped by the owner or removed by platform admin: nobody signs in, the guest menu is gone.
+  /// Personal data is wiped CLOSED_KEEP_DAYS later (purgedAt); the allergy history stays.
+  closedAt        DateTime? @map("closed_at")
+  purgedAt        DateTime? @map("purged_at")
 
   locations   Location[]
   roles       RoleAssignment[]
@@ -491,6 +495,8 @@ model Dish {
   subcategory String?
   priceCents  Int?     @map("price_cents")
   kind        DishKind @default(MENU)
+  /// Deleted from Receptuur. Kept so orders, visits and incidents still name it.
+  deletedAt   DateTime? @map("deleted_at")
 
   location     Location          @relation(fields: [locationId], references: [id])
   components   DishComponent[]

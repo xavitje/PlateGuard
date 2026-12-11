@@ -337,7 +337,27 @@ export interface PlatformRestaurant {
   plates30: number;
   /** The last plate, at any location; null before the first. */
   lastActivity: string | null;
+  /** Stopped or removed: nobody can use it. Personal data goes CLOSED_KEEP_DAYS later (purgedAt). */
+  closedAt: string | null;
+  purgedAt: string | null;
 }
+
+/**
+ * Days a stopped restaurant keeps its data before the staff's personal data is wiped. At least
+ * 30: the EU Data Act wants data retrievable for 30 days after a SaaS contract ends.
+ */
+export const CLOSED_KEEP_DAYS = 30;
+
+/**
+ * POST /locations/:id/admin/locations/close (owner) and /platform/restaurants/:id/close: the
+ * restaurant's name typed again. The platform admin also gives a fresh authenticator code.
+ */
+export const CloseRestaurantZ = z.strictObject({ name: z.string().trim().min(1).max(200) });
+export type CloseRestaurant = z.infer<typeof CloseRestaurantZ>;
+export const PlatformCloseRestaurantZ = CloseRestaurantZ.extend({
+  code: z.string().regex(/^\d{6}$/),
+});
+export type PlatformCloseRestaurant = z.infer<typeof PlatformCloseRestaurantZ>;
 
 /** One week (starting Monday, UTC) of activity across all restaurants. */
 export interface PlatformWeek {

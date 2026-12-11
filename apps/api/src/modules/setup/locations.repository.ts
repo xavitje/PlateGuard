@@ -14,11 +14,23 @@ import { addStarterPlan } from './starter-plan.js';
 export class LocationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  plan(organizationId: string): Promise<string> {
-    return this.prisma
-      .system()
-      .organization.findUniqueOrThrow({ where: { id: organizationId }, select: { plan: true } })
-      .then((o) => o.plan);
+  org(organizationId: string): Promise<{ name: string; plan: string }> {
+    return this.prisma.system().organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { name: true, plan: true },
+    });
+  }
+
+  /** In the restaurant's own audit trail, with who stopped it. */
+  closed(ctx: TenantContext, locationId: string): Promise<void> {
+    return this.prisma.forTenant(ctx, (tx) =>
+      audit(tx, ctx, {
+        locationId,
+        type: 'organization.closed',
+        entity: 'organization',
+        entityId: ctx.organizationId,
+      }),
+    );
   }
 
   list(ctx: TenantContext): Promise<OrgLocation[]> {
@@ -96,7 +108,7 @@ export class LocationsRepository {
 async function copyMenu(tx: Tx, from: string, to: string): Promise<number> {
   const [dishes, menus] = await Promise.all([
     tx.dish.findMany({
-      where: { locationId: from },
+      where: { locationId: from, deletedAt: null },
       include: { components: true, translations: true },
     }),
     tx.menu.findMany({ where: { locationId: from }, include: { items: true } }),

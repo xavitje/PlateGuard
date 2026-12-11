@@ -370,6 +370,8 @@ export interface OrgLocation {
 }
 
 export interface OrgLocationsResponse {
+  /** The restaurant (organization) name, typed again to stop the restaurant. */
+  organization: string;
   plan: string;
   /** null = no limit on this plan. */
   maxLocations: number | null;

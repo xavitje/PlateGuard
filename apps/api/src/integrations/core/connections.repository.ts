@@ -33,6 +33,11 @@ export class ConnectionsRepository {
       where: { id: connectionId, ...(provider ? { provider } : {}) },
     });
     if (!row) return null;
+    // A stopped restaurant takes no more POS messages.
+    const open = await this.prisma.system().organization.count({
+      where: { id: row.organizationId, closedAt: null },
+    });
+    if (!open) return null;
     return {
       organizationId: row.organizationId,
       active: row.status === 'ACTIVE',

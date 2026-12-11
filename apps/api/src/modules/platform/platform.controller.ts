@@ -13,10 +13,12 @@ import {
   PlatformLoginZ,
   PlatformResetZ,
   type PlatformReset,
+  PlatformCloseRestaurantZ,
   PlatformNewRestaurantZ,
   PlatformPlanZ,
   StaffInputZ,
   StaffPinZ,
+  type PlatformCloseRestaurant,
   type PlatformLogin,
   type PlatformMe,
   type StaffInput,
@@ -96,6 +98,24 @@ export class PlatformRestaurantsController {
     @Body(new ZodPipe(PlatformPlanZ)) body: z.infer<typeof PlatformPlanZ>,
   ) {
     return this.restaurants.setPlan(admin.email, id, body.plan);
+  }
+
+  /** Removes a restaurant: its name typed again and a fresh authenticator code. */
+  @Post('restaurants/:id/close')
+  @HttpCode(200)
+  close(
+    @CurrentPlatformAdmin() admin: Admin,
+    @Param('id', uuid) id: string,
+    @Body(new ZodPipe(PlatformCloseRestaurantZ)) body: PlatformCloseRestaurant,
+  ) {
+    return this.restaurants.close(admin, id, body);
+  }
+
+  /** Undoes a removal, until the personal data is wiped. */
+  @Post('restaurants/:id/reopen')
+  @HttpCode(200)
+  reopen(@CurrentPlatformAdmin() admin: Admin, @Param('id', uuid) id: string) {
+    return this.restaurants.reopen(admin.email, id);
   }
 
   /** Opens the restaurant as its owner, for this admin, for two hours. */

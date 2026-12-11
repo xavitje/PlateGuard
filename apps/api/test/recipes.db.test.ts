@@ -443,4 +443,31 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       response: { code: 'INGREDIENT_NOT_FOUND' },
     });
   });
+  it('deletes a dish from Receptuur and the drafts; the published card and orders keep it', async () => {
+    expect(await db.menuItem.count({ where: { dishId: soupId } })).toBe(1);
+    const plate = await db.plateOrder.findFirstOrThrow({ where: { dishId: soupId } });
+    await recipes.deleteDish(ctx, loc, soupId);
+    expect((await recipes.dishes(ctx, loc)).some((d) => d.id === soupId)).toBe(false);
+    expect(await db.menuItem.count({ where: { dishId: soupId } })).toBe(0);
+    // Service keeps the published card until the next publish; the order still names its dish.
+    expect((await service.getMenu(ctx, loc, 'en')).dishes.some((d) => d.id === soupId)).toBe(true);
+    expect(await db.dish.findUniqueOrThrow({ where: { id: plate.dishId! } })).toMatchObject({
+      name: 'Tomato soup',
+      deletedAt: expect.any(Date),
+    });
+    await expect(recipes.deleteDish(ctx, loc, soupId)).rejects.toMatchObject({
+      response: { code: 'DISH_NOT_FOUND' },
+    });
+    await expect(
+      recipes.saveDish(ctx, loc, soupId, {
+        name: 'Back',
+        course: 1,
+        priceCents: null,
+        componentIds: [],
+      }),
+    ).rejects.toMatchObject({ response: { code: 'DISH_NOT_FOUND' } });
+    expect(await db.auditEvent.count({ where: { entityId: soupId, type: 'dish.deleted' } })).toBe(
+      1,
+    );
+  });
 });

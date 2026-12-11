@@ -174,6 +174,16 @@ export class RecipesController {
     return this.recipes.saveDish(ctx, locationId, id, body);
   }
 
+  @Delete('dishes/:id')
+  @HttpCode(204)
+  deleteDish(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Param('id', IdPipe) id: string,
+  ) {
+    return this.recipes.deleteDish(ctx, locationId, id);
+  }
+
   @Get('menus')
   menus(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
     return this.recipes.menus(ctx, locationId);

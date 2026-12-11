@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ClosureRepository } from './closure.repository.js';
 import { FloorplanRepository } from './floorplan.repository.js';
 import { FloorplanService } from './floorplan.service.js';
 import { LocationsRepository } from './locations.repository.js';
@@ -25,7 +26,8 @@ import { StaffService } from './staff.service.js';
     ProfileService,
     LocationsRepository,
     LocationsService,
+    ClosureRepository,
   ],
-  exports: [StaffRepository],
+  exports: [StaffRepository, ClosureRepository, LocationsService],
 })
 export class SetupModule {}

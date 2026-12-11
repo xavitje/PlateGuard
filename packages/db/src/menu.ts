@@ -16,7 +16,7 @@ export async function loadDishes(
 ): Promise<ResolvedDish[]> {
   const [dishes, components] = await Promise.all([
     tx.dish.findMany({
-      where: { locationId, ...(dishIds ? { id: { in: dishIds } } : {}) },
+      where: { locationId, deletedAt: null, ...(dishIds ? { id: { in: dishIds } } : {}) },
       include: {
         components: { orderBy: { sortOrder: 'asc' } },
         translations: { where: { locale } },

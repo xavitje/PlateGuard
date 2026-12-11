@@ -53,7 +53,12 @@
     "MENU_PUBLISHED": "Deze kaart is al eens gepubliceerd en blijft bewaard: bestellingen zijn ermee beoordeeld.",
     "MENU_LAST": "Er moet minstens één kaart blijven.",
     "MENU_NOT_FOUND": "Deze kaart bestaat niet meer. Laad opnieuw.",
-    "TABLES_EXIST": "Er staan al tafels in de plattegrond. Pas ze daar aan."
+    "TABLES_EXIST": "Er staan al tafels in de plattegrond. Pas ze daar aan.",
+    "CODE_INVALID": "De code klopt niet of is al gebruikt. Wacht op de volgende code in je app.",
+    "LOGIN_LOCKED": "Te vaak een verkeerde code. Probeer het over een kwartier opnieuw.",
+    "NAME_MISMATCH": "De naam klopt niet. Typ hem zoals hij erboven staat.",
+    "RESTAURANT_NOT_FOUND": "Dit restaurant bestaat niet meer of is al gestopt.",
+    "RESTAURANT_NOT_REOPENABLE": "Dit restaurant kan niet meer open: de gegevens van het team zijn al gewist."
   },
   "fields": {
     "name": "Naam",
@@ -132,7 +137,11 @@
     "category": "Categorie",
     "categoryHint": "Bijv. Hoofdgerechten",
     "subcategory": "Subcategorie (optioneel)",
-    "subcategoryHint": "Bijv. Vis"
+    "subcategoryHint": "Bijv. Vis",
+    "delete": "Gerecht verwijderen",
+    "deleteConfirm": "{name} verwijderen?",
+    "deleteExplain": "Het gerecht verdwijnt uit Receptuur en uit het concept van elke kaart. Een kaart die al gepubliceerd is, houdt het tot je opnieuw publiceert. Eerdere bestellingen, bezoeken en incidenten blijven het gerecht noemen.",
+    "deleteYes": "Ja, verwijderen"
   },
   "menu": {
     "intro": "Maak kaarten zoals ontbijt, lunch en diner. Kies per kaart de gerechten en hun volgorde, en publiceer. Bediening en keuken zien alleen gepubliceerde kaarten.",
@@ -599,7 +608,18 @@
     "copyMenu": "Menu overnemen van",
     "copyMenuNone": "Niet overnemen, leeg beginnen",
     "copyMenuHint": "De gerechten en het menu komen als concept op de nieuwe locatie. Gasten zien pas iets als je daar publiceert.",
-    "limit": "{count, plural, one {Je plan heeft # locatie.} other {Je plan heeft # locaties.}} Meer locaties kan met een betaald plan: neem contact met ons op."
+    "limit": "{count, plural, one {Je plan heeft # locatie.} other {Je plan heeft # locaties.}} Meer locaties kan met een betaald plan: neem contact met ons op.",
+    "stopTitle": "Restaurant stoppen",
+    "stopIntro": "Wil je PlateGuard niet meer gebruiken? Hier stop je het hele restaurant, met alle locaties.",
+    "stop": "Restaurant stoppen",
+    "stopNow": "Wat er gebeurt als je stopt",
+    "stopSignOut": "Iedereen wordt meteen uitgelogd en kan niet meer inloggen, ook niet op de tablets.",
+    "stopGuests": "Het gastmenu en de allergenenkaart zijn niet meer te openen. Koppelingen met je kassa stoppen.",
+    "stopUndo": "Vergist? Binnen {days} dagen kunnen we het restaurant op jouw verzoek weer aanzetten. Er is dan nog niets weg.",
+    "stopWipe": "Na {days} dagen wissen we de namen, e-mailadressen en pincodes van je team en de sleutels van je kassakoppeling.",
+    "stopKeep": "De allergiegeschiedenis (gepubliceerde kaarten, beoordeelde borden, incidenten en het logboek) bewaren we, zonder gastgegevens. Die kan nodig zijn als er later vragen komen over een incident.",
+    "stopType": "Typ de naam van je restaurant om te bevestigen: {name}",
+    "stopYes": "Restaurant definitief stoppen"
   },
   "start": {
     "title": "Aan de slag",

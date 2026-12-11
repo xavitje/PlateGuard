@@ -40,6 +40,7 @@ export function createMemoryAdmin(
   | 'locations'
   | 'createLocation'
   | 'saveLocation'
+  | 'closeRestaurant'
   | keyof PrinterAdmin
   | keyof PosAdmin
   | keyof IncidentAdmin
@@ -268,6 +269,10 @@ export function createMemoryAdmin(
       };
       dishRows.set(row.id, row);
       return row;
+    },
+    deleteDish: async (_, dishId) => {
+      dishRows.delete(dishId);
+      for (const c of cards) c.draft = c.draft.filter((d) => d !== dishId);
     },
     menus: async () => summaries(),
     createMenu: async (_, body) => {

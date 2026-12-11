@@ -23,6 +23,21 @@ export class PlatformRepository {
     });
   }
 
+  codeOf(id: string) {
+    return this.prisma.system().platformAdmin.findUnique({
+      where: { id },
+      select: { id: true, totpSecret: true, totpLastStep: true },
+    });
+  }
+
+  /** A code used for a confirmation: spent, and the failed tries reset. */
+  codeUsed(id: string, totpLastStep: number) {
+    return this.prisma.system().platformAdmin.update({
+      where: { id },
+      data: { failedTries: 0, lockedUntil: null, totpLastStep },
+    });
+  }
+
   /** Same scrypt format as the PINs. */
   passwordMatches(password: string, hash: string): Promise<boolean> {
     return verifyPin(password, hash);
@@ -86,6 +101,8 @@ export class PlatformRepository {
         name: true,
         plan: true,
         createdAt: true,
+        closedAt: true,
+        purgedAt: true,
         locations: {
           orderBy: { name: 'asc' },
           select: { id: true, name: true, slug: true, _count: { select: { pins: true } } },
@@ -112,6 +129,8 @@ export class PlatformRepository {
       name: o.name,
       plan: o.plan,
       createdAt: o.createdAt.toISOString(),
+      closedAt: o.closedAt?.toISOString() ?? null,
+      purgedAt: o.purgedAt?.toISOString() ?? null,
       ownerEmail: o.roles.map((r) => r.user.email).find((e) => e) ?? null,
       locations: o.locations.map((l) => ({
         id: l.id,
@@ -153,8 +172,8 @@ export class PlatformRepository {
     const day7 = new Date(now.getTime() - 7 * DAY);
     const day30 = new Date(now.getTime() - 30 * DAY);
     const [orgs, locations, active, weekly, severity] = await Promise.all([
-      db.organization.groupBy({ by: ['plan'], _count: { _all: true } }),
-      db.location.count(),
+      db.organization.groupBy({ by: ['plan'], where: { closedAt: null }, _count: { _all: true } }),
+      db.location.count({ where: { organization: { closedAt: null } } }),
       db.$queryRaw<{ active7: bigint; active30: bigint }[]>`SELECT
           count(DISTINCT l.organization_id) FILTER (WHERE p.created_at >= ${day7}) AS active7,
           count(DISTINCT l.organization_id) AS active30

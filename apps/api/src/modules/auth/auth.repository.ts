@@ -77,24 +77,26 @@ export class AuthRepository {
       : null;
   }
 
+  // Every lookup of a location skips a stopped restaurant (ClosureRepository): that is what
+  // ends its sessions, sign-ins and platform opening at once.
   findLocation(id: string): Promise<LocationRow | null> {
-    return this.prisma.system().location.findUnique({
-      where: { id },
+    return this.prisma.system().location.findFirst({
+      where: { id, organization: { closedAt: null } },
       select: { id: true, organizationId: true, name: true, slug: true },
     });
   }
 
   locationsOf(organizationIds: string[]): Promise<LocationRow[]> {
     return this.prisma.system().location.findMany({
-      where: { organizationId: { in: organizationIds } },
+      where: { organizationId: { in: organizationIds }, organization: { closedAt: null } },
       select: { id: true, organizationId: true, name: true, slug: true },
       orderBy: { name: 'asc' },
     });
   }
 
   findLocationBySlug(slug: string): Promise<LocationRow | null> {
-    return this.prisma.system().location.findUnique({
-      where: { slug },
+    return this.prisma.system().location.findFirst({
+      where: { slug, organization: { closedAt: null } },
       select: { id: true, organizationId: true, name: true, slug: true },
     });
   }

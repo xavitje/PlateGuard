@@ -315,7 +315,7 @@ export class RecipesRepository {
     return this.tx(ctx, async (tx) =>
       (
         await tx.dish.findMany({
-          where: { locationId },
+          where: { locationId, deletedAt: null },
           include: dishInclude,
           orderBy: [{ course: 'asc' }, { name: 'asc' }],
         })
@@ -339,7 +339,7 @@ export class RecipesRepository {
       };
       let dishId: string;
       if (id) {
-        if (!(await tx.dish.findFirst({ where: { id, locationId } }))) return null;
+        if (!(await tx.dish.findFirst({ where: { id, locationId, deletedAt: null } }))) return null;
         await tx.dish.update({ where: { id }, data });
         await tx.dishComponent.deleteMany({ where: { dishId: id } });
         await tx.dishTranslation.deleteMany({ where: { dishId: id } });
@@ -364,6 +364,24 @@ export class RecipesRepository {
       return toDish(
         await tx.dish.findUniqueOrThrow({ where: { id: dishId }, include: dishInclude }),
       );
+    });
+  }
+
+  /**
+   * Takes a dish out of Receptuur and out of every card's draft. The row stays (deleted_at):
+   * orders, visits and incidents still name it, and a published card keeps serving it until the
+   * next publish. False: no such dish here.
+   */
+  deleteDish(ctx: TenantContext, locationId: string, id: string): Promise<boolean> {
+    return this.tx(ctx, async (tx) => {
+      const { count } = await tx.dish.updateMany({
+        where: { id, locationId, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+      if (!count) return false;
+      await tx.menuItem.deleteMany({ where: { dishId: id } });
+      await audit(tx, ctx, { locationId, type: 'dish.deleted', entity: 'dish', entityId: id });
+      return true;
     });
   }
 

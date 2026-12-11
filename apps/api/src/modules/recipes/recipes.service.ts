@@ -204,6 +204,11 @@ export class RecipesService {
     return saved;
   }
 
+  async deleteDish(ctx: TenantContext, locationId: string, id: string) {
+    if (!(await this.repo.deleteDish(ctx, locationId, id)))
+      throw new NotFoundException({ code: 'DISH_NOT_FOUND' });
+  }
+
   async menus(ctx: TenantContext, locationId: string): Promise<MenuCardSummary[]> {
     return (await this.repo.menus(ctx, locationId)).map((m) => ({
       id: m.id,

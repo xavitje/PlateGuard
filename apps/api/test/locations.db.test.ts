@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/common/prisma.service.js';
 import { AuthRepository } from '../src/modules/auth/auth.repository.js';
+import { ClosureRepository } from '../src/modules/setup/closure.repository.js';
 import { LocationsRepository } from '../src/modules/setup/locations.repository.js';
 import { LocationsService } from '../src/modules/setup/locations.service.js';
 import { ProfileRepository } from '../src/modules/setup/profile.repository.js';
@@ -22,6 +23,7 @@ describe.skipIf(!hasDb)('locations of a restaurant', () => {
     new LocationsRepository(prisma),
     new ProfileRepository(prisma),
     new AuthRepository(prisma),
+    new ClosureRepository(prisma),
   );
   const org = randomUUID();
   const loc = randomUUID();
@@ -138,5 +140,23 @@ describe.skipIf(!hasDb)('locations of a restaurant', () => {
       ),
     ).rejects.toThrow();
     expect(await db.location.count({ where: { id } })).toBe(0);
+  });
+  it('the owner stops the restaurant with its name typed again: every location closes', async () => {
+    expect((await service.list(ctx, here)).organization).toBe('De Haven');
+    await expect(service.close(ctx, here, { name: 'De Have' })).rejects.toMatchObject({
+      response: { code: 'NAME_MISMATCH' },
+    });
+    const auth = new AuthRepository(prisma);
+    expect(await auth.findLocation(loc)).not.toBeNull();
+    await service.close(ctx, here, { name: ' de haven ' });
+    expect(await auth.findLocation(loc)).toBeNull();
+    expect(await auth.locationsOf([org])).toEqual([]);
+    expect(await auth.findLocation(otherLoc)).not.toBeNull();
+    expect(
+      await db.auditEvent.count({ where: { organizationId: org, type: 'organization.closed' } }),
+    ).toBe(1);
+    await expect(service.close(ctx, here, { name: 'De Haven' })).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });

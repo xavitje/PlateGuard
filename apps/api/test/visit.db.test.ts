@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/common/prisma.service.js';
 import { AnonymizeController } from '../src/modules/incident/anonymize.controller.js';
+import type { LocationsService } from '../src/modules/setup/locations.service.js';
 import { IncidentRepository } from '../src/modules/incident/incident.repository.js';
 import { IncidentService } from '../src/modules/incident/incident.service.js';
 import { startOfDay, VisitRepository } from '../src/modules/incident/visit.repository.js';
@@ -190,7 +191,9 @@ describe.skipIf(!hasDb)('visit history and anonymization', () => {
   });
 
   it('the cron route needs the secret', async () => {
-    const cron = new AnonymizeController(incidents);
+    const cron = new AnonymizeController(incidents, {
+      purgeClosed: async () => 0,
+    } as unknown as LocationsService);
     const before = process.env.CRON_SECRET;
     delete process.env.CRON_SECRET;
     await expect(cron.anonymize('Bearer ')).rejects.toThrow();
