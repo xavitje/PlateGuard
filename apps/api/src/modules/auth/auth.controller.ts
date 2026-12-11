@@ -1,5 +1,12 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
-import { PinLoginZ, SignupZ, type PinLogin, type Signup } from '@plateguard/contracts';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Req } from '@nestjs/common';
+import {
+  AvatarZ,
+  PinLoginZ,
+  SignupZ,
+  type Avatar,
+  type PinLogin,
+  type Signup,
+} from '@plateguard/contracts';
 import type { Principal } from '@plateguard/domain';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { AuthService } from './auth.service.js';
@@ -12,6 +19,12 @@ export class AuthController {
   @Get('me')
   me(@CurrentPrincipal() principal: Principal, @Req() req: AuthedRequest) {
     return this.auth.me(principal, req.sessionLocation, req.platformAdmin);
+  }
+
+  /** Profiel: the signed-in person's own picture, nobody else's. */
+  @Put('me/avatar')
+  setAvatar(@CurrentPrincipal() principal: Principal, @Body(new ZodPipe(AvatarZ)) body: Avatar) {
+    return this.auth.setAvatar(principal, body);
   }
 
   /** The sign-in screen of a location's devices. Public: the location only, no names. */

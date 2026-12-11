@@ -10,6 +10,7 @@ import {
   ProfileIcon,
   TablesIcon,
 } from '../components/icons';
+import { Avatar } from '../components/Avatar';
 import { useAlerts, useMe, useSession } from '../service/ServiceProvider';
 import { useAdminNav } from './adminSections';
 import { homeFor, workspaces } from './home';
@@ -116,12 +117,6 @@ function Sidebar({ places }: { places: Place[] }) {
   const { t } = useTranslation();
   const me = useMe().data;
   const { pathname } = useLocation();
-  const initials = (me?.user.name ?? '')
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-card px-3 pt-5 pb-3 lg:flex">
@@ -171,12 +166,11 @@ function Sidebar({ places }: { places: Place[] }) {
           }`
         }
       >
-        <span
-          aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-brand-soft text-[12px] font-bold text-brand-ink"
-        >
-          {initials || <ProfileIcon width={18} height={18} />}
-        </span>
+        <Avatar
+          name={me?.user.name ?? ''}
+          avatar={me?.user.avatar ?? ''}
+          className="size-9 rounded-[11px] text-[12px]"
+        />
         <span className="grid min-w-0 leading-tight">
           <span className="truncate text-[14px] font-semibold">
             {me?.user.name ?? t('profile:tab')}

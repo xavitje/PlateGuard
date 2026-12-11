@@ -36,6 +36,7 @@ import type {
   AlertResponse,
   FloorResponse,
   MeResponse,
+  Avatar,
   MenuResponse,
   IncidentDetail,
   IncidentFollowUp,
@@ -182,6 +183,8 @@ export interface ServiceClient {
   /** The free start: a new restaurant and its owner, signed in. */
   signup(body: Signup): Promise<LoginResponse>;
   me(): Promise<MeResponse>;
+  /** Profiel: your own picture. */
+  setAvatar(body: Avatar): Promise<Avatar>;
   /** Public: the published allergen menu of a location, judged for what the guest avoids. */
   guestMenu(slug: string, locale: string, avoid: string[]): Promise<GuestMenuResponse>;
   floors(location: string): Promise<FloorResponse[]>;
@@ -355,6 +358,7 @@ export function createHttpClient(
     loginPin: (body) => call('/auth/pin', { method: 'POST', body }),
     signup: (body) => call('/auth/signup', { method: 'POST', body }),
     me: () => call('/me'),
+    setAvatar: (body) => call('/me/avatar', { method: 'PUT', body }),
     guestMenu: (slug, locale, avoid) =>
       call(
         `/public/locations/${encodeURIComponent(slug)}/menu?locale=${locale}&avoid=${avoid.join(',')}`,
