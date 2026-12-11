@@ -1,6 +1,7 @@
-import type { KitchenTicketResponse } from '@plateguard/contracts';
+import type { KitchenResponse, KitchenTicketResponse } from '@plateguard/contracts';
 import type { AllergySubject, ChecklistItem } from '@plateguard/domain';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { useCan } from '../admin/hooks';
@@ -9,6 +10,7 @@ import { Logo } from '../components/icons';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useKitchen, useKitchenAction, useSession } from '../service/ServiceProvider';
 import { PlatformBanner } from '../shell/TabsLayout';
+import { useTourStep } from '../shell/Tour';
 import { groupTickets } from './kitchen-groups';
 
 const REASONS = ['unsafe', 'missing', 'wrong'] as const;
@@ -36,6 +38,63 @@ function useNow(ms: number) {
   return now;
 }
 
+/** Leaving and coming back shows cached tickets that look old until the refresh lands: not an outage. */
+const GRACE_MS = 2_000;
+
+/** True once `on` has held for `ms` without a break. */
+function useLasting(on: boolean, ms: number) {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const id = setTimeout(() => setHeld(true), ms);
+    return () => {
+      clearTimeout(id);
+      setHeld(false);
+    };
+  }, [on, ms]);
+  return on && held;
+}
+
+/** Two example plates for the tour on an empty kitchen: on this screen only, never sent anywhere. */
+function sampleTickets(t: TFunction, now: number): KitchenTicketResponse[] {
+  const base = {
+    table: '5',
+    course: 0,
+    orderedAt: new Date(now - 4 * 60_000).toISOString(),
+    status: 'IN_KITCHEN',
+    qrToken: '',
+    waiterNote: null,
+    override: null,
+  } as const;
+  return [
+    {
+      ...base,
+      plateId: 'tour-sample-1',
+      seat: 2,
+      dishName: t('tour:sample.salad'),
+      outcome: 'ADAPTABLE',
+      block: null,
+      allergies: [{ allergen: 'GLUTEN_WHEAT', severity: 'SEVERE', outcome: 'ADAPTABLE' }],
+      checklist: [
+        { id: 'a', kind: 'ALLERGY', subject: { allergen: 'GLUTEN_WHEAT' }, severity: 'SEVERE' },
+        { id: 'b', kind: 'OMIT', componentName: t('tour:sample.croutons') },
+      ],
+      overridable: false,
+    },
+    {
+      ...base,
+      plateId: 'tour-sample-2',
+      seat: 3,
+      dishName: t('tour:sample.padThai'),
+      outcome: 'DO_NOT_SERVE',
+      block: 'DO_NOT_SERVE',
+      allergies: [{ allergen: 'PEANUTS', severity: 'ALLERGY', outcome: 'DO_NOT_SERVE' }],
+      checklist: [],
+      overridable: true,
+    },
+  ];
+}
+
 function useClock() {
   const { t, i18n } = useTranslation();
   const time = (iso: string | number) =>
@@ -59,6 +118,7 @@ export function KitchenPage() {
   const { t } = useTranslation();
   const { signedIn } = useSession();
   const kitchen = useKitchen();
+  const step = useTourStep();
   const [selected, setSelected] = useState<string | null>(null);
   const navigate = useNavigate();
   const online = useSyncExternalStore(onlineStore.subscribe, onlineStore.get);
@@ -67,16 +127,25 @@ export function KitchenPage() {
   // Always to Profile, never history back: a cook lands here straight from login, so "back"
   // leaves the app, and "/" sends them right back here. Profile has sign out, language and tabs.
   const exit = () => navigate('/profile');
-  if (!signedIn) return <Navigate to="/login" replace />;
 
-  const data = kitchen.data;
+  const real = kitchen.data;
+  const sample =
+    !!real && !!step?.startsWith('kitchen.') && real.queue.length + real.ready.length === 0;
+  const data: KitchenResponse | undefined =
+    real && sample ? { ...real, queue: sampleTickets(t, now) } : real;
   const all = data ? [...data.queue, ...data.ready] : [];
-  const ticket = all.find((tk) => tk.plateId === selected) ?? all[0];
+  const ticket =
+    all.find((tk) => tk.plateId === selected) ??
+    (step === 'kitchen.override' ? all.find((tk) => tk.overridable) : undefined) ??
+    all[0];
   // Offline, a failed refresh, or a refresh that hangs: the cook must not trust what is shown.
-  const lost =
+  const lost = useLasting(
     !online ||
-    kitchen.isError ||
-    (kitchen.dataUpdatedAt > 0 && now - kitchen.dataUpdatedAt > STALE_MS);
+      kitchen.isError ||
+      (kitchen.dataUpdatedAt > 0 && now - kitchen.dataUpdatedAt > STALE_MS),
+    GRACE_MS,
+  );
+  if (!signedIn) return <Navigate to="/login" replace />;
   const same = ticket
     ? all.filter(
         (tk) =>
@@ -106,14 +175,14 @@ export function KitchenPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 px-2 text-[13.5px] font-semibold">
                 <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
-                {t('kitchen:queue', { count: data?.queue.length ?? 0 })}
+                {t('kitchen:queue', { count: real?.queue.length ?? 0 })}
               </span>
               {data?.passCheck && (
                 <span className="rounded-[11px] px-3 py-1.5 text-[13px] text-soft shadow-[inset_0_0_0_1px_var(--pg-line)]">
                   {t('kitchen:passCheckOn')}
                 </span>
               )}
-              {all.length > 0 && (
+              {all.length > 0 && !sample && (
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -142,6 +211,11 @@ export function KitchenPage() {
               className="grid min-w-0 content-start gap-2 p-3 sm:p-5 md:border-r md:border-line"
             >
               {data.queue.length === 0 && <p className="text-soft">{t('kitchen:empty')}</p>}
+              {sample && (
+                <p className="rounded-xl bg-[#e3a83b]/15 px-3.5 py-2.5 text-[15px] shadow-[inset_0_0_0_1px_#e3a83b]">
+                  {t('tour:sample.note')}
+                </p>
+              )}
               <TicketList
                 tickets={data.queue}
                 selected={ticket?.plateId}
@@ -172,6 +246,7 @@ export function KitchenPage() {
               printers={data?.printers ?? 0}
               same={same}
               now={now}
+              sample={sample}
             />
           )}
         </div>
@@ -183,7 +258,7 @@ export function KitchenPage() {
           />
         )}
       </div>
-      {data && <PrintTickets tickets={all} now={now} />}
+      {data && !sample && <PrintTickets tickets={all} now={now} />}
     </>
   );
 }
@@ -378,6 +453,7 @@ function TicketCard({
   printers,
   same,
   now,
+  sample,
 }: {
   ticket: KitchenTicketResponse;
   passCheck: boolean;
@@ -386,6 +462,8 @@ function TicketCard({
   /** Other open plates identical to this one: each is still checked on its own. */
   same: number;
   now: number;
+  /** An example from the tour: shown as it would be, but nothing can be sent. */
+  sample?: boolean;
 }) {
   const { t } = useTranslation();
   const { time, age } = useClock();
@@ -423,6 +501,11 @@ function TicketCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
+          {sample && (
+            <span className="mb-2 inline-block rounded-md bg-[#e3a83b] px-2 py-0.5 text-[13px] font-bold tracking-[0.06em] text-[#1c1a14] uppercase">
+              {t('tour:sample.badge')}
+            </span>
+          )}
           <p className="text-[15px] text-soft">
             {t('tables:table', { label: ticket.table })} ·{' '}
             {t('tables:seat.label', { seat: ticket.seat })}
@@ -617,7 +700,8 @@ function TicketCard({
           </div>
         </form>
       ) : (
-        <div className="flex flex-wrap gap-2 [&>*]:flex-1">
+        // A tour example: the buttons show, but nothing can be sent.
+        <fieldset disabled={sample} className="flex min-w-0 flex-wrap gap-2 [&>*]:flex-1">
           {toCheck && !ticket.block && can('plate.check') && (
             <button
               className={`${big} bg-brand text-white disabled:cursor-not-allowed disabled:bg-line disabled:text-soft`}
@@ -676,7 +760,7 @@ function TicketCard({
               {printed ? t('kitchen:print.printed') : t('kitchen:print.again')}
             </button>
           )}
-        </div>
+        </fieldset>
       )}
     </section>
   );

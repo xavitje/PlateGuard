@@ -82,5 +82,12 @@
         "body": "Zet je tafels en stoelen neer zoals in de zaak, zodat de bediening de juiste stoel kiest."
       }
     }
+  },
+  "sample": {
+    "badge": "Voorbeeld",
+    "note": "Voorbeeld voor de rondleiding: deze bonnen zijn niet echt en gaan nergens heen. Echte bonnen verschijnen hier zodra een ober bestelt.",
+    "salad": "Caesarsalade",
+    "croutons": "croutons",
+    "padThai": "Pad thai"
   }
 }

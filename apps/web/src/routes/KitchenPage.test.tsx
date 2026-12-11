@@ -9,6 +9,9 @@ import { AlertsPage } from './AlertsPage';
 import { KitchenPage } from './KitchenPage';
 import { TableDetailPage } from './TableDetailPage';
 
+const tour = vi.hoisted(() => ({ step: null as string | null }));
+vi.mock('../shell/Tour', () => ({ useTourStep: () => tour.step }));
+
 function renderApp(path: string, client: ServiceClient = createMemoryClient()) {
   const router = createMemoryRouter(
     [
@@ -32,6 +35,7 @@ function renderApp(path: string, client: ServiceClient = createMemoryClient()) {
 const ticket = (name: RegExp) => screen.getByRole('button', { name });
 
 afterEach(() => {
+  tour.step = null;
   cleanup();
   vi.restoreAllMocks();
 });
@@ -132,7 +136,11 @@ describe('KitchenPage', () => {
     expect(await screen.findByText('2 allergy plates')).toBeTruthy();
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
-    expect(screen.getByRole('alertdialog', { name: 'CONNECTION LOST' })).toBeTruthy();
+    // Not on the first instant: a blip while switching screens is no outage.
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(
+      await screen.findByRole('alertdialog', { name: 'CONNECTION LOST' }, { timeout: 3000 }),
+    ).toBeTruthy();
     online.mockReturnValue(true);
     act(() => void window.dispatchEvent(new Event('online')));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
@@ -145,7 +153,23 @@ describe('KitchenPage', () => {
       kitchen: { ...client.kitchen, tickets: () => Promise.reject(new Error('down')) },
     });
     expect(
-      await screen.findByRole('alertdialog', { name: 'CONNECTION LOST' }, { timeout: 3000 }),
+      await screen.findByRole('alertdialog', { name: 'CONNECTION LOST' }, { timeout: 5000 }),
     ).toBeTruthy();
+  });
+
+  it('the tour fills an empty kitchen with a marked example that sends nothing', async () => {
+    tour.step = 'kitchen.override';
+    const client = createMemoryClient();
+    const empty = { queue: [], ready: [], passCheck: false, printers: 1 };
+    renderApp('/kitchen', {
+      ...client,
+      kitchen: { ...client.kitchen, tickets: async () => empty },
+    });
+    const card = await screen.findByRole('region', { name: 'Pad thai' });
+    expect(within(card).getByText('Example')).toBeTruthy();
+    expect(screen.getByText('No allergy plates')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Print tickets' })).toBeNull();
+    const approve = within(card).getByRole('button', { name: 'Approve anyway' });
+    expect(approve.matches(':disabled')).toBe(true);
   });
 });
