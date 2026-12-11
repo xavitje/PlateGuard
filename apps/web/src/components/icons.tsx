@@ -63,6 +63,13 @@ export const Plus = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+export const Upload = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+    <path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15" />
+  </svg>
+);
+
 export function Logo({ size = 32 }: { size?: number }) {
   // The app icon from the brand book: shield with an empty plate, fork and knife, on forest green.
   return (

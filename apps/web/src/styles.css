@@ -96,7 +96,8 @@ button {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+label:has(> input.sr-only:focus-visible) {
   outline: 3px solid var(--pg-brand-ink);
   outline-offset: 2px;
 }

@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SaveError } from '../admin/ui';
+import { LoadError } from '../admin/ui';
 import { platformApi } from '../api/platform';
 
 /** Counts across every restaurant. Names and numbers only, never guest data. */
 export function PlatformStats() {
   const { t, i18n } = useTranslation();
   const stats = useQuery({ queryKey: ['platform', 'stats'], queryFn: platformApi.stats });
-  if (stats.isError) return <SaveError error={stats.error} />;
+  if (stats.isError) return <LoadError error={stats.error} />;
   const s = stats.data;
   if (!s) return null;
   const plans = Object.entries(s.byPlan)
