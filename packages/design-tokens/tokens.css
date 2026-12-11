@@ -6,18 +6,23 @@
 :root {
   color-scheme: light dark;
 
-  --pg-brand: #1e4d3b;
+  /* In dark the fill lifts a step so buttons and the active tab stand off the dark green page. */
+  --pg-brand: light-dark(#1e4d3b, #2b6a51);
   --pg-brand-ink: light-dark(#1e4d3b, #8cc7a6);
-  --pg-brand-soft: light-dark(#dfe9e2, #1f3a2f);
+  --pg-brand-soft: light-dark(#d6e5db, #21463a);
   --pg-signal: #e3a83b; /* saffron: brand accent only, never an outcome */
 
   --pg-bg: light-dark(#ffffff, #0e1612);
   --pg-mist: light-dark(#f5f0e6, #13201b);
-  --pg-card: light-dark(#ffffff, #1b2b24);
-  --pg-raised: light-dark(#ffffff, #2f4238); /* the chosen option in a segmented control */
+  --pg-card: light-dark(#ffffff, #213429);
+  --pg-raised: light-dark(#ffffff, #36503f); /* the chosen option in a segmented control */
   --pg-ink: light-dark(#13201b, #f5f0e6);
-  --pg-soft: light-dark(#5d6660, #a9b3ad);
-  --pg-line: light-dark(#e2dccf, #2c3d35);
+  --pg-soft: light-dark(#4f5953, #b9c3bd);
+  --pg-line: light-dark(#d8cfbd, #3a5146);
+  /* Edges of things you can press or that hold a guest: tables, chips, inputs. */
+  --pg-line-strong: light-dark(#b8ad96, #557063);
+  /* A sunken area under its pieces, like the floor plan. */
+  --pg-well: light-dark(#ebe4d5, #0c1410);
 
   --pg-red: #e5484d;
   --pg-amber: #f5a524;

@@ -70,7 +70,7 @@ function Sheet({
           ref={close}
           type="button"
           onClick={onClose}
-          className="press min-h-11 rounded-full bg-mist px-4 text-[15px] font-semibold"
+          className="press min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[15px] font-semibold"
         >
           {t('tables:info.close')}
         </button>

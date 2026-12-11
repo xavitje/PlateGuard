@@ -5,9 +5,9 @@ import { ApiError } from '../api/client';
 import { ChevronLeft } from '../components/icons';
 
 export const input =
-  'min-h-11 w-full min-w-0 rounded-[10px] border border-line bg-card px-3 text-base text-ink';
+  'min-h-11 w-full min-w-0 rounded-[10px] border border-line-strong bg-card px-3 text-base text-ink';
 export const button =
-  'press min-h-11 min-w-11 rounded-[10px] border border-line bg-card px-3.5 text-[14.5px] font-medium text-ink disabled:opacity-50';
+  'press min-h-11 min-w-11 rounded-[10px] border border-line-strong bg-card px-3.5 text-[14.5px] font-medium text-ink disabled:opacity-50';
 /** A secondary action that adds something: visible, but quieter than the one primary action. */
 export const primarySoft =
   'press min-h-11 rounded-[10px] bg-brand-soft px-4 text-[14.5px] font-semibold text-brand-ink disabled:opacity-50';

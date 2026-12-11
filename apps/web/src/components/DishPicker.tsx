@@ -225,14 +225,14 @@ function ConfirmDoNotServe({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t('tables:confirmStop.placeholder')}
-            className="rounded-xl border border-line bg-bg px-3 py-2 text-base font-normal"
+            className="rounded-xl border border-line-strong bg-bg px-3 py-2 text-base font-normal"
           />
         </label>
         <div className="flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="press min-h-11 rounded-full bg-mist px-4 text-[15px] font-semibold"
+            className="press min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[15px] font-semibold"
           >
             {t('tables:confirmStop.cancel')}
           </button>
@@ -362,7 +362,7 @@ function AdjustDish({
           <button
             type="button"
             onClick={onCancel}
-            className="press min-h-11 rounded-full bg-mist px-4 text-[15px] font-semibold"
+            className="press min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[15px] font-semibold"
           >
             {t('tables:confirmStop.cancel')}
           </button>
@@ -488,7 +488,7 @@ function DishList({ dishes, judged, verdictOf, groupOf, onOrder, onAdjust }: Inn
                         type="button"
                         onClick={() => onAdjust(dish)}
                         aria-label={t('tables:adjust.open', { dish: dish.name })}
-                        className="press inline-flex min-h-9 items-center rounded-full bg-mist px-3 text-[13px] font-semibold"
+                        className="press inline-flex min-h-9 items-center rounded-full bg-mist px-3 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[13px] font-semibold"
                       >
                         {t('tables:adjust.button')}
                       </button>

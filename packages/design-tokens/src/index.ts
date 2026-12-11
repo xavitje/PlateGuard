@@ -1,10 +1,10 @@
 /** The same values as tokens.css, for places that need them in code (PWA manifest, canvas, PDF). */
 export const colors = {
   brand: '#1e4d3b',
-  brandSoft: '#dfe9e2',
+  brandSoft: '#d6e5db',
   ink: '#13201b',
   mist: '#f5f0e6',
-  line: '#e2dccf',
+  line: '#d8cfbd',
   signal: '#e3a83b',
   red: '#e5484d',
   amber: '#f5a524',
