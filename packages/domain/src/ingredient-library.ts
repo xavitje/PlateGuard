@@ -664,11 +664,6 @@ const VAGUE: [string, string, string?][] = [
   ['schaaldieren|schelpdieren|schaal en schelpdieren|shellfish', 'C MO'],
   ['granen|grains|cereals|graan', 'G'],
   [
-    'kruiden|herbs|specerijen|spices|kruiden en specerijen|herbs and spices|kruidenmix|spice mix|seasoning|smaakmakers',
-    '',
-    'CE MU',
-  ],
-  [
     'groente|groenten|vegetables|fruit|vlees|meat|saus|sauce|sauzen|sauces|toppings|garnering|garnituur|garnish',
     '',
   ],
@@ -684,4 +679,26 @@ export function vagueIngredient(
   const term = words(name).trim();
   const hit = VAGUE.find(([names]) => names.split('|').includes(term));
   return hit ? { contains: codes(hit[1]), mayContain: codes(hit[2]) } : null;
+}
+
+/** What can hide in herbs and spices: the one question a seasoning mix gets before it is checked. */
+export const MIX_ALLERGENS = [
+  'CELERY',
+  'MUSTARD',
+  'SESAME',
+  'GLUTEN',
+] as const satisfies AllergenCode[];
+
+const MIXES = new Set(
+  'kruiden|herbs|specerijen|spices|kruiden en specerijen|herbs and spices|kruidenmix|kruidenmengsel|specerijenmix|spice mix|seasoning|seasoning mix|smaakmakers|kruiderij'.split(
+    '|',
+  ),
+);
+
+/**
+ * "Kruiden" or "Specerijen": a real ingredient of the kitchen, too many to list one by one. Fine as
+ * it is, once someone answered whether it holds celery, mustard, sesame or gluten.
+ */
+export function seasoningMix(name: string): boolean {
+  return MIXES.has(words(name).trim());
 }

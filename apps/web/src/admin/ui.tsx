@@ -1,5 +1,5 @@
 import type { AllergenResponse } from '@plateguard/contracts';
-import { vagueIngredient } from '@plateguard/domain';
+import { MIX_ALLERGENS, seasoningMix, vagueIngredient } from '@plateguard/domain';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/client';
@@ -8,6 +8,67 @@ import { ChevronLeft } from '../components/icons';
 /** A kind of food ("Zuivel") by either name, not one ingredient: it cannot be checked. */
 export const vague = (i: { name: string; nameNl?: string | null }) =>
   !!(vagueIngredient(i.name) ?? vagueIngredient(i.nameNl ?? ''));
+
+/** "Kruiden" by either name: fine to check, once the mix question is answered. */
+export const mix = (i: { name: string; nameNl?: string | null }) =>
+  seasoningMix(i.name) || seasoningMix(i.nameNl ?? '');
+
+/**
+ * The one question a herb or spice mix gets: which of the allergens that hide in mixes it holds.
+ * `chosen` is undefined until answered; [] is "none of these". `fixed` are already listed.
+ */
+export function MixQuestion({
+  allergens,
+  fixed,
+  chosen,
+  onChange,
+}: {
+  allergens: AllergenResponse[];
+  fixed: readonly string[];
+  chosen: string[] | undefined;
+  onChange: (codes: string[] | undefined) => void;
+}) {
+  const { t } = useTranslation();
+  const box = 'flex min-h-11 items-center gap-2 text-[14px]';
+  return (
+    <fieldset className="grid gap-1 rounded-lg bg-amber/10 p-3">
+      <legend className="float-left mb-1 text-[13.5px] font-medium">
+        {t('admin:ingredients.mixQuestion')}
+      </legend>
+      <div className="flex flex-wrap gap-x-4">
+        {MIX_ALLERGENS.map((code) => {
+          const on = fixed.includes(code) || !!chosen?.includes(code);
+          return (
+            <label key={code} className={box}>
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={on}
+                disabled={fixed.includes(code)}
+                onChange={() => {
+                  const next = on
+                    ? (chosen ?? []).filter((c) => c !== code)
+                    : [...(chosen ?? []), code];
+                  onChange(next.length ? next : undefined);
+                }}
+              />
+              {allergenLabel(allergens, code)}
+            </label>
+          );
+        })}
+        <label className={box}>
+          <input
+            type="checkbox"
+            className="size-5"
+            checked={chosen?.length === 0}
+            onChange={(e) => onChange(e.target.checked ? [] : undefined)}
+          />
+          {t('admin:ingredients.mixNone')}
+        </label>
+      </div>
+    </fieldset>
+  );
+}
 
 export const input =
   'min-h-11 w-full min-w-0 rounded-[10px] border border-line-strong bg-card px-3 text-base text-ink';
