@@ -230,11 +230,12 @@ export function FloorPlanCanvas({
                 style={{
                   left: `${p.x}%`,
                   top: `${p.y}%`,
-                  width: `${p.w}%`,
+                  // Same floor as the service app: never narrower than a fingertip on a phone.
+                  width: `max(${p.w}%, 54px)`,
                   aspectRatio: `${p.w} / ${p.h}`,
                   transform: `translate(-50%, -50%) rotate(${p.rotation}deg)`,
                 }}
-                className={`absolute grid cursor-grab place-items-center border text-center leading-tight select-none active:cursor-grabbing ${
+                className={`absolute grid cursor-grab place-items-center border p-1 text-center leading-tight select-none active:cursor-grabbing ${
                   tb.shape === 'ROUND' ? 'rounded-full' : 'rounded-[10px]'
                 } ${
                   selected === tb.id
@@ -246,8 +247,11 @@ export function FloorPlanCanvas({
               >
                 {/* The label stays upright when the table turns. */}
                 <span style={{ transform: `rotate(${-p.rotation}deg)` }}>
-                  <b className="block text-[15px] font-semibold">{tb.label}</b>
-                  <span className="text-[11.5px] text-soft">
+                  <b className="block text-lg leading-none font-semibold sm:text-[15px] sm:leading-tight">
+                    {tb.label}
+                  </b>
+                  {/* On a phone the table is too small for the seats; they are in its form. */}
+                  <span className="hidden text-[11.5px] whitespace-nowrap text-soft sm:block">
                     {t('admin:floors.seats', { count: tb.seats })}
                   </span>
                 </span>
