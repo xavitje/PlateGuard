@@ -1,8 +1,13 @@
 import type { AllergenResponse } from '@plateguard/contracts';
+import { vagueIngredient } from '@plateguard/domain';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/client';
 import { ChevronLeft } from '../components/icons';
+
+/** A kind of food ("Zuivel") by either name, not one ingredient: it cannot be checked. */
+export const vague = (i: { name: string; nameNl?: string | null }) =>
+  !!(vagueIngredient(i.name) ?? vagueIngredient(i.nameNl ?? ''));
 
 export const input =
   'min-h-11 w-full min-w-0 rounded-[10px] border border-line-strong bg-card px-3 text-base text-ink';

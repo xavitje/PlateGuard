@@ -91,6 +91,8 @@
     "libraryTraces": "Controleer het etiket ook op sporen van: {allergens}",
     "libraryAddTraces": "Toevoegen aan Kan sporen bevatten",
     "librarySubstitute": "Hebben jullie ook een variant zonder {allergens}? Maak die als eigen ingrediënt en component, en zet hem bij het component onder ‘Kan vervangen worden door’. De gast krijgt standaard het gewone; de keuken krijgt de vervanger alleen voorgesteld als die zelf door de allergiecontrole komt.",
+    "vagueBadge": "Onduidelijk",
+    "vagueHint": "“{name}” is een soort product, geen ingrediënt. Geef het een concrete naam (bijvoorbeeld roomkaas) voordat je het controleert.",
     "libraryBadge": "Allergeen mist?",
     "libraryAutoFilled": "Aangevuld uit de ingrediëntenbibliotheek. Je kunt altijd zelf allergenen toevoegen.",
     "delete": "Ingrediënt verwijderen",
