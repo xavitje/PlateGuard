@@ -62,6 +62,15 @@ export function Toggle({
   );
 }
 
+/** "Glutenbevattende granen (tarwe)": a subtype alone reads as if it were not gluten. */
+export function allergenLabel(allergens: AllergenResponse[], code: string): string {
+  const a = allergens.find((x) => x.code === code);
+  let root = a;
+  while (root?.parent) root = allergens.find((x) => x.code === root!.parent);
+  if (!a || !root || root === a) return a?.name ?? code;
+  return `${root.name} (${a.name.toLocaleLowerCase()})`;
+}
+
 /** Allergen chips, subtypes indented under their group. */
 export function AllergenPicker({
   label,
@@ -77,12 +86,15 @@ export function AllergenPicker({
   const toggle = (code: string) =>
     onChange(value.includes(code) ? value.filter((c) => c !== code) : [...value, code]);
   const groups = allergens.filter((a) => !a.parent);
+  // Every level: spelt sits under wheat, under gluten.
+  const below = (code: string): AllergenResponse[] =>
+    allergens.filter((a) => a.parent === code).flatMap((a) => [a, ...below(a.code)]);
   return (
     <fieldset className="grid gap-1.5">
       <legend className="mb-1 text-[13.5px] font-medium text-soft">{label}</legend>
       <div className="flex flex-wrap gap-1.5">
         {groups.flatMap((g) =>
-          [g, ...allergens.filter((a) => a.parent === g.code)].map((a) => (
+          [g, ...below(g.code)].map((a) => (
             <button
               key={a.code}
               type="button"

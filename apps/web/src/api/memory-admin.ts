@@ -6,7 +6,12 @@ import type {
   MenuDraftResponse,
   MenuVersionSummary,
 } from '@plateguard/contracts';
-import { DEFAULT_TAXONOMY, type Component, type ResolvedDish } from '@plateguard/domain';
+import {
+  DEFAULT_TAXONOMY,
+  missingAllergens,
+  type Component,
+  type ResolvedDish,
+} from '@plateguard/domain';
 import { ALLERGEN_NAMES } from '../allergens';
 import { ApiError, type AdminClient } from './client';
 import type { createMemorySetup } from './memory-setup';
@@ -51,6 +56,7 @@ export function createMemoryAdmin(
         synonyms: [],
         contains: i.contains,
         mayContain: i.mayContain,
+        absentConfirmed: [],
         supplier: null,
         brand: null,
         articleNumber: null,
@@ -129,15 +135,19 @@ export function createMemoryAdmin(
         const c = components.get(cid)!;
         return [...c.ingredientIds.map((i) => ingredients.get(i)!), ...c.childIds.flatMap(visit)];
       };
-      return dish.componentIds
-        .flatMap(visit)
-        .filter((i) => !i.verifiedAt)
-        .map((i) => ({
-          code: 'UNVERIFIED_INGREDIENT' as const,
-          dishId,
-          dishName: dish.name,
-          name: i.name,
-        }));
+      const used = dish.componentIds.flatMap(visit);
+      const base = { dishId, dishName: dish.name };
+      return [
+        ...used.flatMap((i) => {
+          const allergens = missingAllergens(i).contains;
+          return allergens.length
+            ? [{ ...base, code: 'LIBRARY_ALLERGEN_MISSING' as const, name: i.name, allergens }]
+            : [];
+        }),
+        ...used
+          .filter((i) => !i.verifiedAt)
+          .map((i) => ({ ...base, code: 'UNVERIFIED_INGREDIENT' as const, name: i.name })),
+      ];
     }),
   });
 
@@ -153,12 +163,19 @@ export function createMemoryAdmin(
       const key = existing ?? id('i');
       const before = ingredients.get(key);
       if (existing && !before) throw new ApiError(404, 'INGREDIENT_NOT_FOUND');
+      const draft = { contains: body.contains ?? [], mayContain: body.mayContain ?? [] };
+      const expected = missingAllergens({ ...draft, name: body.name }).contains;
+      const confirmed = body.absentConfirmed ?? [];
+      const unconfirmed = expected.filter((c) => !confirmed.includes(c));
+      if (body.verified && unconfirmed.length > 0)
+        throw new ApiError(400, 'LIBRARY_ALLERGEN_UNCONFIRMED', { allergens: unconfirmed });
       const row: IngredientResponse = {
         id: key,
         name: body.name,
         synonyms: body.synonyms ?? [],
         contains: body.contains ?? [],
         mayContain: body.mayContain ?? [],
+        absentConfirmed: body.verified ? confirmed.filter((c) => expected.includes(c)) : [],
         supplier: body.supplier ?? null,
         brand: body.brand ?? null,
         articleNumber: body.articleNumber ?? null,

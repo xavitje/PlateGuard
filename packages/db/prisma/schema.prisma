@@ -359,6 +359,8 @@ model Ingredient {
   articleNumber  String?   @map("article_number")
   contains       String[]
   mayContain     String[]  @map("may_contain")
+  /// Library allergens (gluten in couscous) the label check found absent: a gluten-free couscous.
+  absentConfirmed String[] @default([]) @map("absent_confirmed")
   verifiedById   String?   @map("verified_by_id") @db.Uuid
   verifiedAt     DateTime? @map("verified_at")
   verifiedSource String?   @map("verified_source")

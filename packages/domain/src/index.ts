@@ -9,3 +9,4 @@ export * from './kitchen.js';
 export * from './card.js';
 export * from './allergy-text.js';
 export * from './allergy-options.js';
+export * from './ingredient-library.js';

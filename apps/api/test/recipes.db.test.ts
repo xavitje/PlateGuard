@@ -9,12 +9,50 @@ import type { Principal } from '@plateguard/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/common/prisma.service.js';
 import { RecipesRepository } from '../src/modules/recipes/recipes.repository.js';
-import { makesCycle, RecipesService } from '../src/modules/recipes/recipes.service.js';
+import {
+  makesCycle,
+  publishWarnings,
+  RecipesService,
+} from '../src/modules/recipes/recipes.service.js';
 import { MenuRepository } from '../src/modules/service/menu.repository.js';
 import { ServiceRepository } from '../src/modules/service/service.repository.js';
 import { ServiceService } from '../src/modules/service/service.service.js';
 
 const hasDb = !!process.env.DATABASE_URL;
+
+describe('publishWarnings', () => {
+  const couscous = (contains: string[]) => ({
+    kind: 'dish' as const,
+    id: 'd',
+    name: 'Tajine',
+    components: [
+      {
+        id: 'c',
+        name: 'Couscous',
+        omittable: false,
+        premixed: false,
+        suitableForSevere: false,
+        preparedWith: [],
+        components: [],
+        substitutions: [],
+        ingredients: [{ id: 'i', name: 'Couscous', contains, mayContain: [], verified: true }],
+      },
+    ],
+  });
+  it('warns when an ingredient lacks an allergen the library expects', () => {
+    expect(publishWarnings([couscous([])])).toEqual([
+      expect.objectContaining({
+        code: 'LIBRARY_ALLERGEN_MISSING',
+        name: 'Couscous',
+        allergens: ['GLUTEN_WHEAT'],
+      }),
+    ]);
+    expect(publishWarnings([couscous(['GLUTEN'])])).toEqual([]);
+  });
+  it('stays quiet once the label check confirmed it absent', () => {
+    expect(publishWarnings([couscous([])], new Map([['i', ['GLUTEN_WHEAT']]]))).toEqual([]);
+  });
+});
 
 describe('makesCycle', () => {
   const graph = new Map([
@@ -105,7 +143,13 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
   });
 
   it('only a role with ingredient.verify can mark an ingredient verified', async () => {
-    const input = { name: 'Tomato', synonyms: ['tomaat'], contains: [], mayContain: [] };
+    const input = {
+      name: 'Tomato',
+      synonyms: ['tomaat'],
+      contains: [],
+      mayContain: [],
+      absentConfirmed: [],
+    };
     await expect(
       recipes.saveIngredient(ctx, grant('COOK'), location, null, {
         ...input,
@@ -122,6 +166,7 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       synonyms: [],
       contains: ['GLUTEN_WHEAT'],
       mayContain: [],
+      absentConfirmed: [],
       verified: true,
     });
     breadId = bread.id;
@@ -157,10 +202,42 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       synonyms: [],
       contains: ['CELERY'],
       mayContain: [],
+      absentConfirmed: [],
       verified: false,
     });
     expect(edited.verifiedAt).toBeNull();
     expect(edited.usedIn).toBe(1);
+  });
+
+  it('refuses to verify couscous without gluten unless the label check confirms it', async () => {
+    const couscous = {
+      name: 'Couscous',
+      synonyms: [],
+      contains: [],
+      mayContain: [],
+      absentConfirmed: [],
+    };
+    await expect(
+      recipes.saveIngredient(ctx, chef, location, null, { ...couscous, verified: true }),
+    ).rejects.toMatchObject({
+      response: { code: 'LIBRARY_ALLERGEN_UNCONFIRMED', details: { allergens: ['GLUTEN_WHEAT'] } },
+    });
+    // Unverified it saves, and nothing is confirmed.
+    const draft = await recipes.saveIngredient(ctx, chef, location, null, {
+      ...couscous,
+      absentConfirmed: ['GLUTEN_WHEAT'],
+      verified: false,
+    });
+    expect(draft).toMatchObject({ verifiedAt: null, absentConfirmed: [] });
+    const gf = await recipes.saveIngredient(ctx, chef, location, draft.id, {
+      ...couscous,
+      name: 'Couscous (label checked)',
+      absentConfirmed: ['GLUTEN_WHEAT', 'MILK'],
+      verified: true,
+    });
+    // Only what the library expects is kept.
+    expect(gf).toMatchObject({ absentConfirmed: ['GLUTEN_WHEAT'] });
+    expect(gf.verifiedAt).not.toBeNull();
   });
 
   it('warns before publishing what is unverified, and publishes the draft as version 1', async () => {

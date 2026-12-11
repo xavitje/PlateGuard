@@ -6,10 +6,12 @@ import type {
   IngredientDraft,
   IngredientResponse,
 } from '@plateguard/contracts';
+import { missingAllergens } from '@plateguard/domain';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAdmin, useAdminSave, useAllergens, useCan } from './hooks';
 import {
+  allergenLabel,
   AllergenPicker,
   button,
   CheckList,
@@ -71,10 +73,19 @@ function Ingredients() {
       items={rows.map((r) => ({
         id: r.id,
         name: r.name,
-        meta: !r.verifiedAt && (
-          <span className="rounded-full bg-amber/15 px-2 text-[12px] font-semibold text-amber">
-            {t('admin:ingredients.unverified')}
-          </span>
+        meta: (
+          <>
+            {missingAllergens(r).contains.length > 0 && (
+              <span className="rounded-full bg-amber/15 px-2 text-[12px] font-semibold text-amber">
+                {t('admin:ingredients.libraryBadge')}
+              </span>
+            )}
+            {!r.verifiedAt && (
+              <span className="rounded-full bg-amber/15 px-2 text-[12px] font-semibold text-amber">
+                {t('admin:ingredients.unverified')}
+              </span>
+            )}
+          </>
         ),
       }))}
       selected={selected}
@@ -110,6 +121,20 @@ function IngredientForm({
   const [brand, setBrand] = useState(row?.brand ?? '');
   const [articleNumber, setArticleNumber] = useState(row?.articleNumber ?? '');
   const [verified, setVerified] = useState(!!row?.verifiedAt);
+  const [absentConfirmed, setAbsentConfirmed] = useState(row?.absentConfirmed ?? []);
+  const [autoFilled, setAutoFilled] = useState(false);
+  const nameOf = (code: string) => allergenLabel(allergens, code);
+  const list = (codes: string[]) => codes.map(nameOf).join(', ');
+  // What the library expects that is not listed, before and after the label confirmations.
+  const expected = missingAllergens({ name, contains, mayContain });
+  const unconfirmed = expected.contains.filter((c) => !absentConfirmed.includes(c));
+  // A new ingredient gets the library's allergens as soon as its name is typed.
+  const fill = () => {
+    if (row || expected.contains.length + expected.mayContain.length === 0) return;
+    setContains([...contains, ...expected.contains]);
+    setMayContain([...mayContain, ...expected.mayContain]);
+    setAutoFilled(true);
+  };
   const save = useAdminSave((c, l, id: string | null, body: IngredientDraft) =>
     c.saveIngredient(l, id, body),
   );
@@ -127,8 +152,14 @@ function IngredientForm({
             {
               name,
               synonyms: csv(synonyms),
-              contains,
-              mayContain,
+              // Typed and saved with Enter, before the name field lost focus.
+              contains:
+                row || autoFilled ? contains : [...new Set([...contains, ...expected.contains])],
+              mayContain:
+                row || autoFilled
+                  ? mayContain
+                  : [...new Set([...mayContain, ...expected.mayContain])],
+              absentConfirmed: verified ? absentConfirmed : [],
               supplier: supplier || null,
               brand: brand || null,
               articleNumber: articleNumber || null,
@@ -146,7 +177,13 @@ function IngredientForm({
         </p>
       )}
       <Field label={t('admin:fields.name')}>
-        <input className={input} required value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          className={input}
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={fill}
+        />
       </Field>
       <Field label={t('admin:ingredients.synonyms')} hint={t('admin:ingredients.synonymsHint')}>
         <input className={input} value={synonyms} onChange={(e) => setSynonyms(e.target.value)} />
@@ -163,6 +200,75 @@ function IngredientForm({
         value={mayContain}
         onChange={setMayContain}
       />
+      {autoFilled && (
+        <p className="text-[13.5px] text-soft">{t('admin:ingredients.libraryAutoFilled')}</p>
+      )}
+      {expected.contains.length > 0 && (
+        <div
+          role={unconfirmed.length > 0 ? 'alert' : 'status'}
+          className={`grid gap-2 rounded-[12px] p-3 text-[13.5px] ${unconfirmed.length > 0 ? 'bg-amber/10' : 'bg-line/40'}`}
+        >
+          <p className={`font-semibold ${unconfirmed.length > 0 ? 'text-amber' : ''}`}>
+            {t('admin:ingredients.libraryTitle', {
+              name,
+              allergens: list(expected.contains),
+            })}
+          </p>
+          <p>
+            {unconfirmed.length > 0
+              ? t('admin:ingredients.libraryMissing')
+              : t('admin:ingredients.libraryAllConfirmed')}
+          </p>
+          {unconfirmed.length > 0 && (
+            <div>
+              <button
+                type="button"
+                className={button}
+                onClick={() => setContains([...contains, ...unconfirmed])}
+              >
+                {t('admin:ingredients.libraryAdd')}
+              </button>
+            </div>
+          )}
+          {expected.contains.map((code) => (
+            <Toggle
+              key={code}
+              label={t('admin:ingredients.libraryConfirm', { allergen: nameOf(code) })}
+              hint={
+                can('ingredient.verify')
+                  ? t('admin:ingredients.libraryConfirmHint')
+                  : t('admin:ingredients.libraryConfirmNotAllowed')
+              }
+              checked={absentConfirmed.includes(code)}
+              disabled={!can('ingredient.verify')}
+              onChange={(on) => {
+                setAbsentConfirmed(
+                  on ? [...absentConfirmed, code] : absentConfirmed.filter((c) => c !== code),
+                );
+                // Confirming is a label check: it records a verification.
+                if (on) setVerified(true);
+              }}
+            />
+          ))}
+          <p className="text-soft">
+            {t('admin:ingredients.librarySubstitute', { allergens: list(expected.contains) })}
+          </p>
+        </div>
+      )}
+      {expected.mayContain.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-soft">
+          <span>
+            {t('admin:ingredients.libraryTraces', { allergens: list(expected.mayContain) })}
+          </span>
+          <button
+            type="button"
+            className={button}
+            onClick={() => setMayContain([...mayContain, ...expected.mayContain])}
+          >
+            {t('admin:ingredients.libraryAddTraces')}
+          </button>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t('admin:ingredients.supplier')}>
           <input className={input} value={supplier} onChange={(e) => setSupplier(e.target.value)} />
@@ -187,7 +293,10 @@ function IngredientForm({
         }
         checked={verified}
         disabled={!can('ingredient.verify')}
-        onChange={setVerified}
+        onChange={(on) => {
+          setVerified(on);
+          if (!on) setAbsentConfirmed([]);
+        }}
       />
       {changedAllergens && verified && row?.verifiedAt && (
         <p className="text-[13.5px] text-soft">{t('admin:ingredients.reverify')}</p>
@@ -351,6 +460,7 @@ function ComponentForm({
           />
         )}
       />
+      <p className="-mt-2 text-[12.5px] text-soft">{t('admin:components.substitutesHint')}</p>
       <CheckList
         label={t('admin:components.equipment')}
         items={equipment}
