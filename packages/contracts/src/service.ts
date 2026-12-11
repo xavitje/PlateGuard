@@ -45,10 +45,52 @@ export const SeatParamZ = z.coerce.number().int().min(1).max(99);
 
 // Responses. Plain types: the server builds them, the app reads them.
 
+/** The emoji someone can pick as their profile picture. */
+export const AVATAR_EMOJIS = [
+  '🧑‍🍳',
+  '👩‍🍳',
+  '👨‍🍳',
+  '🍕',
+  '🍔',
+  '🥗',
+  '🍣',
+  '🍝',
+  '🥐',
+  '🧁',
+  '🍷',
+  '☕',
+  '🌶️',
+  '🥑',
+  '🍋',
+  '🐟',
+  '🦊',
+  '🐻',
+  '🌻',
+  '⭐',
+] as const;
+
+/** Square, in pixels: what the app makes of an uploaded picture, and what it advises. */
+export const AVATAR_SIZE = 256;
+
+/** The profile picture: '' for the initials, one of AVATAR_EMOJIS, or a small image as a data URL. */
+export const AvatarZ = z.strictObject({
+  avatar: z.union([
+    z.literal(''),
+    z.enum(AVATAR_EMOJIS),
+    // A 256 px JPEG is about 20 KB; the cap leaves room without letting big files in.
+    z
+      .string()
+      .max(200_000)
+      .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/),
+  ]),
+});
+export type Avatar = z.infer<typeof AvatarZ>;
+
 export interface MeResponse {
   /** Set when a platform admin opened this restaurant as its owner: their email. */
   platformAdmin?: string;
-  user: { id: string; name: string; locale: string };
+  /** avatar: see AvatarZ. */
+  user: { id: string; name: string; locale: string; avatar: string };
   locations: {
     id: string;
     organizationId: string;

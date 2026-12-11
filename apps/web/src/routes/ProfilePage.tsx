@@ -1,11 +1,14 @@
+import { AVATAR_EMOJIS, AVATAR_SIZE } from '@plateguard/contracts';
 import { SUPPORTED_LOCALES, type Locale } from '@plateguard/i18n';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { input } from '../admin/ui';
+import { button, input, SaveError } from '../admin/ui';
+import { Avatar, squareAvatar } from '../components/Avatar';
 import { segmentItem, segmentTrack } from '../components/segment';
 import { rememberLocale } from '../i18n';
-import { useMe, useSession } from '../service/ServiceProvider';
+import { useClient, useMe, useSession } from '../service/ServiceProvider';
 import { workspaces, WORKSPACE_PATH } from '../shell/home';
 import { PageTitle } from '../shell/TabsLayout';
 import { applyTheme, storedTheme, THEMES, type Theme } from '../theme';
@@ -42,6 +45,8 @@ export function ProfilePage() {
           {t('profile:signedInAs', { name: me.user.name })} · {me.locations[0]?.name}
         </p>
       )}
+
+      {me && <AvatarPicker name={me.user.name} avatar={me.user.avatar} />}
 
       <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
         {t('profile:appearance')}
@@ -131,6 +136,94 @@ export function ProfilePage() {
         <button className={`${row} text-red`} type="button" onClick={signOut}>
           {t('profile:signOut')}
         </button>
+      </section>
+    </>
+  );
+}
+
+const MAX_UPLOAD_MB = 5;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+/** Your own picture on the profile button: a photo, an emoji, or your initials. Saved at once. */
+function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
+  const { t } = useTranslation();
+  const client = useClient();
+  const qc = useQueryClient();
+  const [fileError, setFileError] = useState<'type' | 'size' | 'read' | null>(null);
+  const save = useMutation({
+    mutationFn: (next: string) => client.setAvatar({ avatar: next }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
+  });
+  const pick = (next: string) => {
+    setFileError(null);
+    save.mutate(next);
+  };
+  const shown = save.isPending ? save.variables : avatar;
+
+  return (
+    <>
+      <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+        {t('profile:avatar.title')}
+      </h2>
+      <section className="grid gap-3 rounded-[18px] bg-card p-3.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <Avatar name={name} avatar={shown} className="size-16 rounded-[18px] text-[20px]" />
+          <label className={`${button} inline-flex cursor-pointer items-center`}>
+            {t('profile:avatar.upload')}
+            <input
+              type="file"
+              accept={IMAGE_TYPES.join(',')}
+              className="sr-only"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                if (!IMAGE_TYPES.includes(file.type)) return setFileError('type');
+                if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return setFileError('size');
+                try {
+                  pick(await squareAvatar(file));
+                } catch {
+                  setFileError('read');
+                }
+              }}
+            />
+          </label>
+          {shown && (
+            <button type="button" className={button} onClick={() => pick('')}>
+              {t('profile:avatar.initials')}
+            </button>
+          )}
+        </div>
+        <p className="text-[13px] text-soft">
+          {t('profile:avatar.hint', { size: AVATAR_SIZE, mb: MAX_UPLOAD_MB })}
+        </p>
+        {fileError && (
+          <p role="alert" className="text-[14px] font-medium text-red">
+            {t(`profile:avatar.errors.${fileError}`, { mb: MAX_UPLOAD_MB })}
+          </p>
+        )}
+        <SaveError error={save.error} />
+        <div
+          role="radiogroup"
+          aria-label={t('profile:avatar.emoji')}
+          className="flex flex-wrap gap-1.5"
+        >
+          {AVATAR_EMOJIS.map((e) => (
+            <button
+              key={e}
+              type="button"
+              role="radio"
+              aria-checked={shown === e}
+              aria-label={e}
+              onClick={() => pick(e)}
+              className={`press grid size-11 place-items-center rounded-[12px] border text-[22px] ${
+                shown === e ? 'border-brand bg-brand-soft' : 'border-line hover:bg-mist'
+              }`}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
       </section>
     </>
   );

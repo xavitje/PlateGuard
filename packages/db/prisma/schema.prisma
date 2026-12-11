@@ -205,6 +205,9 @@ model User {
   name         String
   locale       String  @default("en")
   passwordHash String? @map("password_hash")
+  /// An emoji or a 256 px square image as a data URL, chosen in Profiel. Null: their initials.
+  /// shortcut: kept in the database like Location.photo; move to Vercel Blob if images grow.
+  avatar       String?
 
   roles         RoleAssignment[]
   pins          StaffPin[]

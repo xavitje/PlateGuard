@@ -38,6 +38,23 @@ export class AuthRepository {
     };
   }
 
+  /** Read apart from findPrincipal, which runs on every request: the picture can be 200 KB. */
+  async avatarOf(userId: string): Promise<string> {
+    const u = await this.prisma.system().user.findUnique({
+      where: { id: userId },
+      select: { avatar: true },
+    });
+    return u?.avatar ?? '';
+  }
+
+  /** Only ever the signed-in user's own row: the id comes from the session, never the request. */
+  async setAvatar(userId: string, avatar: string): Promise<void> {
+    await this.prisma.system().user.update({
+      where: { id: userId },
+      data: { avatar: avatar || null },
+    });
+  }
+
   /**
    * For a token of a platform admin acting as owner: the admin's email and the restaurant, as
    * long as the admin still exists and still acts as this user.
