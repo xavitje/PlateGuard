@@ -25,7 +25,7 @@ const PARTS = {
     { id: 'outcomes', path: null, target: [] },
   ],
   waiter: [
-    { id: 'seat', path: '/tables', target: ['table-allergy', 'table'] },
+    { id: 'seat', path: '/tables', target: ['table-allergy', 'table', 'tables-empty'] },
     { id: 'info', path: 'table', target: ['quick-allergies', 'allergies'] },
     { id: 'order', path: 'table', target: ['menu'] },
     { id: 'alerts', path: '/alerts', target: ['alerts'] },
@@ -109,6 +109,8 @@ interface Target {
   below: boolean;
   /** Phone: the card right next to the element, in the free space above or below it. */
   beside: CSSProperties | null;
+  /** The data-tour name of the element found. */
+  found?: string;
 }
 
 /**
@@ -150,7 +152,7 @@ function useTarget(names: string[]): Target {
           rect.left < c.right &&
           rect.right > c.left;
       }
-      setState({ rect, below, beside });
+      setState({ rect, below, beside, found: el?.dataset.tour });
     };
     update();
     const timer = setInterval(update, 200);
@@ -200,7 +202,7 @@ export function Tour() {
   useEffect(() => next.current?.focus({ preventScroll: true }), [open, index]);
   const steps = tourSteps(me?.locations[0]?.permissions ?? []);
   const step = steps[Math.min(index, steps.length - 1)]!;
-  const { rect, below, beside } = useTarget(open ? step.target : NOTHING);
+  const { rect, below, beside, found } = useTarget(open ? step.target : NOTHING);
 
   if (!open || !me || !userId) return null;
   const last = index >= steps.length - 1;
@@ -262,7 +264,10 @@ export function Tour() {
           {t(`tour:steps.${step.part}.${step.id}.title`)}
         </h2>
         <p className="text-[13.5px] leading-snug lg:text-[15px]">
-          {t(`tour:steps.${step.part}.${step.id}.body`)}
+          {/* No tables yet: the step points at the button that adds them. */}
+          {t(
+            `tour:steps.${step.part}.${step.id}.${found === 'tables-empty' ? 'emptyBody' : 'body'}`,
+          )}
         </p>
         {step.id === 'outcomes' && (
           <ul className="flex flex-wrap gap-1.5">

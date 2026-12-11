@@ -90,5 +90,14 @@
     "guide": "Wat houdt elke allergie in?",
     "guideTitle": "Uitleg per allergie",
     "longPress": "Of houd een knop ingedrukt."
+  },
+  "empty": {
+    "title": "Nog geen tafels",
+    "body": "Begin met een basisindeling: een begane grond en een terras met tafels voor twee en vier personen. Daarna verschuif, hernoem of verwijder je tafels in de plattegrond.",
+    "add": "Basisindeling toevoegen",
+    "own": "Zelf indelen",
+    "askOwner": "Er zijn nog geen tafels. Vraag de eigenaar of manager om de plattegrond in te stellen.",
+    "floor": "Nog geen tafels op deze verdieping.",
+    "floorLink": "Tafels toevoegen"
   }
 }

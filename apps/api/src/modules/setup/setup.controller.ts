@@ -54,6 +54,11 @@ export class FloorplanController {
     return this.floorplan.saveFloor(ctx, locationId, null, body);
   }
 
+  @Post('floors/starter')
+  starter(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
+    return this.floorplan.starter(ctx, locationId);
+  }
+
   @Put('floors/order')
   orderFloors(
     @Tenant() ctx: TenantContext,

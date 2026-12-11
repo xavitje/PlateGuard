@@ -8,6 +8,7 @@ type Setup = Pick<
   | 'floors'
   | 'saveFloor'
   | 'orderFloors'
+  | 'starterFloors'
   | 'saveTable'
   | 'layoutFloor'
   | 'staff'
@@ -93,6 +94,10 @@ export function createMemorySetup(me: string): Setup {
           tables: [],
         });
       return copy();
+    },
+    // The demo always has tables, so the starter plan is refused as on the API.
+    starterFloors: async () => {
+      throw new ApiError(409, 'TABLES_EXIST');
     },
     orderFloors: async (_, ids) => {
       floors = ids.map((id) => floors.find((f) => f.id === id)!);

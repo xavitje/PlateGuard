@@ -90,5 +90,14 @@
     "guide": "What does each allergy mean?",
     "guideTitle": "Allergies explained",
     "longPress": "Or hold a button down."
+  },
+  "empty": {
+    "title": "No tables yet",
+    "body": "Start with a basic layout: a ground floor and a terrace with tables for two and four. Then move, rename or remove tables in the floor plan.",
+    "add": "Add basic layout",
+    "own": "Set up myself",
+    "askOwner": "There are no tables yet. Ask the owner or manager to set up the floor plan.",
+    "floor": "No tables on this floor yet.",
+    "floorLink": "Add tables"
   }
 }

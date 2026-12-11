@@ -4,6 +4,7 @@ import { audit, Prisma, type TenantTx as Tx } from '@plateguard/db';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { TenantContext } from '../auth/permissions.js';
+import { addStarterPlan } from './starter-plan.js';
 
 /**
  * The locations of one organization, under row-level security. The caller passes a context with
@@ -78,6 +79,7 @@ export class LocationsRepository {
         await tx.staffPin.create({
           data: { userId: input.userId, locationId: input.id, pinHash: pin.pinHash },
         });
+      await addStarterPlan(tx, input.id, settings.defaultLocale);
       const copied = input.copyMenuFrom ? await copyMenu(tx, input.copyMenuFrom, input.id) : 0;
       await audit(tx, ctx, {
         locationId: input.id,

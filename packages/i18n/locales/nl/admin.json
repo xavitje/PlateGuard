@@ -52,7 +52,8 @@
     "INGREDIENT_NOT_FOUND": "Dit ingrediënt bestaat niet meer. Laad opnieuw en probeer het nog eens.",
     "MENU_PUBLISHED": "Deze kaart is al eens gepubliceerd en blijft bewaard: bestellingen zijn ermee beoordeeld.",
     "MENU_LAST": "Er moet minstens één kaart blijven.",
-    "MENU_NOT_FOUND": "Deze kaart bestaat niet meer. Laad opnieuw."
+    "MENU_NOT_FOUND": "Deze kaart bestaat niet meer. Laad opnieuw.",
+    "TABLES_EXIST": "Er staan al tafels in de plattegrond. Pas ze daar aan."
   },
   "fields": {
     "name": "Naam",

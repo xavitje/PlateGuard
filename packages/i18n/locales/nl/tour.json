@@ -30,7 +30,8 @@
     "waiter": {
       "seat": {
         "title": "Kies een tafel",
-        "body": "Tik op een tafel om de stoelen te openen. Een gekleurde rand betekent dat er een allergie aan tafel zit."
+        "body": "Tik op een tafel om de stoelen te openen. Een gekleurde rand betekent dat er een allergie aan tafel zit.",
+        "emptyBody": "Er zijn nog geen tafels. Met één tik zet je een begane grond en een terras klaar; daarna kies je hier een tafel om de stoelen te openen."
       },
       "info": {
         "title": "Allergie per stoel",
