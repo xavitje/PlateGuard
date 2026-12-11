@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { TERMS_VERSION } from '@plateguard/contracts';
+import { AvatarZ, TERMS_VERSION } from '@plateguard/contracts';
 import { hashPin, verifyPin } from '@plateguard/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/common/prisma.service.js';
@@ -37,6 +37,21 @@ describe('PIN hashes', () => {
     expect(await verifyPin('4321', a)).toBe(false);
     expect(await hashPin('1234')).not.toBe(a);
     await expect(hashPin('12')).rejects.toThrow();
+  });
+});
+
+describe('profile picture', () => {
+  const ok = (avatar: string) => AvatarZ.safeParse({ avatar }).success;
+  it('takes the initials, a listed emoji or a small image', () => {
+    expect(ok('')).toBe(true);
+    expect(ok('🧑‍🍳')).toBe(true);
+    expect(ok('data:image/jpeg;base64,/9j/4AAQ==')).toBe(true);
+  });
+  it('refuses other text, other files and big images', () => {
+    expect(ok('<b>hi</b>')).toBe(false);
+    expect(ok('data:image/svg+xml;base64,PHN2Zz4=')).toBe(false);
+    expect(ok('data:text/html;base64,PGI+')).toBe(false);
+    expect(ok(`data:image/png;base64,${'A'.repeat(200_000)}`)).toBe(false);
   });
 });
 

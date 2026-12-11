@@ -92,7 +92,7 @@ describe('PlatformPage', () => {
           expiresAt: '',
           me: {
             platformAdmin: 'rafi@example.com',
-            user: { id: 'u', name: 'PlateGuard', locale: 'en' },
+            user: { id: 'u', name: 'PlateGuard', locale: 'en', avatar: '' },
             locations: [],
           },
         });

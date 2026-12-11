@@ -28,5 +28,17 @@
     }
   },
   "otherLocations": "Andere locaties",
-  "switchHint": "Log daar in met je pincode van die locatie. Dit apparaat werkt daarna voor die locatie."
+  "switchHint": "Log daar in met je pincode van die locatie. Dit apparaat werkt daarna voor die locatie.",
+  "avatar": {
+    "title": "Profielfoto",
+    "upload": "Foto kiezen",
+    "initials": "Letters gebruiken",
+    "emoji": "Of kies een emoji",
+    "hint": "Een vierkante foto werkt het best, minstens {size} × {size} pixels. JPG, PNG of WebP, tot {mb} MB. We snijden hem bij tot een vierkant van {size} × {size}.",
+    "errors": {
+      "type": "Kies een JPG-, PNG- of WebP-afbeelding.",
+      "size": "Deze foto is groter dan {mb} MB. Kies een kleinere.",
+      "read": "Deze afbeelding kon niet worden gelezen. Probeer een andere."
+    }
+  }
 }
