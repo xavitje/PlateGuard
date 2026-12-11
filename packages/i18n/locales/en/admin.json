@@ -697,5 +697,11 @@
     "done": "Done: every dish has been reviewed. Skipped dishes are here again next time.",
     "nothing": "Nothing to review: every ingredient is checked.",
     "stuck": "{count, plural, one {Fix the red ingredient first, or skip this dish.} other {Fix the # red ingredients first, or skip this dish.}}"
+  },
+  "groups": {
+    "menu": "Menu",
+    "restaurant": "Restaurant & team",
+    "safety": "Safety",
+    "integrations": "Integrations"
   }
 }
