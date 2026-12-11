@@ -155,6 +155,11 @@ export function MenuReview() {
                           {t('admin:import.may')} {allergenLabel(allergens, a)}
                         </span>
                       ))}
+                      {i.contains.length + i.mayContain.length === 0 && (
+                        <span className="rounded-full bg-line px-2 text-[12px] text-soft">
+                          {t('admin:ingredients.noAllergens')}
+                        </span>
+                      )}
                       {i.verifiedAt && (
                         <span className="text-[12px] text-soft">{t('admin:review.checked')}</span>
                       )}
