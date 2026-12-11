@@ -13,6 +13,8 @@
   --color-ink: var(--pg-ink);
   --color-soft: var(--pg-soft);
   --color-line: var(--pg-line);
+  --color-line-strong: var(--pg-line-strong);
+  --color-well: var(--pg-well);
   --color-red: var(--pg-red);
   --color-amber: var(--pg-amber);
   --radius-sm: var(--pg-radius-sm);

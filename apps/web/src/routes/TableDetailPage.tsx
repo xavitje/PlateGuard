@@ -52,7 +52,7 @@ function QuickButton({
       onClick={() => {
         if (!consumeLong()) onAdd();
       }}
-      className="press min-h-9 rounded-full bg-mist px-3 text-[13px] font-medium select-none [-webkit-touch-callout:none]"
+      className="press min-h-9 rounded-full bg-mist px-3 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[13px] font-medium select-none [-webkit-touch-callout:none]"
     >
       + {label}
     </button>
@@ -220,7 +220,7 @@ export function TableDetailPage() {
                       body: { allergies: current, noAllergy: !seatState.noAllergy },
                     })
                   }
-                  className={`press min-h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold ${seatState.noAllergy ? 'bg-brand-soft text-brand-ink' : 'bg-mist'}`}
+                  className={`press min-h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold ${seatState.noAllergy ? 'bg-brand-soft text-brand-ink' : 'bg-mist shadow-[inset_0_0_0_1px_var(--pg-line-strong)]'}`}
                 >
                   {t('tables:noAllergy')}
                 </button>
@@ -317,7 +317,7 @@ export function TableDetailPage() {
                 id="more-allergies"
                 value=""
                 onChange={(e) => pickChoice(e.target.value)}
-                className="min-h-11 w-full rounded-full border border-line bg-bg px-3.5 text-base text-soft"
+                className="min-h-11 w-full rounded-full border border-line-strong bg-bg px-3.5 text-base text-soft"
               >
                 <option value="">{t('tables:moreAllergies')}</option>
                 {(['recipes', 'own', 'byHand'] as OptionGroup[]).map((group) => {
@@ -356,14 +356,14 @@ export function TableDetailPage() {
                   role="combobox"
                   aria-expanded={typed.length > 0}
                   aria-controls="ingredient-suggestions"
-                  className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-bg px-3.5 text-base"
+                  className="min-h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-bg px-3.5 text-base"
                 />
               </div>
               {typed && (
                 <ul
                   id="ingredient-suggestions"
                   aria-label={t('tables:suggestions')}
-                  className="mt-2 grid gap-1 rounded-[14px] border border-line bg-bg p-1"
+                  className="mt-2 grid gap-1 rounded-[14px] border border-line-strong bg-bg p-1"
                 >
                   {suggestions.map((m) => (
                     <li key={m.id}>

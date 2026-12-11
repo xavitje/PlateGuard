@@ -27,7 +27,7 @@ export function TablesPage() {
               role="tab"
               aria-selected={floor?.id === f.id}
               onClick={() => setFloor(f.id)}
-              className={`-mb-px min-h-11 shrink-0 border-b-2 px-0.5 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 ${floor?.id === f.id ? 'border-brand text-ink' : 'border-transparent text-soft hover:text-ink'}`}
+              className={`-mb-px min-h-11 shrink-0 border-b-[3px] px-0.5 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 ${floor?.id === f.id ? 'border-brand-ink text-ink' : 'border-transparent text-soft hover:text-ink'}`}
             >
               {f.name}
             </button>
@@ -44,7 +44,7 @@ export function TablesPage() {
         <div
           role="group"
           aria-label={floor.name}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-mist bg-[radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px] shadow-card"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-well bg-[radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px] shadow-card"
         >
           <div className={PLAN_AREA}>
             {floor.tables.map((tb) => {
@@ -102,6 +102,7 @@ function TableTile({
 }) {
   const { t } = useTranslation();
   const free = tb.guests === 0;
+  const pill = compact && tb.shape === 'ROUND' && tb.allergyGuests > 0;
   return (
     <Link
       to={`/tables/${tb.label}`}
@@ -109,10 +110,10 @@ function TableTile({
       aria-label={t('tables:table', { label: tb.label })}
       className={`press grid gap-0.5 text-ink no-underline ${className} ${
         free
-          ? 'bg-[color-mix(in_srgb,var(--pg-card)_60%,transparent)] shadow-[inset_0_0_0_1px_var(--pg-line)]'
+          ? 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line-strong)]'
           : tb.allergyGuests > 0
-            ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand-ink),0_8px_20px_-12px_rgba(16,24,40,0.35)]'
-            : 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line),0_8px_20px_-12px_rgba(16,24,40,0.35)]'
+            ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand-ink),0_8px_20px_-10px_rgba(0,0,0,0.45)]'
+            : 'bg-card shadow-[inset_0_0_0_2px_var(--pg-line-strong),0_8px_20px_-10px_rgba(0,0,0,0.45)]'
       }`}
     >
       <span
@@ -129,7 +130,7 @@ function TableTile({
             {free ? t('tables:free') : t('tables:guests', { count: tb.guests })}
           </span>
         )}
-        {tb.allergyGuests > 0 && (
+        {tb.allergyGuests > 0 && !pill && (
           <span
             className={`font-medium text-brand-ink ${compact ? 'text-[10.5px] leading-tight' : 'text-xs'}`}
           >
@@ -139,6 +140,15 @@ function TableTile({
           </span>
         )}
       </span>
+      {pill && (
+        // A small round table has no room inside: the count sits on its bottom edge.
+        <span
+          className="absolute top-full left-1/2 rounded-full bg-brand-ink px-1.5 py-px text-[10.5px] leading-tight font-semibold whitespace-nowrap text-card"
+          style={{ transform: `translate(-50%, -60%) rotate(${-rotation}deg)` }}
+        >
+          {t('tables:allergyShort', { count: tb.allergyGuests })}
+        </span>
+      )}
       {tb.openAlerts > 0 && (
         <span
           className={`absolute grid h-5 min-w-5 place-items-center rounded-full bg-red px-1.5 text-[11.5px] font-bold text-white ${

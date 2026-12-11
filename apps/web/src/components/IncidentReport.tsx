@@ -185,7 +185,7 @@ export function IncidentReport({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="min-h-11 rounded-full bg-mist px-4 text-[14px] font-semibold"
+          className="min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[14px] font-semibold"
         >
           {t('admin:incidents.cancel')}
         </button>
