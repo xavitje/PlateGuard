@@ -623,3 +623,65 @@ export function missingAllergens(ingredient: {
     matched: lib.matched,
   };
 }
+
+// How it was cooked, not what it is: "geroosterde paprika" is paprika.
+const PREPARATION = new Set(
+  (
+    'geroosterd geroosterde gegrild gegrilde gerookt gerookte gebakken gefrituurd gefrituurde ' +
+    'gekookt gekookte gestoofd gestoofde gesmoord gesmoorde gemarineerd gemarineerde gepekeld ' +
+    'gepekelde ingelegd ingelegde zoetzuur zoetzure gekonfijt gekonfijte gekarameliseerd ' +
+    'gekarameliseerde gepocheerd gepocheerde geblancheerd geblancheerde geblakerd geblakerde ' +
+    'gebrand gebrande getoast getoaste gedroogd gedroogde vers verse versgesneden gesneden ' +
+    'geflambeerd geflambeerde pulled roasted grilled smoked fried toasted pickled braised stewed ' +
+    'marinated poached blanched caramelised caramelized candied charred seared flamed dried fresh'
+  ).split(' '),
+);
+
+/**
+ * The ingredient without how it was prepared: "Geroosterde paprika" becomes "Paprika". Kept as it
+ * is when the preparation is what the library knows an allergen by, or when nothing would be left.
+ */
+export function cleanIngredientName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  let n = 0;
+  while (n < parts.length - 1 && PREPARATION.has(words(parts[n]!).trim())) n++;
+  if (n === 0) return name.trim();
+  const rest = parts.slice(n).join(' ');
+  const clean = rest.charAt(0).toLocaleUpperCase() + rest.slice(1);
+  const before = lookupIngredient(name);
+  const after = lookupIngredient(clean);
+  const lost = (k: 'contains' | 'mayContain') => before[k].some((c) => !after[k].includes(c));
+  return lost('contains') || lost('mayContain') ? name.trim() : clean;
+}
+
+// A kind of food, not an ingredient: "zuivel" could be milk, cream or cheese. [names, contains, may contain]
+const VAGUE: [string, string, string?][] = [
+  ['zuivel|zuivelproducten|dairy|dairy products', 'M'],
+  ['noten|nuts|notenmix|mixed nuts', 'N'],
+  ['zaden|seeds|pitten', 'SE'],
+  ['vis|fish', 'F'],
+  ['zeevruchten|seafood', 'F C MO'],
+  ['schaaldieren|schelpdieren|schaal en schelpdieren|shellfish', 'C MO'],
+  ['granen|grains|cereals|graan', 'G'],
+  [
+    'kruiden|herbs|specerijen|spices|kruiden en specerijen|herbs and spices|kruidenmix|spice mix|seasoning|smaakmakers',
+    '',
+    'CE MU',
+  ],
+  [
+    'groente|groenten|vegetables|fruit|vlees|meat|saus|sauce|sauzen|sauces|toppings|garnering|garnituur|garnish',
+    '',
+  ],
+];
+
+/**
+ * The strictest allergens for a name that is a kind of food rather than one ingredient, or null
+ * for a real ingredient. Such an ingredient is unclear: someone has to name what it really is.
+ */
+export function vagueIngredient(
+  name: string,
+): { contains: AllergenCode[]; mayContain: AllergenCode[] } | null {
+  const term = words(name).trim();
+  const hit = VAGUE.find(([names]) => names.split('|').includes(term));
+  return hit ? { contains: codes(hit[1]), mayContain: codes(hit[2]) } : null;
+}

@@ -47,4 +47,31 @@ describe('menu import', () => {
     expect(after.dishIds.length).toBe(before.dishIds.length + 2);
     expect(after.versions).toEqual(before.versions);
   });
+
+  it('uses an ingredient that is already there under a synonym', async () => {
+    const { admin } = createMemoryClient();
+    const loc = 'loc';
+    const pepper = await admin.saveIngredient(loc, null, {
+      name: 'Bell pepper',
+      nameNl: 'Paprika',
+      synonyms: ['Red pepper'],
+      contains: [],
+      mayContain: [],
+      verified: true,
+    });
+    await importDishes(admin, loc, [
+      {
+        name: 'Hummus',
+        category: null,
+        priceCents: null,
+        description: null,
+        components: [
+          { name: 'Hummus', ingredients: [{ name: 'Red pepper', contains: [], mayContain: [] }] },
+        ],
+      },
+    ]);
+    const ingredients = await admin.ingredients(loc);
+    expect(ingredients.filter((i) => i.name === 'Red pepper')).toHaveLength(0);
+    expect(ingredients.find((i) => i.id === pepper.id)?.verifiedAt).not.toBeNull();
+  });
 });

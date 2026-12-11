@@ -6,7 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { MenuImportInput, MenuImportProposal } from '@plateguard/contracts';
-import { missingAllergens } from '@plateguard/domain';
+import { cleanIngredientName, missingAllergens, vagueIngredient } from '@plateguard/domain';
 import { z } from 'zod';
 
 const PROMPT = `These are photos or a PDF of a restaurant menu. Read every dish on it.
@@ -20,6 +20,9 @@ For each dish:
 - components: the parts a cook plates separately (for example "steak", "fries", "pepper sauce"),
   each with its likely ingredients. Use the menu text first; fill in what a typical recipe for
   this dish uses. Keep ingredient names short and generic ("butter", "wheat flour").
+- An ingredient is one product, without how it is cooked: "paprika", not "geroosterde paprika";
+  "salmon", not "smoked salmon". Never a kind of food such as "zuivel", "dairy", "herbs", "nuts" or
+  "sauce": name what it is ("cream cheese", "coriander", "cashew") or, for a sauce, its ingredients.
 - Every component and ingredient also has name (English) and nameNl (Dutch): "Butter" and
   "Roomboter", "Fries" and "Friet".
 - For each ingredient, the allergens it contains and may contain, using only the codes given.
@@ -126,8 +129,8 @@ function tidy(d: MenuImportProposal['dishes'][number]) {
         ingredients: c.ingredients
           .map((i) =>
             withLibrary({
-              name: cut(i.name),
-              nameNl: nl(i.nameNl),
+              name: cut(cleanIngredientName(i.name)),
+              nameNl: nl(i.nameNl && cleanIngredientName(i.nameNl)),
               contains: [...new Set(i.contains)],
               mayContain: [...new Set(i.mayContain)],
             }),
@@ -139,13 +142,18 @@ function tidy(d: MenuImportProposal['dishes'][number]) {
   };
 }
 
-/** The ingredient library adds what the AI missed: couscous gets gluten even if it forgot. */
-function withLibrary<T extends { name: string; contains: string[]; mayContain: string[] }>(i: T) {
+/**
+ * The ingredient library adds what the AI missed: couscous gets gluten even if it forgot. A kind of
+ * food it still named ("zuivel") gets the strictest allergens: milk.
+ */
+function withLibrary<
+  T extends { name: string; nameNl: string | null; contains: string[]; mayContain: string[] },
+>(i: T) {
   // Checked by both names: "Couscous" and "Couscous", but also "Flour" and "Bloem".
   const missing = missingAllergens(i);
-  return {
-    ...i,
-    contains: [...i.contains, ...missing.contains],
-    mayContain: [...i.mayContain, ...missing.mayContain],
-  };
+  const vague = vagueIngredient(i.name) ??
+    vagueIngredient(i.nameNl ?? '') ?? { contains: [], mayContain: [] };
+  const contains = [...new Set([...i.contains, ...missing.contains, ...vague.contains])];
+  const mayContain = [...new Set([...i.mayContain, ...missing.mayContain, ...vague.mayContain])];
+  return { ...i, contains, mayContain: mayContain.filter((c) => !contains.includes(c)) };
 }

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { lookupIngredient, missingAllergens } from '../src/index.js';
+import {
+  cleanIngredientName,
+  lookupIngredient,
+  missingAllergens,
+  vagueIngredient,
+} from '../src/index.js';
 
 const contains = (name: string) => lookupIngredient(name).contains;
 
@@ -106,4 +111,31 @@ describe('missingAllergens', () => {
 it('starch is not flour unless it says wheat', () => {
   expect(contains('tapiocazetmeel')).toEqual([]);
   expect(contains('tarwezetmeel')).toEqual(['GLUTEN_WHEAT']);
+});
+
+describe('cleanIngredientName', () => {
+  it.each([
+    ['Geroosterde paprika', 'Paprika'],
+    ['Roasted red pepper', 'Red pepper'],
+    ['Zoetzure rode ui', 'Rode ui'],
+    ['Gerookt Maldon zout', 'Maldon zout'],
+    ['Paprika', 'Paprika'],
+    ['Matcha', 'Matcha'],
+    // Nothing left: kept.
+    ['Gerookt', 'Gerookt'],
+    // The library knows dried apricots by their sulphites: the preparation stays.
+    ['Gedroogde abrikozen', 'Gedroogde abrikozen'],
+  ])('%s → %s', (name, clean) => expect(cleanIngredientName(name)).toBe(clean));
+});
+
+describe('vagueIngredient', () => {
+  it('names the strictest allergens for a kind of food', () => {
+    expect(vagueIngredient('Zuivel')).toEqual({ contains: ['MILK'], mayContain: [] });
+    expect(vagueIngredient('Herbs and spices')?.mayContain).toEqual(['CELERY', 'MUSTARD']);
+    expect(vagueIngredient('Saus')).toEqual({ contains: [], mayContain: [] });
+  });
+  it('is null for a real ingredient', () => {
+    expect(vagueIngredient('Roomkaas')).toBeNull();
+    expect(vagueIngredient('Matcha')).toBeNull();
+  });
 });

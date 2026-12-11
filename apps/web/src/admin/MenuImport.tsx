@@ -6,7 +6,7 @@ import type { AdminClient } from '../api/client';
 import { Upload } from '../components/icons';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { useAllergens } from './hooks';
-import { button, primary, SaveError } from './ui';
+import { button, primary, SaveError, vague } from './ui';
 
 type File64 = MenuImportInput['files'][number];
 const key = (s: string) => s.trim().toLocaleLowerCase();
@@ -17,10 +17,10 @@ const key = (s: string) => s.trim().toLocaleLowerCase();
  * ingredients with the same name are used as they are; nothing is published.
  */
 export async function importDishes(admin: AdminClient, loc: string, dishes: ImportedDish[]) {
-  // Known by either name: "Butter" or "Roomboter" is the butter already there.
+  // Known by either name or a synonym: "Butter" or "Roomboter" is the butter already there.
   const ingredients = new Map(
     (await admin.ingredients(loc)).flatMap((i) =>
-      [i.name, i.nameNl ?? ''].filter(Boolean).map((n) => [key(n), i.id] as const),
+      [i.name, i.nameNl ?? '', ...i.synonyms].filter(Boolean).map((n) => [key(n), i.id] as const),
     ),
   );
   // Same name and same ingredients: one component (the fries of three dishes).
@@ -206,7 +206,9 @@ export function MenuImport() {
                               (a) => `${t('admin:import.may')} ${names.get(a) ?? a}`,
                             ),
                           ];
-                          const name = localName(ing, i18n.language);
+                          const name = vague(ing)
+                            ? `${localName(ing, i18n.language)} ⚠ ${t('admin:ingredients.vagueBadge')}`
+                            : localName(ing, i18n.language);
                           return all.length ? `${name} (${all.join(', ')})` : name;
                         })
                         .join(', ')}

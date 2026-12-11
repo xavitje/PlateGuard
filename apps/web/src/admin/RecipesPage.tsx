@@ -22,6 +22,7 @@ import {
   primary,
   SaveError,
   Toggle,
+  vague,
 } from './ui';
 import { MenuImport } from './MenuImport';
 import { PageHeader } from '../shell/TabsLayout';
@@ -140,6 +141,11 @@ function Ingredients() {
                 {t('admin:ingredients.libraryBadge')}
               </span>
             )}
+            {vague(rawIngredient(r.id) ?? r) && (
+              <span className="rounded-full bg-red/15 px-2 text-[12px] font-semibold text-red">
+                {t('admin:ingredients.vagueBadge')}
+              </span>
+            )}
             {!r.verifiedAt && (
               <span className="rounded-full bg-amber/15 px-2 text-[12px] font-semibold text-amber">
                 {t('admin:ingredients.unverified')}
@@ -191,6 +197,8 @@ function IngredientForm({
   const [verified, setVerified] = useState(!!row?.verifiedAt);
   const [absentConfirmed, setAbsentConfirmed] = useState(row?.absentConfirmed ?? []);
   const [autoFilled, setAutoFilled] = useState(false);
+  // "Zuivel" cannot be checked: only a concrete product has a label.
+  const isVague = vague(names.body);
   const nameOf = (code: string) => allergenLabel(allergens, code);
   const list = (codes: string[]) => codes.map(nameOf).join(', ');
   // What the library expects that is not listed, before and after the label confirmations.
@@ -227,11 +235,11 @@ function IngredientForm({
                 row || autoFilled
                   ? mayContain
                   : [...new Set([...mayContain, ...expected.mayContain])],
-              absentConfirmed: verified ? absentConfirmed : [],
+              absentConfirmed: verified && !isVague ? absentConfirmed : [],
               supplier: supplier || null,
               brand: brand || null,
               articleNumber: articleNumber || null,
-              verified,
+              verified: verified && !isVague,
             },
           ],
           { onSuccess: onSaved },
@@ -353,13 +361,16 @@ function IngredientForm({
             ? t('admin:ingredients.verifiedHint')
             : t('admin:ingredients.verifyNotAllowed')
         }
-        checked={verified}
-        disabled={!can('ingredient.verify')}
+        checked={verified && !isVague}
+        disabled={!can('ingredient.verify') || isVague}
         onChange={(on) => {
           setVerified(on);
           if (!on) setAbsentConfirmed([]);
         }}
       />
+      {isVague && (
+        <p className="text-[13.5px] text-red">{t('admin:ingredients.vagueHint', { name })}</p>
+      )}
       {changedAllergens && verified && row?.verifiedAt && (
         <p className="text-[13.5px] text-soft">{t('admin:ingredients.reverify')}</p>
       )}
