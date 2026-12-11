@@ -14,6 +14,7 @@ import { Avatar } from '../components/Avatar';
 import { useAlerts, useMe, useSession } from '../service/ServiceProvider';
 import { useAdminNav } from './adminSections';
 import { homeFor, workspaces } from './home';
+import { Tour } from './Tour';
 
 interface Place {
   to: string;
@@ -72,6 +73,7 @@ export function TabsLayout() {
         <PlatformBanner />
         <Outlet />
       </main>
+      <Tour />
       <nav
         aria-label={t('common:mainNav')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[color-mix(in_srgb,var(--pg-mist)_82%,transparent)] pb-[max(env(safe-area-inset-bottom),10px)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"

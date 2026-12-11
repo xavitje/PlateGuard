@@ -9,6 +9,7 @@ import { Logo } from '../components/icons';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useKitchen, useKitchenAction, useSession } from '../service/ServiceProvider';
 import { PlatformBanner } from '../shell/TabsLayout';
+import { Tour } from '../shell/Tour';
 import { groupTickets } from './kitchen-groups';
 
 const REASONS = ['unsafe', 'missing', 'wrong'] as const;
@@ -97,6 +98,7 @@ export function KitchenPage() {
         <div className="px-3 pt-3 empty:hidden sm:px-6">
           <PlatformBanner />
         </div>
+        <Tour />
         <div className="grid md:min-h-dvh md:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-3 sm:px-6 md:col-span-2">
             <h1 className="flex items-center gap-2.5 text-[22px] font-semibold tracking-[-0.02em]">
