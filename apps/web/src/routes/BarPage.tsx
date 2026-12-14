@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PayPanel } from '../components/PayPanel';
 import { Receipt } from '../components/Receipt';
+import { DrinkMenu } from '../components/DrinkMenu';
 import { euro } from '../money';
 import {
   useBarQueue,
@@ -148,19 +149,7 @@ export function BarPage() {
       {menu.data && drinks.length === 0 && (
         <p className="mx-1.5 text-sm text-soft">{t('tables:bar.noDrinks')}</p>
       )}
-      <section className="flex flex-wrap gap-2 rounded-[18px] bg-card p-3">
-        {drinks.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            onClick={() => add(d.id, 1)}
-            aria-label={t('tables:drinks.add', { name: d.name, price: euro(d.priceCents!) })}
-            className="min-h-12 rounded-full bg-mist px-4 text-[15px] font-semibold"
-          >
-            + {d.name} <span className="font-normal text-soft">{euro(d.priceCents!)}</span>
-          </button>
-        ))}
-      </section>
+      {drinks.length > 0 && <DrinkMenu drinks={drinks} onAdd={(d) => add(d.id, 1)} large />}
       {lines.length > 0 && (
         <>
           <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">

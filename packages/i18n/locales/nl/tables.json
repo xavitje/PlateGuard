@@ -109,8 +109,9 @@
     "mistake": "Verkeerd aangeslagen"
   },
   "drinks": {
-    "title": "Drankjes voor stoel {seat}",
-    "add": "{name} toevoegen voor {price}"
+    "title": "Drankenkaart, stoel {seat}",
+    "add": "{name} toevoegen voor {price}",
+    "other": "Overig"
   },
   "pay": {
     "title": "Afrekenen",

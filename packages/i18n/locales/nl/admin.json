@@ -139,7 +139,7 @@
     "vat21": "21% alcohol",
     "vat0": "0% geen btw",
     "drink": "Drank",
-    "drinkHint": "Aanslaan aan tafel of aan de bar. Staat niet op de allergenenkaart en krijgt geen allergiecheck.",
+    "drinkHint": "Altijd te bestellen, de hele dag, los van de kaarten en zonder gang: aanslaan aan tafel of aan de bar. Staat niet op de allergenenkaart en krijgt geen allergiecheck.",
     "components": "Componenten, in volgorde op het bord",
     "addComponent": "Component toevoegen",
     "category": "Categorie",
@@ -194,7 +194,8 @@
       "copy": "Kopiëren",
       "copyNext": "Kopiëren voor volgende periode",
       "copyName": "{name} (kopie)"
-    }
+    },
+    "drinksNote": "Dranken staan op geen enkele kaart: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Je maakt ze bij Receptuur met Drank aan."
   },
   "floors": {
     "intro": "Verdiepingen staan in deze volgorde in de bedieningsapp. Een verborgen verdieping, zoals een gesloten terras, verdwijnt uit de bediening en houdt haar tafels.",

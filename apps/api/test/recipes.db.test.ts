@@ -316,6 +316,21 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
     await expect(service.order(ctx, loc, '1', 2, offMenu.id, userId)).rejects.toThrow();
   });
 
+  it('a drink has no course and is offered without any card', async () => {
+    const tea = await recipes.saveDish(ctx, loc, null, {
+      name: 'Tea',
+      course: 3,
+      priceCents: 300,
+      vatRate: 9,
+      drink: true,
+      componentIds: [],
+    });
+    expect(tea).toMatchObject({ drink: true, course: 0 });
+    const menu = await service.getMenu(ctx, loc, 'en');
+    expect(menu.drinks.map((d) => d.name)).toContain('Tea');
+    expect(menu.cards.flatMap((c) => c.dishIds)).not.toContain(tea.id);
+  });
+
   it('a lunch card is published on its own; service sees both cards and orders from it', async () => {
     const lunchDish = await recipes.saveDish(ctx, loc, null, {
       name: 'Club sandwich',
