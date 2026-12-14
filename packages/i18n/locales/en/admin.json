@@ -615,7 +615,9 @@
     "cancel": "Discard",
     "done": "{count, plural, one {# dish added to the menu draft.} other {# dishes added to the menu draft.}} Now go through them quickly, dish by dish.",
     "review": "Review now",
-    "card": "On card"
+    "card": "On card",
+    "newCard": "+ New card",
+    "newCardHint": "Name, e.g. Lunch"
   },
   "restaurant": {
     "intro": "What the restaurant is called, where it is and what it looks like. Guests see the name on the menu.",

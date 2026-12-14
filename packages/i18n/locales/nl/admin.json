@@ -615,7 +615,9 @@
     "cancel": "Weggooien",
     "done": "{count, plural, one {# gerecht toegevoegd aan het menuconcept.} other {# gerechten toegevoegd aan het menuconcept.}} Loop ze nu snel na, gerecht voor gerecht.",
     "review": "Nu nalopen",
-    "card": "Op kaart"
+    "card": "Op kaart",
+    "newCard": "+ Nieuwe kaart",
+    "newCardHint": "Naam, bijv. Lunch"
   },
   "restaurant": {
     "intro": "Hoe het restaurant heet, waar het zit en hoe het eruitziet. Gasten zien de naam op de menukaart.",
