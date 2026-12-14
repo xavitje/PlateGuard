@@ -21,6 +21,13 @@ export const TablesIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+export const BarIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M5.5 3.5h13l-6.5 8-6.5-8Z" />
+    <path d="M12 11.5v8M8 20.5h8" />
+  </svg>
+);
+
 export const AlertsIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}>
     <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" />

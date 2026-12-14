@@ -269,7 +269,7 @@ export interface AdminFloor {
 
 // ─── Staff ─────────────────────────────────────────────────────────────────
 
-export const RoleZ = z.enum(['OWNER', 'MANAGER', 'CHEF', 'COOK', 'WAITER', 'RUNNER']);
+export const RoleZ = z.enum(['OWNER', 'MANAGER', 'CHEF', 'COOK', 'WAITER', 'RUNNER', 'CASHIER']);
 export const PinZ = z.string().regex(/^\d{4,6}$/);
 
 export const StaffInputZ = z.strictObject({

@@ -137,5 +137,12 @@
     "tips": "Waarvan fooi",
     "print": "Afdrukken",
     "done": "Klaar"
+  },
+  "bar": {
+    "title": "Bar",
+    "tab": "Bar",
+    "order": "Deze bestelling",
+    "less": "Eén {name} minder",
+    "noDrinks": "Nog geen drankjes. Voeg ze toe bij Recepten als gerecht met Drank aan, met een prijs."
   }
 }

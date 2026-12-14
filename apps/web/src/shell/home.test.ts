@@ -10,19 +10,21 @@ describe('home by role', () => {
     expect(homeFor(ROLE_PERMISSIONS.CHEF)).toBe('/kitchen');
     expect(homeFor(ROLE_PERMISSIONS.COOK)).toBe('/kitchen');
     expect(homeFor(ROLE_PERMISSIONS.RUNNER)).toBe('/kitchen');
+    expect(homeFor(ROLE_PERMISSIONS.CASHIER)).toBe('/bar');
   });
 
   it('offers every place a role can work', () => {
-    expect(workspaces(ROLE_PERMISSIONS.MANAGER)).toEqual(['tables', 'kitchen', 'admin']);
+    expect(workspaces(ROLE_PERMISSIONS.MANAGER)).toEqual(['tables', 'bar', 'kitchen', 'admin']);
     expect(workspaces(ROLE_PERMISSIONS.CHEF)).toEqual(['kitchen', 'admin']);
     expect(workspaces(ROLE_PERMISSIONS.COOK)).toEqual(['kitchen']);
     expect(workspaces(ROLE_PERMISSIONS.RUNNER)).toEqual(['tables', 'kitchen']);
-    expect(workspaces(ROLE_PERMISSIONS.WAITER)).toEqual(['tables']);
+    expect(workspaces(ROLE_PERMISSIONS.WAITER)).toEqual(['tables', 'bar']);
+    expect(workspaces(ROLE_PERMISSIONS.CASHIER)).toEqual(['tables', 'bar']);
   });
 
   it('combines roles: a waiter who also cooks starts at the tables and can open the kitchen', () => {
     const both = [...ROLE_PERMISSIONS.WAITER, ...ROLE_PERMISSIONS.COOK];
     expect(homeFor(both)).toBe('/tables');
-    expect(workspaces(both)).toEqual(['tables', 'kitchen']);
+    expect(workspaces(both)).toEqual(['tables', 'bar', 'kitchen']);
   });
 });

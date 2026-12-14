@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   AlertResponse,
+  BarSale,
   BillCorrection,
+  BillResponse,
   FloorResponse,
   MenuResponse,
   PaymentInput,
@@ -308,6 +310,19 @@ export class ServiceService {
     if (result === 'TOO_MUCH') throw new BadRequestException({ code: 'AMOUNT_TOO_HIGH' });
     const bill = (await this.service.bill(ctx, t.visitId!))!;
     return { bill, table: await this.table(ctx, locationId, label) };
+  }
+
+  /** A paid sale at the bar; the answer is its receipt. */
+  async sellAtBar(
+    ctx: TenantContext,
+    locationId: string,
+    sale: BarSale,
+    userId: string,
+  ): Promise<BillResponse> {
+    const r = await this.service.sellAtBar(ctx, locationId, sale, userId);
+    if (r === 'DISH_NOT_FOUND') throw new NotFoundException({ code: r });
+    if (r === 'WRONG_AMOUNT') throw new BadRequestException({ code: 'AMOUNT_NOT_TOTAL' });
+    return r;
   }
 
   async cancelOrder(

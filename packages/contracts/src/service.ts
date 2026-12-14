@@ -74,6 +74,16 @@ export const PaymentInputZ = z
   );
 export type PaymentInput = z.infer<typeof PaymentInputZ>;
 
+/** POST /locations/:id/bar/sales: drinks sold at the bar, paid at once for the exact total. */
+export const BarSaleZ = z.strictObject({
+  lines: z
+    .array(z.strictObject({ dishId: IdZ, quantity: z.number().int().min(1).max(99) }))
+    .min(1)
+    .max(50),
+  payment: PaymentInputZ,
+});
+export type BarSale = z.infer<typeof BarSaleZ>;
+
 export const SeatParamZ = z.coerce.number().int().min(1).max(99);
 
 // Responses. Plain types: the server builds them, the app reads them.

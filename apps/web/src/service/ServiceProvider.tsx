@@ -1,6 +1,7 @@
 import type { Choice } from '@plateguard/domain';
 import type {
   AlertResponse,
+  BarSale,
   LoginResponse,
   PaymentInput,
   SeatUpdateInput,
@@ -240,6 +241,18 @@ export function usePay(label: string) {
       qc.setQueryData(['table', loc, label], table);
       void qc.invalidateQueries({ queryKey: ['alerts', loc] });
       void qc.invalidateQueries({ queryKey: ['floors', loc] });
+    },
+  });
+}
+
+/** A paid sale at the bar; the answer is the receipt. */
+export function useBarSale() {
+  const client = useClient();
+  const loc = useLocationId();
+  return useMutation({
+    mutationFn: (sale: BarSale) => {
+      if (!loc) throw new Error('No location');
+      return client.sellAtBar(loc, sale);
     },
   });
 }

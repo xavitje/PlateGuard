@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   AdminIcon,
   AlertsIcon,
+  BarIcon,
   ChevronLeft,
   KitchenIcon,
   Logo,
@@ -44,6 +45,9 @@ export function TabsLayout() {
           { to: '/tables', label: t('tables:tab'), Icon: TablesIcon, badge: 0 },
           { to: '/alerts', label: t('alerts:tab'), Icon: AlertsIcon, badge: openAlerts },
         ]
+      : []),
+    ...(places.includes('bar')
+      ? [{ to: '/bar', label: t('tables:bar.tab'), Icon: BarIcon, badge: 0 }]
       : []),
     ...(places.includes('kitchen')
       ? [{ to: '/kitchen', label: t('kitchen:tab'), Icon: KitchenIcon, badge: 0 }]

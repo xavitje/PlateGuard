@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Put, Post, Query } from '@nestjs/common';
 import {
   AlertsReadZ,
+  BarSaleZ,
   BillCorrectionZ,
   DrinkAddZ,
   PaymentInputZ,
@@ -8,6 +9,7 @@ import {
   SeatParamZ,
   SeatUpdateZ,
   type AlertsRead,
+  type BarSale,
   type BillCorrection,
   type DrinkAdd,
   type OrderCreate,
@@ -151,6 +153,17 @@ export class ServiceController {
     @Body(new ZodPipe(PaymentInputZ)) body: PaymentInput,
   ) {
     return this.service.pay(ctx, locationId, label, body, user.userId);
+  }
+
+  @Post('bar/sales')
+  @RequirePermission('bar.sell')
+  sellAtBar(
+    @Tenant() ctx: TenantContext,
+    @CurrentPrincipal() user: Principal,
+    @Param('locationId') locationId: string,
+    @Body(new ZodPipe(BarSaleZ)) body: BarSale,
+  ) {
+    return this.service.sellAtBar(ctx, locationId, body, user.userId);
   }
 
   @Delete('tables/:label/orders/:plateId')

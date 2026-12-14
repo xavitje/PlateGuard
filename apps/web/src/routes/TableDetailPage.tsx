@@ -30,7 +30,7 @@ import {
   type AllergyChoice,
   type OptionGroup,
 } from '../allergens';
-import { useMenu, useTable, useTableWrite } from '../service/ServiceProvider';
+import { useMenu, usePay, useTable, useTableWrite } from '../service/ServiceProvider';
 
 const keyOf = (a: GuestAllergy) =>
   a.custom !== undefined
@@ -80,6 +80,7 @@ export function TableDetailPage() {
   const menu = useMenu();
   const write = useTableWrite(label);
   const can = useCan();
+  const pay = usePay(label);
   // The receipt of the bill just paid: the table itself is free again by then.
   const [receipt, setReceipt] = useState<BillResponse | null>(null);
   const table = tableQuery.data;
@@ -190,7 +191,13 @@ export function TableDetailPage() {
           {t('common:saveError')}
         </p>
       )}
-      {receipt && <Receipt label={label} bill={receipt} onClose={() => setReceipt(null)} />}
+      {receipt && (
+        <Receipt
+          place={t('tables:table', { label })}
+          bill={receipt}
+          onClose={() => setReceipt(null)}
+        />
+      )}
       {!receipt && (!table || !menu.data) && !tableQuery.isError && !menu.isError && (
         <p className="mx-1.5 text-sm text-soft">{t('common:loading')}</p>
       )}
@@ -518,7 +525,11 @@ export function TableDetailPage() {
             />
           )}
           {table.bill && table.bill.totalCents > table.bill.paidCents && can('bill.pay') && (
-            <PayPanel label={label} bill={table.bill} onPaid={setReceipt} />
+            <PayPanel
+              bill={table.bill}
+              onPay={(body) => pay.mutateAsync(body).then((r) => r.bill)}
+              onPaid={setReceipt}
+            />
           )}
           <IncidentReport
             label={label}

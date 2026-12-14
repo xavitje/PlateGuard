@@ -494,6 +494,33 @@ export function createMemoryClient(
       };
       return { bill: done, table: table(label) };
     },
+    sellAtBar: async (_, sale) => {
+      const lines = sale.lines.map((l) => {
+        const d = DEMO_DRINKS.find((x) => x.id === l.dishId);
+        if (!d) throw new ApiError(404, 'DISH_NOT_FOUND');
+        return {
+          dishId: d.id,
+          name: d.name,
+          quantity: l.quantity,
+          unitCents: d.priceCents,
+          vatRate: d.vatRate,
+          seat: null,
+        };
+      });
+      const totals = billTotals(lines);
+      if (sale.payment.amountCents !== totals.totalCents)
+        throw new ApiError(400, 'AMOUNT_NOT_TOTAL');
+      return {
+        id: `bar-${receiptNo}`,
+        status: 'PAID',
+        lines: lines.map(({ vatRate: _, ...l }) => l),
+        ...totals,
+        paidCents: totals.totalCents,
+        payments: [{ ...sale.payment, tenderedCents: sale.payment.tenderedCents ?? null }],
+        number: receiptNo++,
+        closedAt: new Date().toISOString(),
+      };
+    },
     reportIncident: async (_, label, body) => {
       table(label);
       return incidents.report(label, body);

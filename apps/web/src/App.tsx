@@ -23,6 +23,7 @@ import { PlatformPage } from './routes/PlatformPage';
 import { ProfilePage } from './routes/ProfilePage';
 import { SignupPage } from './routes/SignupPage';
 import { TableDetailPage } from './routes/TableDetailPage';
+import { BarPage } from './routes/BarPage';
 import { TablesPage } from './routes/TablesPage';
 import { HomeRedirect } from './shell/HomeRedirect';
 import { useSession } from './service/ServiceProvider';
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
         children: [
           { path: 'tables', element: <TablesPage /> },
           { path: 'tables/:label', element: <TableDetailPage /> },
+          { path: 'bar', element: <BarPage /> },
           { path: 'alerts', element: <AlertsPage /> },
           { path: 'profile', element: <ProfilePage /> },
           {

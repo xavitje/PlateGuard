@@ -315,4 +315,49 @@ describe.skipIf(!hasDb)('service flow', () => {
     // A paid payment stays as it was.
     await expect(db.payment.deleteMany({ where: { locationId: loc } })).rejects.toThrow();
   });
+
+  it('sells drinks at the bar, paid at once, with a receipt and no table', async () => {
+    const beer = await db.dish.create({
+      data: { locationId: loc, name: 'Beer', kind: 'DRINK', priceCents: 450, vatRate: 21 },
+    });
+    const cola = (await db.dish.findFirstOrThrow({ where: { locationId: loc, name: 'Cola' } })).id;
+    const lines = [
+      { dishId: beer.id, quantity: 2 },
+      { dishId: cola, quantity: 1 },
+    ];
+    const cash = { method: 'CASH' as const, tipCents: 0, tenderedCents: 2000 };
+    // Not the exact total, or not a drink: nothing is written.
+    const journalBefore = await db.tillJournal.count({ where: { locationId: loc } });
+    await expect(
+      service.sellAtBar(ctx, loc, { lines, payment: { ...cash, amountCents: 1200 } }, user),
+    ).rejects.toThrow();
+    await expect(
+      service.sellAtBar(
+        ctx,
+        loc,
+        { lines: [{ dishId: soup, quantity: 1 }], payment: { ...cash, amountCents: 750 } },
+        user,
+      ),
+    ).rejects.toThrow();
+    expect(await db.tillJournal.count({ where: { locationId: loc } })).toBe(journalBefore);
+
+    const receipt = await service.sellAtBar(
+      ctx,
+      loc,
+      { lines, payment: { ...cash, amountCents: 1250 } },
+      user,
+    );
+    expect(receipt).toMatchObject({ status: 'PAID', totalCents: 1250, paidCents: 1250 });
+    expect(receipt.number).toBe(journalBefore + 3);
+    expect(receipt.vat.map((v) => v.rate)).toEqual([9, 21]);
+    expect(receipt.lines).toContainEqual({
+      dishId: beer.id,
+      name: 'Beer',
+      quantity: 2,
+      unitCents: 450,
+      seat: null,
+    });
+    const bill = await db.bill.findUniqueOrThrow({ where: { id: receipt.id } });
+    expect(bill).toMatchObject({ label: 'Bar', visitId: null });
+  });
 });

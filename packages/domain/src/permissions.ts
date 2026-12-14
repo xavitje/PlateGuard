@@ -3,7 +3,7 @@
  * The API enforces it; the UI only uses it to hide buttons.
  */
 
-export const ROLES = ['OWNER', 'MANAGER', 'CHEF', 'COOK', 'WAITER', 'RUNNER'] as const;
+export const ROLES = ['OWNER', 'MANAGER', 'CHEF', 'COOK', 'WAITER', 'RUNNER', 'CASHIER'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const PERMISSIONS = [
@@ -34,6 +34,7 @@ export const PERMISSIONS = [
   'guest.severity.adjust',
   'order.create',
   'bill.pay',
+  'bar.sell',
   'plate.pass_check',
   'plate.serve',
 ] as const;
@@ -54,13 +55,16 @@ const WAITER: Permission[] = [
   'guest.record',
   'guest.severity.adjust',
   'order.create',
-  // Waiters settle their own tables; a separate till role comes with bar sales.
+  // Waiters settle their own tables and help out at the bar.
   'bill.pay',
+  'bar.sell',
   'incident.report',
   // Waiters carry plates too, so they can mark them served.
   'plate.serve',
 ];
 const RUNNER: Permission[] = ['table.view', 'plate.pass_check', 'plate.serve'];
+// Till and bar: sells drinks at the bar and settles tables, but takes no orders or allergies.
+const CASHIER: Permission[] = ['table.view', 'bill.pay', 'bar.sell'];
 const MANAGER: Permission[] = [
   ...new Set<Permission>([
     ...CHEF,
@@ -84,6 +88,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   COOK,
   WAITER,
   RUNNER,
+  CASHIER,
 };
 
 /** Owner is always organization wide; everyone else on one location, or the whole organization when locationId is null. */
