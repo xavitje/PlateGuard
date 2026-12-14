@@ -92,6 +92,8 @@ export interface PublishedCard {
   name: string;
   fromTime: string | null;
   untilTime: string | null;
+  startsOn: string | null;
+  endsOn: string | null;
   /** The card's latest published version. */
   versionId: string;
   snapshot: unknown;
@@ -122,6 +124,8 @@ export async function publishedCards(
             name: m.name,
             fromTime: m.fromTime,
             untilTime: m.untilTime,
+            startsOn: m.startsOn,
+            endsOn: m.endsOn,
             versionId: v.id,
             snapshot: v.snapshot,
           },

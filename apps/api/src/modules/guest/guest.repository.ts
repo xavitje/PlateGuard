@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { MenuCard } from '@plateguard/contracts';
 import { publishedCards } from '@plateguard/db';
+import { onDay, serviceDay } from '@plateguard/domain';
 import type { ResolvedDish } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { MenuSnapshot } from '../recipes/recipes.repository.js';
@@ -28,8 +29,11 @@ export class GuestRepository {
     if (!location) return null;
     const ctx = { organizationId: location.organizationId, locationIds: [location.id] };
     return this.prisma.forTenant(ctx, async (tx) => {
-      const cards = await publishedCards(tx, location.id);
-      if (cards.length === 0) return { location: { name: location.name }, dishes: null, cards: [] };
+      const published = await publishedCards(tx, location.id);
+      if (published.length === 0)
+        return { location: { name: location.name }, dishes: null, cards: [] };
+      const today = serviceDay(Date.now());
+      const cards = published.filter((c) => onDay(c, today));
       const byId = new Map<string, ResolvedDish>();
       const lists = cards.map((c) => {
         const snapshot = c.snapshot as unknown as MenuSnapshot;

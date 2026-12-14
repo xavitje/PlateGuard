@@ -198,6 +198,17 @@ export class RecipesController {
     return this.recipes.createMenu(ctx, locationId, body);
   }
 
+  /** A new card with the source's dishes, such as next week's card. */
+  @Post('menus/:id/copy')
+  copyMenu(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Param('id', IdPipe) id: string,
+    @Body(new ZodPipe(MenuCardInputZ)) body: MenuCardInput,
+  ) {
+    return this.recipes.copyMenu(ctx, locationId, id, body);
+  }
+
   @Put('menus/:id')
   updateMenu(
     @Tenant() ctx: TenantContext,

@@ -146,4 +146,24 @@ describe('Menu cards', () => {
     // Published: the card can no longer be deleted.
     expect(screen.queryByRole('button', { name: 'Delete card' })).toBeNull();
   });
+
+  it('gives a card days and copies it with the same dishes for the next period', async () => {
+    renderPage(<MenuPage />);
+    expect(await screen.findByText(/Version 1 is live/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Card name'), { target: { value: 'Week 1' } });
+    fireEvent.change(screen.getByLabelText('Valid from'), { target: { value: '2999-01-08' } });
+    fireEvent.change(screen.getByLabelText('Valid until'), { target: { value: '2999-01-01' } });
+    expect(screen.getByText('The end date is before the start date.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Valid from'), { target: { value: '2999-01-01' } });
+    fireEvent.change(screen.getByLabelText('Valid until'), { target: { value: '2999-01-07' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    // Not yet on today: the tab says so.
+    expect(await screen.findByRole('tab', { name: /^Week 1\W+later/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Copy for the next period' }));
+    const copy = await screen.findByRole('tab', { name: /^Week 1 \(copy\)\W+later/ });
+    await waitFor(() => expect(copy.getAttribute('aria-selected')).toBe('true'));
+    expect((screen.getByLabelText('Valid from') as HTMLInputElement).value).toBe('2999-01-08');
+    expect((screen.getByLabelText('Valid until') as HTMLInputElement).value).toBe('2999-01-14');
+    expect((screen.getByLabelText('Tomato soup') as HTMLInputElement).checked).toBe(true);
+  });
 });

@@ -1,4 +1,5 @@
 import type { MenuCardSummary, MenuDraftResponse } from '@plateguard/contracts';
+import { nextPeriod, onDay, serviceDay } from '@plateguard/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +31,7 @@ function CardPicker({
   onOpen: (id: string) => void;
 }) {
   const { t } = useTranslation();
+  const [today] = useState(() => serviceDay(Date.now()));
   const add = useAdminSave((c, l) =>
     c.createMenu(l, { name: t('admin:menu.cards.newName', { n: cards.length + 1 }) }),
   );
@@ -45,6 +47,16 @@ function CardPicker({
             onClick={() => onOpen(c.id)}
           >
             {c.name}
+            {!onDay(c, today) && (
+              <span className="ml-1.5 font-normal text-soft">
+                ·{' '}
+                {t(
+                  c.endsOn && c.endsOn < today
+                    ? 'admin:menu.cards.ended'
+                    : 'admin:menu.cards.later',
+                )}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -62,16 +74,45 @@ function CardPicker({
 }
 
 /** A card's name and the times service opens it by itself. */
-function CardSettings({ card, onDeleted }: { card: MenuCardSummary; onDeleted: () => void }) {
+function CardSettings({
+  card,
+  known,
+  onDeleted,
+  onCopied,
+}: {
+  card: MenuCardSummary;
+  /** The ids of all cards now, to open the copy. */
+  known: string[];
+  onDeleted: () => void;
+  onCopied: (id: string) => void;
+}) {
   const { t } = useTranslation();
   const [name, setName] = useState(card.name);
   const [from, setFrom] = useState(card.from ?? '');
   const [until, setUntil] = useState(card.until ?? '');
+  const [startsOn, setStartsOn] = useState(card.startsOn ?? '');
+  const [endsOn, setEndsOn] = useState(card.endsOn ?? '');
   const save = useAdminSave((c, l) =>
-    c.updateMenu(l, card.id, { name, from: from || null, until: until || null }),
+    c.updateMenu(l, card.id, {
+      name,
+      from: from || null,
+      until: until || null,
+      startsOn: startsOn || null,
+      endsOn: endsOn || null,
+    }),
+  );
+  // Next week's card: same dishes and times, the next period, published on its own.
+  const copy = useAdminSave((c, l) =>
+    c.copyMenu(l, card.id, {
+      name: t('admin:menu.cards.copyName', { name: card.name }),
+      from: card.from,
+      until: card.until,
+      ...nextPeriod(card),
+    }),
   );
   const remove = useAdminSave((c, l) => c.deleteMenu(l, card.id));
   const half = !from !== !until;
+  const backwards = !!startsOn && !!endsOn && endsOn < startsOn;
   return (
     <form
       className="grid gap-3"
@@ -108,10 +149,48 @@ function CardSettings({ card, onDeleted }: { card: MenuCardSummary; onDeleted: (
       </div>
       <p className="text-[13px] text-soft">{t('admin:menu.cards.timesHint')}</p>
       {half && <p className="text-[13.5px] text-red">{t('admin:menu.cards.bothTimes')}</p>}
-      <SaveError error={save.error ?? remove.error} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={t('admin:menu.cards.startsOn')}>
+          <input
+            type="date"
+            className={input}
+            value={startsOn}
+            onChange={(e) => setStartsOn(e.target.value)}
+          />
+        </Field>
+        <Field label={t('admin:menu.cards.endsOn')}>
+          <input
+            type="date"
+            className={input}
+            value={endsOn}
+            min={startsOn || undefined}
+            onChange={(e) => setEndsOn(e.target.value)}
+          />
+        </Field>
+      </div>
+      <p className="text-[13px] text-soft">{t('admin:menu.cards.datesHint')}</p>
+      {backwards && <p className="text-[13.5px] text-red">{t('admin:menu.cards.endsBefore')}</p>}
+      <SaveError error={save.error ?? copy.error ?? remove.error} />
       <div className="flex flex-wrap gap-2">
-        <button className={primary} disabled={save.isPending || half || !name.trim()}>
+        <button className={primary} disabled={save.isPending || half || backwards || !name.trim()}>
           {t('admin:save')}
+        </button>
+        <button
+          type="button"
+          className={button}
+          disabled={copy.isPending}
+          onClick={() =>
+            copy.mutate([], {
+              onSuccess: (list) => {
+                const added = list.find((c) => !known.includes(c.id));
+                if (added) onCopied(added.id);
+              },
+            })
+          }
+        >
+          {card.startsOn && card.endsOn
+            ? t('admin:menu.cards.copyNext')
+            : t('admin:menu.cards.copy')}
         </button>
         {!card.published && (
           <button
@@ -177,7 +256,13 @@ export function MenuPage() {
       <CardPicker cards={cards} open={card.id} onOpen={setPicked} />
 
       <section className="rounded-[18px] bg-card p-4 shadow-card sm:p-5">
-        <CardSettings key={card.id} card={card} onDeleted={() => setPicked(null)} />
+        <CardSettings
+          key={card.id}
+          card={card}
+          known={cards.map((c) => c.id)}
+          onDeleted={() => setPicked(null)}
+          onCopied={setPicked}
+        />
       </section>
 
       <section className="grid gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5">

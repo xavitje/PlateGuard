@@ -215,12 +215,20 @@ export class RecipesService {
       name: m.name,
       from: m.fromTime,
       until: m.untilTime,
+      startsOn: m.startsOn,
+      endsOn: m.endsOn,
       published: m._count.versions > 0,
     }));
   }
 
   async createMenu(ctx: TenantContext, locationId: string, input: MenuCardInput) {
     await this.repo.createMenu(ctx, locationId, input);
+    return this.menus(ctx, locationId);
+  }
+
+  async copyMenu(ctx: TenantContext, locationId: string, menuId: string, input: MenuCardInput) {
+    if (!(await this.repo.copyMenu(ctx, locationId, menuId, input)))
+      throw new NotFoundException({ code: 'MENU_NOT_FOUND' });
     return this.menus(ctx, locationId);
   }
 

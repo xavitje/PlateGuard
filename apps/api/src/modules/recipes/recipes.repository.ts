@@ -432,9 +432,46 @@ export class RecipesRepository {
           name: input.name,
           fromTime: input.from,
           untilTime: input.until,
+          startsOn: input.startsOn,
+          endsOn: input.endsOn,
           sortOrder: (last._max.sortOrder ?? 0) + 1,
         },
       });
+    });
+  }
+
+  /**
+   * A new card with the settings given and the same dishes as the source's draft, for next week's
+   * card or another special. The dishes are the same records, so their checked allergens carry
+   * over. False when the source is not this location's.
+   */
+  copyMenu(ctx: TenantContext, locationId: string, menuId: string, input: MenuCardInput) {
+    return this.tx(ctx, async (tx) => {
+      const source = await tx.menu.findFirst({
+        where: { id: menuId, locationId },
+        include: { items: true },
+      });
+      if (!source) return false;
+      const last = await tx.menu.aggregate({ where: { locationId }, _max: { sortOrder: true } });
+      await tx.menu.create({
+        data: {
+          locationId,
+          name: input.name,
+          fromTime: input.from,
+          untilTime: input.until,
+          startsOn: input.startsOn,
+          endsOn: input.endsOn,
+          sortOrder: (last._max.sortOrder ?? 0) + 1,
+          items: {
+            create: source.items.map((i) => ({
+              dishId: i.dishId,
+              locationId,
+              sortOrder: i.sortOrder,
+            })),
+          },
+        },
+      });
+      return true;
     });
   }
 
@@ -443,7 +480,13 @@ export class RecipesRepository {
     return this.tx(ctx, async (tx) => {
       const { count } = await tx.menu.updateMany({
         where: { id: menuId, locationId },
-        data: { name: input.name, fromTime: input.from, untilTime: input.until },
+        data: {
+          name: input.name,
+          fromTime: input.from,
+          untilTime: input.until,
+          startsOn: input.startsOn,
+          endsOn: input.endsOn,
+        },
       });
       return count > 0;
     });
