@@ -98,6 +98,7 @@ export function createMemoryAdmin(
         category: null,
         subcategory: null,
         priceCents: null,
+        vatRate: 9,
         componentIds: d.components.map((c) => c.id),
       },
     ]),
@@ -265,6 +266,7 @@ export function createMemoryAdmin(
         category: body.category || null,
         subcategory: (body.category && body.subcategory) || null,
         priceCents: body.priceCents ?? null,
+        vatRate: body.vatRate ?? 9,
         componentIds: body.componentIds,
       };
       dishRows.set(row.id, row);
