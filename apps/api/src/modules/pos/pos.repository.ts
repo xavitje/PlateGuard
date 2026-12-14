@@ -128,6 +128,41 @@ export class PosRepository {
     });
   }
 
+  /** Every item PlateGuard knows of the connection, linked or not, with its name in the till. */
+  known(
+    ctx: TenantContext,
+    connectionId: string,
+  ): Promise<{ externalItemId: string; name: string | null; dishId: string | null }[]> {
+    return this.prisma.forTenant(ctx, async (tx) =>
+      (
+        await tx.posItemMapping.findMany({
+          where: { connectionId },
+          orderBy: { externalName: 'asc' },
+        })
+      ).map((r) => ({ externalItemId: r.externalItemId, name: r.externalName, dishId: r.dishId })),
+    );
+  }
+
+  /**
+   * Notes items with their name in the till, so they can be linked in admin. An item already
+   * known keeps its link; its name is updated when given.
+   */
+  rememberItems(
+    ctx: TenantContext,
+    locationId: string,
+    connectionId: string,
+    items: { externalItemId: string; name: string }[],
+  ): Promise<void> {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      for (const { externalItemId, name } of items)
+        await tx.posItemMapping.upsert({
+          where: { connectionId_externalItemId: { connectionId, externalItemId } },
+          update: { externalName: name },
+          create: { connectionId, locationId, externalItemId, externalName: name },
+        });
+    });
+  }
+
   setMappings(
     ctx: TenantContext,
     locationId: string,

@@ -522,6 +522,44 @@ describe.skipIf(!hasDb)('Square test link', () => {
     expect(e!.order!.course!.plates).toBeGreaterThanOrEqual(1);
   });
 
+  it('MplusKASSA: articles from orders and an imported list can be linked', async () => {
+    const { connection } = await pos.status(ctx, loc);
+    const secret = Buffer.from('mplus-test-secret').toString('base64');
+    const body = Buffer.from(
+      JSON.stringify({
+        session: {
+          sessionId: 'S-2',
+          table: { number: 7 },
+          lines: [{ lineId: 'X1', articleNumber: 2002, text: 'Huiswijn rood', quantity: 1 }],
+        },
+      }),
+    );
+    await hooks.receive('mplus', connection!.id, {
+      headers: {
+        'x-mplus-signature': mplusSignature(secret, body),
+        'x-plateguard-event': 'addSessionLine',
+      },
+      body,
+    });
+    // Rung up once, the article waits in admin to be linked.
+    expect((await pos.items(ctx, loc)).items).toContainEqual({
+      externalId: '2002',
+      name: 'Huiswijn rood',
+      dishId: null,
+    });
+    const result = await pos.importItems(ctx, loc, {
+      text: 'Artikelnummer;Omschrijving\n3003;salad\n3004;Iets anders\n1001;Broodsoep',
+    });
+    expect(result).toMatchObject({ imported: 3, linked: 1 });
+    expect(result.items).toContainEqual({ externalId: '3003', name: 'salad', dishId: salad });
+    expect(result.items).toContainEqual({ externalId: '3004', name: 'Iets anders', dishId: null });
+    // Already linked by hand: the import does not change it.
+    expect(result.items).toContainEqual({ externalId: '1001', name: 'Broodsoep', dishId: soup });
+    expect(await code(pos.importItems(ctx, loc, { text: 'geen;lijst' }))).toBe(
+      'ARTICLE_LIST_EMPTY',
+    );
+  });
+
   it('a till message that failed raises the kitchen alarm', async () => {
     expect(await repo.posTrouble(ctx, loc)).toBe(0);
     const { connection } = await pos.status(ctx, loc);

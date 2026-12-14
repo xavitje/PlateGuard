@@ -13,6 +13,8 @@ import type {
   PosAllergyButtonsResponse,
   PosConnectInput,
   PosEventsResponse,
+  PosItemsImportInput,
+  PosItemsImportResponse,
   PosItemsResponse,
   PosMappingInput,
   PosOrderLog,
@@ -47,6 +49,7 @@ import {
   buttonKey,
   lineAllergies,
 } from './pos-allergies.js';
+import { parseArticleList } from './article-list.js';
 import { PosRepository, type PosRow } from './pos.repository.js';
 
 /** Pulling picks up the orders of the last hours: a service, not the whole day. */
@@ -195,18 +198,60 @@ export class PosService implements OnModuleInit {
     return this.status(ctx, locationId);
   }
 
+  /**
+   * The till's items with their links. A till whose list PlateGuard cannot fetch (Mplus) shows
+   * the items it learned from orders and imports instead.
+   */
   async items(ctx: TenantContext, locationId: string): Promise<PosItemsResponse> {
     const { row, conn } = await this.require(ctx, locationId);
-    const [items, mappings] = await Promise.all([
+    const [items, known] = await Promise.all([
       this.call(() => this.adapterFor(row.provider).listMenuItems(conn)),
+      this.repo.known(ctx, row.id),
+    ]);
+    const dishOf = new Map(known.map((k) => [k.externalItemId, k.dishId]));
+    const listed = new Set(items.map((i) => i.externalId));
+    return {
+      items: [
+        ...items.map((i) => ({
+          externalId: i.externalId,
+          name: i.name,
+          dishId: dishOf.get(i.externalId) ?? null,
+        })),
+        ...known
+          .filter((k) => k.name && !listed.has(k.externalItemId))
+          .map((k) => ({ externalId: k.externalItemId, name: k.name!, dishId: k.dishId })),
+      ],
+    };
+  }
+
+  /**
+   * Reads an article list exported from the till. Items not linked yet are linked to the dish
+   * of the published menu with the same name; the rest wait in the list to be linked by hand.
+   */
+  async importItems(
+    ctx: TenantContext,
+    locationId: string,
+    input: PosItemsImportInput,
+  ): Promise<PosItemsImportResponse> {
+    const { row } = await this.require(ctx, locationId);
+    const articles = parseArticleList(input.text);
+    if (articles.length === 0) throw new BadRequestException({ code: 'ARTICLE_LIST_EMPTY' });
+    const [menu, mappings] = await Promise.all([
+      this.menu.current(ctx, locationId, 'en'),
       this.repo.mappings(ctx, row.id),
     ]);
+    await this.repo.rememberItems(ctx, locationId, row.id, articles);
+    const key = (name: string) => name.trim().toLocaleLowerCase();
+    const byName = new Map(menu.dishes.map((d) => [key(d.name), d.id]));
+    const links = articles.flatMap((a) => {
+      const dishId = mappings.has(a.externalItemId) ? undefined : byName.get(key(a.name));
+      return dishId ? [{ externalItemId: a.externalItemId, dishId }] : [];
+    });
+    if (links.length > 0) await this.repo.setMappings(ctx, locationId, row.id, links);
     return {
-      items: items.map((i) => ({
-        externalId: i.externalId,
-        name: i.name,
-        dishId: mappings.get(i.externalId) ?? null,
-      })),
+      ...(await this.items(ctx, locationId)),
+      imported: articles.length,
+      linked: links.length,
     };
   }
 
@@ -504,6 +549,7 @@ export class PosService implements OnModuleInit {
         : [],
     );
     const mappings = await this.repo.mappings(ctx, row.id);
+    const unlinked = new Map<string, string>();
     for (const line of order.lines) {
       const tapped = fromPos.get(line);
       const entry = {
@@ -516,6 +562,7 @@ export class PosService implements OnModuleInit {
       const unchecked = allergic.size > 0 ? { verdict: 'UNKNOWN' as const } : {};
       const dishId = mappings.get(line.externalItemId);
       if (!dishId) {
+        unlinked.set(line.externalItemId, line.name);
         r.unmapped += line.quantity;
         log.lines.push({ ...entry, outcome: 'UNMAPPED', ...unchecked });
         continue;
@@ -562,6 +609,14 @@ export class PosService implements OnModuleInit {
         }
       }
     }
+    // Remembered with their name, so admin can link them (a till like Mplus has no item list).
+    if (unlinked.size > 0)
+      await this.repo.rememberItems(
+        ctx,
+        locationId,
+        row.id,
+        [...unlinked].map(([externalItemId, name]) => ({ externalItemId, name })),
+      );
     return { result: r, log };
   }
 

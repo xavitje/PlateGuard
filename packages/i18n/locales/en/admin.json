@@ -311,6 +311,10 @@
     "push": "Put the menu in Square",
     "pushing": "Putting the menu in Square…",
     "noItems": "No items from the till yet.",
+    "importLabel": "Article list from the till: one per line, article number and name with a semicolon between. Export the articles from Mplus and paste them here.",
+    "import": "Read articles",
+    "importing": "Reading…",
+    "imported": "{imported} articles read, {linked} linked by name. Check the links.",
     "dishFor": "Dish for {name}",
     "notLinked": "Not linked",
     "testTitle": "Test order",
@@ -359,7 +363,8 @@
       "POS_ALREADY_CONNECTED": "A till is connected already. Disconnect it first.",
       "POS_NOT_CONNECTED": "No till is connected.",
       "WEBHOOK_URL_MISMATCH": "This URL does not point to this connection.",
-      "DISH_NOT_IN_POS": "One of the dishes is not linked to an item in Square."
+      "DISH_NOT_IN_POS": "One of the dishes is not linked to an item in Square.",
+      "ARTICLE_LIST_EMPTY": "No articles found. Put the article number and the name on each line, with a semicolon between."
     },
     "log": {
       "table": "Table {table}",
@@ -422,7 +427,7 @@
       "lightspeed-k": "Business location ID"
     },
     "liveAccount": "This is the live restaurant account, not the demo account",
-    "itemsHowLive": "Each item in the till stands for one dish. Items appear here once they have been rung up.",
+    "itemsHowLive": "Each item in the till stands for one dish. Items appear here once they have been rung up, or after reading the article list.",
     "noWebhooks": "This till sends no messages by itself. PlateGuard fetches its open checks: use \"Fetch open orders\" below.",
     "mplusStep1": "In MplusKASSA, open Beheer > Instellingen > Webhooks and add a subscription.",
     "mplusStep2": "Paste the URL below as the endpoint URL, give a subscription ID, and tick at least addSessionLine, updateSessionLine and completeSession.",

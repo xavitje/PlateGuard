@@ -40,6 +40,19 @@ export const PosMappingInputZ = z.strictObject({
 });
 export type PosMappingInput = z.infer<typeof PosMappingInputZ>;
 
+/**
+ * An article list pasted or exported from the till: one item per line, its number and name
+ * separated by a semicolon, comma or tab ("1001;Broodsoep"). A header line is skipped.
+ */
+export const PosItemsImportInputZ = z.strictObject({ text: z.string().min(1).max(200_000) });
+export type PosItemsImportInput = z.infer<typeof PosItemsImportInputZ>;
+
+/** What an import did: items read, and of those linked to a dish of the same name. */
+export interface PosItemsImportResponse extends PosItemsResponse {
+  imported: number;
+  linked: number;
+}
+
 /** A test order rung up in the Square sandbox the way a till would. */
 export const PosTestOrderInputZ = z.strictObject({
   table: z.string().trim().min(1).max(20),

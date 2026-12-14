@@ -16,6 +16,7 @@ type PosAdmin = Pick<
   | 'disconnectPos'
   | 'posItems'
   | 'mapPosItem'
+  | 'importPosItems'
   | 'pushPosMenu'
   | 'posTestOrder'
   | 'syncPos'
@@ -92,6 +93,22 @@ export function createMemoryPos(dishes: ResolvedDish[]): PosAdmin {
         i.externalId === body.externalItemId ? { ...i, dishId: body.dishId } : i,
       );
       return list();
+    },
+    importPosItems: async (_, body) => {
+      need();
+      // The demo reads "number;name" lines only; the server's parser also takes tabs and commas.
+      const rows = body.text.split('\n').flatMap((l) => {
+        const [id, name] = l.split(';').map((c) => c.trim());
+        return id && /\d/.test(id) && name ? [{ id, name }] : [];
+      });
+      let linked = 0;
+      for (const r of rows) {
+        if (items.some((i) => i.externalId === r.id)) continue;
+        const dish = dishes.find((d) => d.name.toLowerCase() === r.name.toLowerCase());
+        if (dish) linked++;
+        items = [...items, { externalId: r.id, name: r.name, dishId: dish?.id ?? null }];
+      }
+      return { ...(await list()), imported: rows.length, linked };
     },
     pushPosMenu: async () => {
       need();
