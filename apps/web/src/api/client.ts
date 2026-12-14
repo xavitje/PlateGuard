@@ -34,6 +34,7 @@ import type {
   SignInLocationResponse,
   Signup,
   AlertResponse,
+  BillCorrection,
   FloorResponse,
   MeResponse,
   Avatar,
@@ -220,6 +221,10 @@ export interface ServiceClient {
     choices?: Choice[],
   ): Promise<TableResponse>;
   cancelOrder(location: string, label: string, plateId: string): Promise<TableResponse>;
+  /** A drink on the bill for a seat; drinks get no allergy check. */
+  addDrink(location: string, label: string, seat: number, dishId: string): Promise<TableResponse>;
+  /** One drink off the bill, with the reason. */
+  correctBill(location: string, label: string, body: BillCorrection): Promise<TableResponse>;
   /** An incident at a table; the server freezes what is known about the seat and plate. */
   reportIncident(location: string, label: string, body: IncidentReport): Promise<{ id: string }>;
 }
@@ -396,6 +401,10 @@ export function createHttpClient(
       }),
     cancelOrder: (l, label, plateId) =>
       call(`${tbl(l, label)}/orders/${plateId}`, { method: 'DELETE' }),
+    addDrink: (l, label, seat, dishId) =>
+      call(`${tbl(l, label)}/seats/${seat}/drinks`, { method: 'POST', body: { dishId } }),
+    correctBill: (l, label, body) =>
+      call(`${tbl(l, label)}/bill/corrections`, { method: 'POST', body }),
     reportIncident: (l, label, body) =>
       call(`${tbl(l, label)}/incidents`, { method: 'POST', body }),
   };

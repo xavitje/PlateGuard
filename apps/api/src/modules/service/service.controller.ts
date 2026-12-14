@@ -1,10 +1,14 @@
 import { Body, Controller, Delete, Get, Param, Put, Post, Query } from '@nestjs/common';
 import {
   AlertsReadZ,
+  BillCorrectionZ,
+  DrinkAddZ,
   OrderCreateZ,
   SeatParamZ,
   SeatUpdateZ,
   type AlertsRead,
+  type BillCorrection,
+  type DrinkAdd,
   type OrderCreate,
   type SeatUpdate,
 } from '@plateguard/contracts';
@@ -108,6 +112,31 @@ export class ServiceController {
       body.note,
       body.choices,
     );
+  }
+
+  @Post('tables/:label/seats/:seat/drinks')
+  @RequirePermission('order.create')
+  addDrink(
+    @Tenant() ctx: TenantContext,
+    @CurrentPrincipal() user: Principal,
+    @Param('locationId') locationId: string,
+    @Param('label') label: string,
+    @Param('seat', new ZodPipe(SeatParamZ)) seat: number,
+    @Body(new ZodPipe(DrinkAddZ)) body: DrinkAdd,
+  ) {
+    return this.service.addDrink(ctx, locationId, label, seat, body.dishId, user.userId);
+  }
+
+  @Post('tables/:label/bill/corrections')
+  @RequirePermission('order.create')
+  correctBill(
+    @Tenant() ctx: TenantContext,
+    @CurrentPrincipal() user: Principal,
+    @Param('locationId') locationId: string,
+    @Param('label') label: string,
+    @Body(new ZodPipe(BillCorrectionZ)) body: BillCorrection,
+  ) {
+    return this.service.correctBill(ctx, locationId, label, body, user.userId);
   }
 
   @Delete('tables/:label/orders/:plateId')

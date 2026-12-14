@@ -79,6 +79,16 @@ describe('TableDetailPage', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Bill' })).toBeNull());
   });
 
+  it('rings up a drink on the bill and takes it off again', async () => {
+    renderTable('5');
+    fireEvent.click(await screen.findByRole('button', { name: /^Add Beer for €\s4,50$/ }));
+    const bill = await screen.findByRole('region', { name: 'Bill' });
+    expect(within(bill).getByText('Beer')).toBeTruthy();
+    expect(within(bill).getByText('incl. 21% VAT')).toBeTruthy();
+    fireEvent.click(within(bill).getByRole('button', { name: 'Take one Beer off the bill' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Bill' })).toBeNull());
+  });
+
   it("suggests the restaurant's ingredients, synonyms included, and checks a pick against the recipes", async () => {
     renderTable('5');
     const input = await screen.findByPlaceholderText(/tomato/i);

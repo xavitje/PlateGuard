@@ -104,6 +104,12 @@
     "title": "Rekening",
     "seat": "stoel {seat}",
     "total": "Totaal",
-    "vat": "waarvan {rate}% btw"
+    "vat": "waarvan {rate}% btw",
+    "remove": "Eén {name} van de rekening halen",
+    "mistake": "Verkeerd aangeslagen"
+  },
+  "drinks": {
+    "title": "Drankjes voor stoel {seat}",
+    "add": "{name} toevoegen voor {price}"
   }
 }

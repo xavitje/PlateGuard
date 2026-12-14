@@ -41,6 +41,18 @@ export const OrderCreateZ = z.strictObject({
 });
 export type OrderCreate = z.infer<typeof OrderCreateZ>;
 
+/** POST /locations/:id/tables/:label/seats/:seat/drinks: one drink on the bill, no allergy check. */
+export const DrinkAddZ = z.strictObject({ dishId: IdZ });
+export type DrinkAdd = z.infer<typeof DrinkAddZ>;
+
+/** POST /locations/:id/tables/:label/bill/corrections: one drink off the bill, with the reason. */
+export const BillCorrectionZ = z.strictObject({
+  dishId: IdZ,
+  seat: z.number().int().min(1).max(99).nullable(),
+  reason: z.string().trim().min(1).max(200),
+});
+export type BillCorrection = z.infer<typeof BillCorrectionZ>;
+
 export const SeatParamZ = z.coerce.number().int().min(1).max(99);
 
 // Responses. Plain types: the server builds them, the app reads them.
@@ -165,6 +177,8 @@ export interface MenuResponse {
   ingredients: SearchableIngredient[];
   /** The location's quick picks and its own additions to the allergy list. */
   allergyOptions: AllergyOptions;
+  /** Sold at the till without an allergy check. */
+  drinks: { id: string; name: string; category: string | null; priceCents: number | null }[];
 }
 
 export interface OrderLineResponse {
@@ -209,7 +223,13 @@ export interface TableResponse {
 export interface BillResponse {
   id: string;
   status: 'OPEN' | 'PAID';
-  lines: { name: string; quantity: number; unitCents: number; seat: number | null }[];
+  lines: {
+    dishId: string | null;
+    name: string;
+    quantity: number;
+    unitCents: number;
+    seat: number | null;
+  }[];
   totalCents: number;
   vat: { rate: number; grossCents: number; vatCents: number; netCents: number }[];
 }

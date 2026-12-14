@@ -317,6 +317,52 @@ export class ServiceRepository {
     });
   }
 
+  /** A drink on the bill for a seat; false when the dish is no drink of this location. */
+  addDrink(
+    ctx: TenantContext,
+    locationId: string,
+    tableId: string,
+    seat: number,
+    dishId: string,
+    userId: string,
+  ): Promise<boolean> {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const dish = await tx.dish.findFirst({
+        where: { id: dishId, locationId, kind: 'DRINK', deletedAt: null },
+      });
+      if (!dish) return false;
+      const guestId = await ensureGuest(tx, locationId, tableId, seat, userId);
+      const { visitId } = await tx.guest.findUniqueOrThrow({ where: { id: guestId } });
+      const point = await tx.servicePoint.findUniqueOrThrow({ where: { id: tableId } });
+      const billId = await billOfVisit(tx, locationId, visitId, point.label, userId);
+      await addLine(tx, {
+        billId,
+        locationId,
+        dishId,
+        name: dish.name,
+        unitCents: dish.priceCents ?? 0,
+        vatRate: dish.vatRate,
+        seat,
+        userId,
+      });
+      return true;
+    });
+  }
+
+  /** One drink off the bill of an open visit, with the reason. Plates come off by cancelling. */
+  correctDrink(
+    ctx: TenantContext,
+    locationId: string,
+    visitId: string,
+    c: { dishId: string; seat: number | null; reason: string },
+    userId: string,
+  ): Promise<boolean> {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const drink = await tx.dish.findFirst({ where: { id: c.dishId, locationId, kind: 'DRINK' } });
+      return !!drink && correctLine(tx, { ...c, visitId, userId });
+    });
+  }
+
   /** Takes a plate off the order: before the kitchen checked it, or after it sent it back. */
   cancelOrder(ctx: TenantContext, locationId: string, plateId: string): Promise<boolean> {
     return this.transition(ctx, locationId, plateId, ['ASSESSED', 'REJECTED'], 'CANCELLED', {

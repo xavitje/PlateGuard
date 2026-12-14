@@ -242,6 +242,12 @@ export const DEMO_PRICES: Record<string, number> = {
   'd-special': 2650,
 };
 
+/** Drinks for the demo till: no allergy check. */
+export const DEMO_DRINKS = [
+  { id: 'dr-cola', name: 'Cola', category: 'Soft drinks', priceCents: 350, vatRate: 9 },
+  { id: 'dr-beer', name: 'Beer', category: 'Beer', priceCents: 450, vatRate: 21 },
+];
+
 export const DEMO_PLACEMENT: Record<
   string,
   { course: number; category: string | null; subcategory: string | null }
