@@ -282,6 +282,7 @@ export class ServiceRepository {
             componentId: m.componentId,
             action: m.action,
             substituteId: m.substitute?.id ?? null,
+            ingredientId: m.ingredientId ?? null,
             reasonAllergens: [...m.reasonAllergens, ...m.reasonIngredients],
           })),
         });

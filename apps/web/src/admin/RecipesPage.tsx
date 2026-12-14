@@ -3,6 +3,7 @@ import type {
   ComponentResponse,
   DishDraft,
   DishResponse,
+  IngredientAlternative,
   IngredientDraft,
   IngredientResponse,
 } from '@plateguard/contracts';
@@ -174,6 +175,7 @@ function Ingredients() {
             row={current && rawIngredient(current.id)}
             onSaved={(r) => setSelected(r.id)}
             onDeleted={() => setSelected(null)}
+            onOpen={setSelected}
           />
         ) : (
           <p className="text-soft">{t('admin:pick')}</p>
@@ -187,10 +189,13 @@ export function IngredientForm({
   row,
   onSaved,
   onDeleted,
+  onOpen,
 }: {
   row?: IngredientResponse;
   onSaved: (r: IngredientResponse) => void;
   onDeleted: () => void;
+  /** Opens another ingredient, such as a new alternative that still needs its label check. */
+  onOpen?: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const can = useCan();
@@ -205,6 +210,7 @@ export function IngredientForm({
   const [articleNumber, setArticleNumber] = useState(row?.articleNumber ?? '');
   const [verified, setVerified] = useState(!!row?.verifiedAt);
   const [absentConfirmed, setAbsentConfirmed] = useState(row?.absentConfirmed ?? []);
+  const [alternatives, setAlternatives] = useState(row?.alternatives ?? []);
   const [autoFilled, setAutoFilled] = useState(false);
   // "Zuivel" has no label of its own: checking it is the owner's call, logged with their name.
   const isVague = vague(names.body);
@@ -259,6 +265,7 @@ export function IngredientForm({
               brand: brand || null,
               articleNumber: articleNumber || null,
               verified: verified && canVerify,
+              alternatives,
             },
           ],
           { onSuccess: onSaved },
@@ -339,9 +346,18 @@ export function IngredientForm({
               }}
             />
           ))}
-          <p className="text-soft">
-            {t('admin:ingredients.librarySubstitute', { allergens: list(expected.contains) })}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-soft">
+            <span>
+              {t('admin:ingredients.librarySubstitute', { allergens: list(expected.contains) })}
+            </span>
+            <button
+              type="button"
+              className={button}
+              onClick={() => document.getElementById(ALT_INPUT)?.focus()}
+            >
+              {t('admin:ingredients.alternativeAdd')}
+            </button>
+          </div>
         </div>
       )}
       {expected.mayContain.length > 0 && (
@@ -373,6 +389,13 @@ export function IngredientForm({
           />
         </Field>
       </div>
+      <Alternatives
+        selfId={row?.id}
+        name={name}
+        value={alternatives}
+        onChange={setAlternatives}
+        onOpen={onOpen}
+      />
       {mixAsked && can('ingredient.verify') && (
         <MixQuestion
           allergens={allergens}
@@ -413,6 +436,132 @@ export function IngredientForm({
       </div>
       {row && <DeleteIngredient row={row} onDeleted={onDeleted} />}
     </form>
+  );
+}
+
+const ALT_INPUT = 'ingredient-alternative';
+
+/**
+ * Alternatives in stock (gluten-free couscous for couscous). Pick an ingredient or type a new
+ * name: a new one is made at once with the library's allergens, still unchecked. PlateGuard only
+ * offers an alternative that passes the allergy check itself, so an unchecked one waits.
+ */
+function Alternatives({
+  selfId,
+  name,
+  value,
+  onChange,
+  onOpen,
+}: {
+  selfId?: string;
+  name: string;
+  value: IngredientAlternative[];
+  onChange: (v: IngredientAlternative[]) => void;
+  onOpen?: (id: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const all = useLocalNames(useAdmin('ingredients').data ?? []).filter((i) => i.id !== selfId);
+  const [typed, setTyped] = useState('');
+  const create = useAdminSave((c, l, body: IngredientDraft) => c.saveIngredient(l, null, body));
+  const add = (id: string) => {
+    if (!value.some((a) => a.replacementId === id))
+      onChange([...value, { replacementId: id, suitableForSevere: false }]);
+    setTyped('');
+  };
+  const submit = () => {
+    const text = typed.trim();
+    if (!text) return;
+    const found = all.find((i) => i.name.toLowerCase() === text.toLowerCase());
+    if (found) return add(found.id);
+    const body = { name: text, nameNl: i18n.language === 'nl' ? text : null };
+    const expected = missingAllergens({ ...body, contains: [], mayContain: [] });
+    create.mutate([{ ...body, contains: expected.contains, mayContain: expected.mayContain }], {
+      onSuccess: (r) => add(r.id),
+    });
+  };
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="mb-1 text-[13.5px] font-medium text-soft">
+        {t('admin:ingredients.alternatives')} <span className="font-normal">({value.length})</span>
+      </legend>
+      <p className="-mt-1 text-[12.5px] text-soft">
+        {t('admin:ingredients.alternativesHint', { name })}
+      </p>
+      {value.map((a) => {
+        const alt = all.find((i) => i.id === a.replacementId);
+        return (
+          <div key={a.replacementId} className="grid gap-1 rounded-[12px] bg-line/40 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[14.5px]">
+                {name} <span className="font-semibold text-amber">→</span>{' '}
+                <span className="font-semibold">{alt?.name ?? '…'}</span>
+              </span>
+              <button
+                type="button"
+                className={button}
+                onClick={() => onChange(value.filter((x) => x.replacementId !== a.replacementId))}
+              >
+                {t('admin:ingredients.alternativeRemove')}
+              </button>
+            </div>
+            {alt && !alt.verifiedAt && (
+              <p className="flex flex-wrap items-center gap-2 text-[13px] text-amber">
+                {t('admin:ingredients.alternativeUnverified')}
+                {onOpen && (
+                  <button type="button" className={button} onClick={() => onOpen(alt.id)}>
+                    {t('admin:ingredients.alternativeOpen')}
+                  </button>
+                )}
+              </p>
+            )}
+            <Toggle
+              label={t('admin:ingredients.alternativeSevere')}
+              hint={t('admin:ingredients.alternativeSevereHint')}
+              checked={a.suitableForSevere}
+              onChange={(on) =>
+                onChange(
+                  value.map((x) =>
+                    x.replacementId === a.replacementId ? { ...x, suitableForSevere: on } : x,
+                  ),
+                )
+              }
+            />
+          </div>
+        );
+      })}
+      <div className="flex flex-wrap gap-2">
+        <input
+          id={ALT_INPUT}
+          className={`${input} min-w-0 flex-1`}
+          list={`${ALT_INPUT}-list`}
+          placeholder={t('admin:ingredients.alternativePlaceholder')}
+          aria-label={t('admin:ingredients.alternativeAdd')}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter adds the alternative; it must not save the whole form.
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <datalist id={`${ALT_INPUT}-list`}>
+          {all.map((i) => (
+            <option key={i.id} value={i.name} />
+          ))}
+        </datalist>
+        <button
+          type="button"
+          className={button}
+          disabled={!typed.trim() || create.isPending}
+          onClick={submit}
+        >
+          {t('admin:ingredients.alternativeAdd')}
+        </button>
+      </div>
+      <SaveError error={create.error} />
+    </fieldset>
   );
 }
 
@@ -719,6 +868,7 @@ function DishForm({
     row?.vatRate === 21 ? 21 : row?.vatRate === 0 ? 0 : 9,
   );
   const [parts, setParts] = useState(row?.componentIds ?? []);
+  const [swapsOff, setSwapsOff] = useState(row?.swapsOff ?? []);
   const [adding, setAdding] = useState('');
   const save = useAdminSave((c, l, id: string | null, body: DishDraft) => c.saveDish(l, id, body));
   const nameOf = (id: string) => components.find((c) => c.id === id)?.name ?? id;
@@ -745,6 +895,7 @@ function DishForm({
               vatRate,
               drink: false,
               componentIds: parts,
+              swapsOff,
             },
           ],
           { onSuccess: onSaved },
@@ -869,6 +1020,7 @@ function DishForm({
           </button>
         </div>
       </fieldset>
+      <DishAlternatives parts={parts} off={swapsOff} onChange={setSwapsOff} />
       <SaveError error={save.error} />
       <div>
         <button className={primary} disabled={save.isPending || parts.length === 0}>
@@ -919,5 +1071,68 @@ export function DeleteDish({ row, onDeleted }: { row: DishResponse; onDeleted: (
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * What this dish can swap: each ingredient with an alternative in stock, with a switch to turn
+ * it off here (couscous already cooked in stock), and the whole parts set on a component.
+ * A premixed part cannot be changed on the plate, so its ingredients are left out.
+ */
+function DishAlternatives({
+  parts,
+  off,
+  onChange,
+}: {
+  parts: string[];
+  off: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const { t } = useTranslation();
+  const components = useLocalNames(useAdmin('components').data ?? []);
+  const ingredients = useLocalNames(useAdmin('ingredients').data ?? []);
+  const comp = (id: string) => components.find((c) => c.id === id);
+  const ing = (id: string) => ingredients.find((i) => i.id === id);
+  const ingredientIds = new Set<string>();
+  const whole: { from: string; to: string }[] = [];
+  const seen = new Set<string>();
+  const walk = (id: string) => {
+    const c = comp(id);
+    if (!c || seen.has(id)) return;
+    seen.add(id);
+    if (c.premixed) return;
+    c.ingredientIds.forEach((i) => ingredientIds.add(i));
+    for (const sub of c.substitutions)
+      whole.push({ from: c.name, to: comp(sub.replacementId)?.name ?? '…' });
+    c.childIds.forEach(walk);
+  };
+  parts.forEach(walk);
+  const swaps = [...ingredientIds].flatMap((id) => {
+    const i = ing(id);
+    return i && i.alternatives.length > 0 ? [i] : [];
+  });
+  if (swaps.length + whole.length === 0) return null;
+  return (
+    <fieldset className="grid gap-1.5">
+      <legend className="mb-1 text-[13.5px] font-medium text-soft">
+        {t('admin:dishes.alternatives')}
+      </legend>
+      <p className="-mt-1 text-[12.5px] text-soft">{t('admin:dishes.alternativesHint')}</p>
+      <div className="rounded-[10px] border border-line bg-card px-3 py-1">
+        {swaps.map((i) => (
+          <Toggle
+            key={i.id}
+            label={`${i.name} → ${i.alternatives.map((a) => ing(a.replacementId)?.name ?? '…').join(', ')}`}
+            checked={!off.includes(i.id)}
+            onChange={(on) => onChange(on ? off.filter((x) => x !== i.id) : [...off, i.id])}
+          />
+        ))}
+        {whole.map((w) => (
+          <p key={`${w.from}>${w.to}`} className="py-1 text-[14.5px]">
+            {t('admin:dishes.alternativeWhole', w)}
+          </p>
+        ))}
+      </div>
+    </fieldset>
   );
 }

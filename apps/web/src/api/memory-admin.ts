@@ -68,6 +68,7 @@ export function createMemoryAdmin(
         verifiedAt: i.verified ? new Date(0).toISOString() : null,
         verifiedSource: i.verified ? 'demo' : null,
         usedIn: 0,
+        alternatives: [],
       });
     for (const e of c.preparedWith) equipment.set(e.id, { ...e });
     components.set(c.id, {
@@ -106,6 +107,7 @@ export function createMemoryAdmin(
         mayContain: [],
         allergensChecked: false,
         componentIds: d.components.map((c) => c.id),
+        swapsOff: [],
       },
     ]),
   );
@@ -251,6 +253,13 @@ export function createMemoryAdmin(
         verifiedAt: body.verified ? (before?.verifiedAt ?? new Date().toISOString()) : null,
         verifiedSource: body.verified ? 'manual' : null,
         usedIn: 0,
+        alternatives:
+          body.alternatives?.map((a) => ({
+            replacementId: a.replacementId,
+            suitableForSevere: a.suitableForSevere ?? false,
+          })) ??
+          before?.alternatives ??
+          [],
       };
       ingredients.set(key, row);
       return usedIn(row);
@@ -262,6 +271,8 @@ export function createMemoryAdmin(
       if (users.length)
         throw new ApiError(409, 'INGREDIENT_IN_USE', { components: users.map((c) => c.name) });
       ingredients.delete(key);
+      for (const i of ingredients.values())
+        i.alternatives = i.alternatives.filter((a) => a.replacementId !== key);
     },
     equipment: async () => [...equipment.values()],
     saveEquipment: async (_, existing, body) => {
@@ -305,6 +316,7 @@ export function createMemoryAdmin(
         mayContain: body.drink ? (body.mayContain ?? []) : [],
         allergensChecked: !!body.drink && !!body.allergensChecked,
         componentIds: body.componentIds,
+        swapsOff: body.swapsOff ?? dishRows.get(existing ?? '')?.swapsOff ?? [],
       };
       dishRows.set(row.id, row);
       return row;

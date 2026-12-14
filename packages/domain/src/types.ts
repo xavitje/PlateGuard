@@ -49,6 +49,14 @@ export interface Substitution {
   suitableForSevere: boolean;
 }
 
+/** An alternative for one ingredient of the component: gluten-free couscous for couscous. */
+export interface IngredientSwap {
+  ingredientId: string;
+  replacement: Ingredient;
+  /** Prepared separately, so usable for a SEVERE allergy. */
+  suitableForSevere: boolean;
+}
+
 export interface Component {
   id: string;
   name: string;
@@ -65,6 +73,8 @@ export interface Component {
   ingredients: Ingredient[];
   components: Component[];
   substitutions: Substitution[];
+  /** Alternatives for its own ingredients. Left out when there are none, so older hashes hold. */
+  ingredientSwaps?: IngredientSwap[];
 }
 
 export interface ResolvedDish {
@@ -108,9 +118,13 @@ export interface Modification {
   /** Component ids from the dish down to the component that changes. */
   componentPath: string[];
   componentId: string;
+  /** The component's name, or for an ingredient swap the swapped ingredient's name ("Couscous"). */
   componentName: string;
   action: ModificationAction;
+  /** The replacement component, or for an ingredient swap the alternative ingredient. */
   substitute?: { id: string; name: string };
+  /** Set when one ingredient of the component is swapped instead of the whole component. */
+  ingredientId?: string;
   /** The guest allergens that make this change mandatory. */
   reasonAllergens: AllergenCode[];
   /** The guest's ingredient allergies (ingredient ids) that make this change mandatory. */

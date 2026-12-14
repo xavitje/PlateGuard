@@ -20,6 +20,8 @@ import {
   type Assessment,
   type Choice,
   type Component,
+  type Ingredient,
+  type IngredientSwap,
   type ManualCheck,
   type GuestAllergy,
   type IngredientRef,
@@ -177,6 +179,75 @@ function isCleanFor(c: Component, ctx: Ctx): boolean {
   });
 }
 
+/** The ingredient on its own, as a component, so it can be checked like a substitute. */
+function alone(ingredient: Ingredient, c: Component): Component {
+  return { ...c, preparedWith: [], ingredients: [ingredient], components: [], substitutions: [] };
+}
+
+/**
+ * Swaps each of the component's own ingredients that needs a change for its alternative
+ * (gluten-free couscous), then resolves the children as usual. Every ingredient that needs a
+ * change must have a clean alternative, and the component as swapped must need nothing more:
+ * shared equipment still counts.
+ */
+function swapIngredients(
+  c: Component,
+  path: string[],
+  needs: NormalizedAllergy[],
+  ctx: Ctx,
+): Resolution | null {
+  const swaps = c.ingredientSwaps ?? [];
+  if (swaps.length === 0) return null;
+  const hitIds = [
+    ...new Set(
+      needs.flatMap((a) =>
+        ownHits(c, a, ctx)
+          .filter((h) => h.ingredientId && needsAction(h.level, a.severity))
+          .map((h) => h.ingredientId!),
+      ),
+    ),
+  ];
+  if (hitIds.length === 0) return null;
+  const picks: { id: string; swap: IngredientSwap; reasons: NormalizedAllergy[] }[] = [];
+  for (const id of hitIds) {
+    const reasons = needs.filter((a) => ownHits(c, a, ctx).some((h) => h.ingredientId === id));
+    const anySevere = reasons.some((a) => a.severity === 'SEVERE');
+    const swap = swaps.find(
+      (s) =>
+        s.ingredientId === id &&
+        (!anySevere || s.suitableForSevere) &&
+        isCleanFor(alone(s.replacement, c), ctx),
+    );
+    if (!swap) return null;
+    picks.push({ id, swap, reasons });
+  }
+  const swapped: Component = {
+    ...c,
+    ingredients: c.ingredients.map((i) => picks.find((p) => p.id === i.id)?.swap.replacement ?? i),
+  };
+  if (ctx.allergies.some((a) => needsAction(levelOf(ownHits(swapped, a, ctx)), a.severity))) {
+    return null;
+  }
+  const children = c.components.map((sub) => resolveComponent(sub, path, ctx));
+  if (!children.every((r) => r.ok)) return null;
+  return {
+    ok: true,
+    modifications: [
+      ...picks.map(({ id, swap, reasons }): Modification => ({
+        componentPath: path,
+        componentId: c.id,
+        componentName: c.ingredients.find((i) => i.id === id)!.name,
+        action: 'SUBSTITUTE',
+        substitute: { id: swap.replacement.id, name: swap.replacement.name },
+        ingredientId: id,
+        reasonAllergens: reasons.flatMap((a) => (a.allergen ? [a.allergen] : [])),
+        reasonIngredients: reasons.flatMap((a) => (a.ingredient ? [a.ingredient.id] : [])),
+      })),
+      ...children.flatMap((r) => (r.ok ? r.modifications : [])),
+    ],
+  };
+}
+
 type Resolution =
   | { ok: true; modifications: Modification[] }
   | { ok: false; unresolved: { key: string; componentId: string }[] };
@@ -227,6 +298,11 @@ function resolveComponent(c: Component, parentPath: string[], ctx: Ctx): Resolut
         };
       }
     }
+  }
+
+  if (!c.premixed) {
+    const swapped = swapIngredients(c, path, needs, ctx);
+    if (swapped) return swapped;
   }
 
   // For SEVERE, leaving it off is only enough when it is made separately and never touched the plate.
@@ -298,14 +374,24 @@ function servedComponents(
   const out: Component[] = [];
   for (const c of components) {
     const path = [...parentPath, c.id];
-    const mod = mods.find((m) => samePath(m.componentPath, path));
+    const here = mods.filter((m) => samePath(m.componentPath, path));
+    const mod = here.find((m) => !m.ingredientId);
     if (mod?.action === 'OMIT') continue;
     if (mod?.action === 'SUBSTITUTE') {
       const sub = c.substitutions.find((s) => s.replacement.id === mod.substitute?.id);
       if (sub) out.push(sub.replacement);
       continue;
     }
-    out.push({ ...c, components: servedComponents(c.components, mods, path) });
+    // A swap that is no longer in the data leaves the ingredient as it was: the check then fails.
+    const ingredients = c.ingredients.map((i) => {
+      const m = here.find((x) => x.ingredientId === i.id);
+      return (
+        c.ingredientSwaps?.find(
+          (s) => s.ingredientId === i.id && s.replacement.id === m?.substitute?.id,
+        )?.replacement ?? i
+      );
+    });
+    out.push({ ...c, ingredients, components: servedComponents(c.components, mods, path) });
   }
   return out;
 }

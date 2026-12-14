@@ -5,6 +5,13 @@ const Name = z.string().trim().min(1).max(120);
 const OptionalText = z.string().trim().max(120).optional().nullable();
 const Codes = z.array(AllergenCodeZ).max(40);
 
+export const IngredientAlternativeZ = z.strictObject({
+  replacementId: IdZ,
+  /** Prepared separately, without cross-contact: also for a severe allergy. */
+  suitableForSevere: z.boolean().default(false),
+});
+export type IngredientAlternative = z.infer<typeof IngredientAlternativeZ>;
+
 /** An ingredient from a supplier. Changing its allergens without verifying again makes it unverified. */
 export const IngredientInputZ = z.strictObject({
   /** English, and the fallback when there is no Dutch name. */
@@ -23,6 +30,11 @@ export const IngredientInputZ = z.strictObject({
   articleNumber: OptionalText,
   /** Checked against the label or spec sheet just now. Unverified ingredients make dishes UNKNOWN. */
   verified: z.boolean().default(false),
+  /**
+   * Alternatives in stock (gluten-free couscous), offered in every dish with this ingredient.
+   * Left out: kept as they are, so a save from elsewhere never drops them.
+   */
+  alternatives: z.array(IngredientAlternativeZ).max(10).optional(),
 });
 export type IngredientInput = z.infer<typeof IngredientInputZ>;
 /** What a client sends: defaults may be left out. */
@@ -43,6 +55,7 @@ export interface IngredientResponse {
   verifiedSource: string | null;
   /** Components that use it. */
   usedIn: number;
+  alternatives: IngredientAlternative[];
 }
 
 /** The name in the user's language; English when there is no Dutch one. */
@@ -104,6 +117,8 @@ export const DishInputZ = z
     allergensChecked: z.boolean().default(false),
     /** In plate order. */
     componentIds: z.array(IdZ).max(30),
+    /** Ingredients whose alternative this dish does not offer. Left out: kept as they are. */
+    swapsOff: z.array(IdZ).max(100).optional(),
   })
   .refine((d) => d.drink || d.componentIds.length > 0, {
     path: ['componentIds'],
@@ -127,6 +142,7 @@ export interface DishResponse {
   mayContain: string[];
   allergensChecked: boolean;
   componentIds: string[];
+  swapsOff: string[];
 }
 
 export const MenuItemsZ = z.strictObject({ dishIds: z.array(IdZ).max(200) });

@@ -112,7 +112,7 @@ export class RecipesRepository {
     return this.tx(ctx, async (tx) =>
       (
         await tx.ingredient.findMany({
-          include: { _count: { select: { components: true } } },
+          include: ingredientInclude,
           orderBy: { name: 'asc' },
         })
       ).map(toIngredient),
@@ -151,13 +151,19 @@ export class RecipesRepository {
         articleNumber: input.articleNumber ?? null,
         ...verification,
       };
-      const include = { _count: { select: { components: true } } } as const;
       const row = id
-        ? await tx.ingredient.update({ where: { id }, data, include })
-        : await tx.ingredient.create({
-            data: { ...data, organizationId: ctx.organizationId },
-            include,
-          });
+        ? await tx.ingredient.update({ where: { id }, data })
+        : await tx.ingredient.create({ data: { ...data, organizationId: ctx.organizationId } });
+      if (input.alternatives) {
+        await tx.ingredientSubstitution.deleteMany({ where: { ingredientId: row.id } });
+        await tx.ingredientSubstitution.createMany({
+          data: input.alternatives.map((a) => ({
+            organizationId: ctx.organizationId,
+            ingredientId: row.id,
+            ...a,
+          })),
+        });
+      }
       // "Groenten" checked anyway: the owner's call, so the log says who made it and when.
       if ('verifiedAt' in verification && verification.verifiedAt && vague(input))
         await audit(tx, ctx, {
@@ -167,7 +173,12 @@ export class RecipesRepository {
           entityId: row.id,
           payload: { name: input.name, nameNl: input.nameNl ?? null, contains: input.contains },
         });
-      return toIngredient(row);
+      return toIngredient(
+        await tx.ingredient.findUniqueOrThrow({
+          where: { id: row.id },
+          include: ingredientInclude,
+        }),
+      );
     });
   }
 
@@ -192,6 +203,8 @@ export class RecipesRepository {
         row.nameNl && row.nameNl !== row.name ? `${row.nameNl} / ${row.name}` : row.name;
       // At every location: see migration 20261211000300.
       await tx.$queryRaw`SELECT keep_guest_allergies_of_ingredient(${id}::uuid, ${label}, ${normalizeLabel(label)})`;
+      // As an alternative for another ingredient it simply stops being offered.
+      await tx.ingredientSubstitution.deleteMany({ where: { replacementId: id } });
       await tx.ingredient.delete({ where: { id } });
       await audit(tx, ctx, {
         locationId: null,
@@ -360,6 +373,7 @@ export class RecipesRepository {
         subcategory: (input.category?.trim() && input.subcategory?.trim()) || null,
         priceCents: input.priceCents,
         vatRate: input.vatRate,
+        ...(input.swapsOff ? { swapsOff: input.swapsOff } : {}),
         // Only a drink has allergens of its own; a dish's come from its recipe.
         contains: input.drink ? input.contains : [],
         mayContain: input.drink ? input.mayContain : [],
@@ -741,13 +755,18 @@ const componentInclude = {
   translations: { where: { locale: 'nl' } },
 } satisfies Prisma.ComponentInclude;
 
+const ingredientInclude = {
+  _count: { select: { components: true } },
+  alternatives: true,
+} satisfies Prisma.IngredientInclude;
+
 const dishInclude = {
   components: { orderBy: { sortOrder: 'asc' } },
   translations: { where: { locale: 'nl' } },
 } satisfies Prisma.DishInclude;
 
 function toIngredient(
-  i: Prisma.IngredientGetPayload<{ include: { _count: { select: { components: true } } } }>,
+  i: Prisma.IngredientGetPayload<{ include: typeof ingredientInclude }>,
 ): IngredientResponse {
   return {
     id: i.id,
@@ -763,6 +782,10 @@ function toIngredient(
     verifiedAt: i.verifiedAt?.toISOString() ?? null,
     verifiedSource: i.verifiedSource,
     usedIn: i._count.components,
+    alternatives: i.alternatives.map((a) => ({
+      replacementId: a.replacementId,
+      suitableForSevere: a.suitableForSevere,
+    })),
   };
 }
 
@@ -801,5 +824,6 @@ function toDish(d: Prisma.DishGetPayload<{ include: typeof dishInclude }>): Dish
     mayContain: d.mayContain,
     allergensChecked: d.allergensCheckedAt !== null,
     componentIds: d.components.map((c) => c.componentId),
+    swapsOff: d.swapsOff,
   };
 }

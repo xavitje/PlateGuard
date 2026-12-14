@@ -235,7 +235,20 @@ async function buildSnapshot(
         })
       : [],
   ]);
-  const componentName = new Map(components.map((c) => [c.id, c.name]));
+  // An ingredient swap names ingredients: couscous → gluten-free couscous.
+  const swapped = plate
+    ? await tx.ingredient.findMany({
+        where: {
+          id: {
+            in: plate.modifications.flatMap((m) =>
+              m.ingredientId ? [m.ingredientId, m.substituteId ?? m.ingredientId] : [],
+            ),
+          },
+        },
+        select: { id: true, name: true },
+      })
+    : [];
+  const componentName = new Map([...components, ...swapped].map((c) => [c.id, c.name]));
   const names = await userNames(tx, [
     ...events.map((e) => e.actorId),
     ...(plate?.checks.map((c) => c.byUserId) ?? []),
@@ -257,7 +270,7 @@ async function buildSnapshot(
           menuVersionId: plate.menuVersionId ?? plate.assessment?.menuVersionId ?? null,
           modifications: plate.modifications.map((m) => ({
             action: m.action,
-            component: componentName.get(m.componentId) ?? m.componentId,
+            component: componentName.get(m.ingredientId ?? m.componentId) ?? m.componentId,
             substitute: m.substituteId
               ? (componentName.get(m.substituteId) ?? m.substituteId)
               : null,

@@ -103,7 +103,7 @@
     "libraryConfirmNotAllowed": "Alleen een chef, manager of eigenaar kan dit bevestigen.",
     "libraryTraces": "Controleer het etiket ook op sporen van: {allergens}",
     "libraryAddTraces": "Toevoegen aan Kan sporen bevatten",
-    "librarySubstitute": "Hebben jullie ook een variant zonder {allergens}? Maak die als eigen ingrediënt en component, en zet hem bij het component onder ‘Kan vervangen worden door’. De gast krijgt standaard het gewone; de keuken krijgt de vervanger alleen voorgesteld als die zelf door de allergiecontrole komt.",
+    "librarySubstitute": "Hebben jullie ook een variant zonder {allergens}? Voeg die toe als alternatief.",
     "vagueBadge": "Onduidelijk",
     "vagueHint": "“{name}” is een soort product, geen ingrediënt. Liever een concrete naam, zoals roomkaas in plaats van zuivel. Weet je zeker wat erin zit? Dan mag je het zelf als gecontroleerd aanvinken.",
     "vagueOverruled": "Je hebt “{name}” zelf als gecontroleerd aangevinkt. Dat wordt met jouw naam en tijd vastgelegd in het logboek.",
@@ -115,7 +115,16 @@
     "delete": "Ingrediënt verwijderen",
     "deleteConfirm": "Dit ingrediënt verwijderen? Dit kan niet ongedaan worden gemaakt.",
     "deleteYes": "Ja, verwijderen",
-    "deleteInUse": "{count, plural, one {Verwijderen kan pas als geen component dit ingrediënt meer gebruikt. Haal het eerst uit: {components}.} other {Verwijderen kan pas als geen component dit ingrediënt meer gebruikt. Haal het eerst uit deze # componenten: {components}.}}"
+    "deleteInUse": "{count, plural, one {Verwijderen kan pas als geen component dit ingrediënt meer gebruikt. Haal het eerst uit: {components}.} other {Verwijderen kan pas als geen component dit ingrediënt meer gebruikt. Haal het eerst uit deze # componenten: {components}.}}",
+    "alternatives": "Alternatief op voorraad",
+    "alternativesHint": "Bijvoorbeeld glutenvrije couscous. PlateGuard biedt het aan in elk gerecht met {name}, maar alleen als het alternatief zelf door de allergiecontrole komt. De gast krijgt standaard het gewone. Per gerecht kun je het uitzetten.",
+    "alternativeAdd": "Alternatief toevoegen",
+    "alternativeRemove": "Weghalen",
+    "alternativePlaceholder": "Kies een ingrediënt of typ een nieuwe naam",
+    "alternativeUnverified": "Etiket nog niet gecontroleerd: PlateGuard biedt het pas aan na de controle.",
+    "alternativeOpen": "Openen",
+    "alternativeSevere": "Apart bereid, zonder kruisbesmetting",
+    "alternativeSevereHint": "Dan mag het ook bij een ernstige allergie."
   },
   "components": {
     "new": "Nieuw component",
@@ -130,7 +139,7 @@
     "substitutes": "Kan vervangen worden door",
     "substituteSevere": "Veilig bij ernstig",
     "equipment": "Bereid met",
-    "substitutesHint": "Bijvoorbeeld glutenvrije pasta. De gast krijgt standaard dit component; een vervanger wordt alleen voorgesteld als die zelf door de allergiecontrole komt."
+    "substitutesHint": "Voor een heel onderdeel, bijvoorbeeld een glutenvrije jus. Gaat het om één product, zoals glutenvrije couscous? Zet dat bij het ingrediënt onder ‘Alternatief op voorraad’. De gast krijgt standaard dit component; een vervanger wordt alleen voorgesteld als die zelf door de allergiecontrole komt."
   },
   "dishes": {
     "new": "Nieuw gerecht",
@@ -150,7 +159,10 @@
     "deleteConfirm": "{name} verwijderen?",
     "deleteExplain": "Het gerecht verdwijnt uit Receptuur en uit het concept van elke kaart. Een kaart die al gepubliceerd is, houdt het tot je opnieuw publiceert. Eerdere bestellingen, bezoeken en incidenten blijven het gerecht noemen.",
     "deleteYes": "Ja, verwijderen",
-    "priceFormat": "Een bedrag, bijvoorbeeld 4,50"
+    "priceFormat": "Een bedrag, bijvoorbeeld 4,50",
+    "alternatives": "Alternatieven in dit gerecht",
+    "alternativesHint": "Staan aan zodra een ingrediënt een alternatief heeft. Zet er een uit als het hier niet kan, bijvoorbeeld omdat de couscous al in bouillon is gekookt.",
+    "alternativeWhole": "Heel onderdeel: {from} → {to}"
   },
   "menu": {
     "intro": "Maak kaarten zoals ontbijt, lunch en diner. Kies per kaart de gerechten en hun volgorde, en publiceer. Bediening en keuken zien alleen gepubliceerde kaarten.",
