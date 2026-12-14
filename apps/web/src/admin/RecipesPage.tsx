@@ -148,7 +148,7 @@ function Ingredients() {
                 {t('admin:ingredients.libraryBadge')}
               </span>
             )}
-            {vague(rawIngredient(r.id) ?? r) && (
+            {vague(rawIngredient(r.id) ?? r) && !r.verifiedAt && (
               <span className="rounded-full bg-red/15 px-2 text-[12px] font-semibold text-red">
                 {t('admin:ingredients.vagueBadge')}
               </span>
@@ -204,13 +204,13 @@ export function IngredientForm({
   const [verified, setVerified] = useState(!!row?.verifiedAt);
   const [absentConfirmed, setAbsentConfirmed] = useState(row?.absentConfirmed ?? []);
   const [autoFilled, setAutoFilled] = useState(false);
-  // "Zuivel" cannot be checked: only a concrete product has a label.
+  // "Zuivel" has no label of its own: checking it is the owner's call, logged with their name.
   const isVague = vague(names.body);
   // "Kruiden" is checked once someone said which of celery, mustard, sesame or gluten it holds.
   const [mixAnswer, setMixAnswer] = useState<string[] | undefined>();
   const mixAsked =
     mix(names.body) && !row?.verifiedAt && !MIX_ALLERGENS.every((c) => contains.includes(c));
-  const canVerify = !isVague && (!mixAsked || mixAnswer !== undefined);
+  const canVerify = !mixAsked || mixAnswer !== undefined;
   const nameOf = (code: string) => allergenLabel(allergens, code);
   const list = (codes: string[]) => codes.map(nameOf).join(', ');
   // What the library expects that is not listed, before and after the label confirmations.
@@ -394,7 +394,11 @@ export function IngredientForm({
         }}
       />
       {isVague && (
-        <p className="text-[13.5px] text-red">{t('admin:ingredients.vagueHint', { name })}</p>
+        <p className={`text-[13.5px] ${verified ? 'text-soft' : 'text-amber'}`}>
+          {t(verified ? 'admin:ingredients.vagueOverruled' : 'admin:ingredients.vagueHint', {
+            name,
+          })}
+        </p>
       )}
       {changedAllergens && verified && row?.verifiedAt && (
         <p className="text-[13.5px] text-soft">{t('admin:ingredients.reverify')}</p>

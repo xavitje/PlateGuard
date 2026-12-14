@@ -19,13 +19,16 @@ import {
   type TenantContext,
   type TenantTx,
 } from '@plateguard/db';
-import { normalizeLabel, type ResolvedDish } from '@plateguard/domain';
+import { normalizeLabel, vagueIngredient, type ResolvedDish } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
 
 /** What a published menu freezes: every dish on it, resolved, in each language. */
 export interface MenuSnapshot {
   dishes: Record<'en' | 'nl', ResolvedDish[]>;
 }
+
+const vague = (i: { name: string; nameNl?: string | null }) =>
+  !!(vagueIngredient(i.name) ?? vagueIngredient(i.nameNl ?? ''));
 
 const sameSet = (a: string[], b: string[]) =>
   a.length === b.length && [...a].sort().join() === [...b].sort().join();
@@ -145,6 +148,15 @@ export class RecipesRepository {
             data: { ...data, organizationId: ctx.organizationId },
             include,
           });
+      // "Groenten" checked anyway: the owner's call, so the log says who made it and when.
+      if ('verifiedAt' in verification && verification.verifiedAt && vague(input))
+        await audit(tx, ctx, {
+          locationId: null,
+          type: 'ingredient.vague_verified',
+          entity: 'ingredient',
+          entityId: row.id,
+          payload: { name: input.name, nameNl: input.nameNl ?? null, contains: input.contains },
+        });
       return toIngredient(row);
     });
   }
