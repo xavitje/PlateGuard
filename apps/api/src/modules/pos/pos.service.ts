@@ -379,6 +379,15 @@ export class PosService implements OnModuleInit {
     for (const { id, payload } of await this.inbox.claimFor(connectionId)) {
       try {
         const event = payload as InboundEvent;
+        if (event.course) {
+          const log = await this.callCourse(ctx, event.course);
+          handled.set(event.idempotencyKey, log);
+          await this.inbox.finish(id, {
+            ok: true,
+            result: JSON.parse(JSON.stringify({ order: log })),
+          });
+          continue;
+        }
         const order =
           event.order ??
           (event.externalOrderId && adapter.getOrder
@@ -404,6 +413,22 @@ export class PosService implements OnModuleInit {
       }
     }
     return handled;
+  }
+
+  /** A course called at the till: its allergy plates at that table go to IN_KITCHEN. */
+  private async callCourse(
+    ctx: TenantContext,
+    course: NonNullable<InboundEvent['course']>,
+  ): Promise<PosOrderLog> {
+    const log: PosOrderLog = { table: course.externalTableRef, skipped: null, lines: [] };
+    const plates = await this.service
+      .callCourse(ctx, ctx.locationIds[0]!, course.externalTableRef, course.number)
+      .catch((e: unknown) => {
+        if (codeOf(e) === 'TABLE_NOT_FOUND') return null;
+        throw e;
+      });
+    if (plates === null) return { ...log, skipped: 'TABLE_NOT_FOUND' };
+    return { ...log, course: { number: course.number, plates } };
   }
 
   /**

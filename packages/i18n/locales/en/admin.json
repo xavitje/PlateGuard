@@ -393,7 +393,8 @@
         "TEST": "Test order"
       },
       "fromPos": "allergy from the till: {list}",
-      "choice": "waiter picked on the till warning: {choice}"
+      "choice": "waiter picked on the till warning: {choice}",
+      "course": "course {number} called at the till: {plates, plural, =0 {no allergy plates} one {# allergy plate} other {# allergy plates}} now in the kitchen"
     },
     "buttonsTitle": "Allergy buttons in the till",
     "buttonsHow": "When the waiter taps a button such as \"Allergy: milk\", or types \"no nuts\" on a line, PlateGuard puts that allergy on the seat and judges the plate with it. PlateGuard reads most names by itself; set a button by hand when the name says something else.",

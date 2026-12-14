@@ -274,6 +274,33 @@ export class ServiceService {
     return this.table(ctx, locationId, label);
   }
 
+  /**
+   * The till called a course for a table (Mplus kitchenStartCourse): its allergy plates of that
+   * course that wait move to IN_KITCHEN, so the kitchen sees they are being made now. Answers
+   * how many moved. shortcut: assumes the till's course number is PlateGuard's (1 starter, 2
+   * main, 3 dessert); a till that numbers otherwise needs a mapping in the connection's config.
+   */
+  async callCourse(
+    ctx: TenantContext,
+    locationId: string,
+    label: string,
+    course: number,
+  ): Promise<number> {
+    const t = await this.requireTable(ctx, locationId, label);
+    let moved = 0;
+    for (const s of t.bySeat)
+      for (const o of s.orders)
+        if (o.course === course && o.status === 'ASSESSED')
+          if (
+            await this.service.transition(ctx, locationId, o.id, ['ASSESSED'], 'IN_KITCHEN', {
+              type: 'plate.course_called',
+              payload: { course },
+            })
+          )
+            moved++;
+    return moved;
+  }
+
   private async requireTable(ctx: TenantContext, locationId: string, label: string) {
     const t = await this.service.table(ctx, locationId, label);
     if (!t) throw new NotFoundException({ code: 'TABLE_NOT_FOUND' });

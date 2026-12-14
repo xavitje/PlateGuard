@@ -58,6 +58,9 @@ export interface MplusEvent {
   session?: MplusSession;
   /** Sent again after a pop-up, with what the waiter picked. */
   dialog?: { selectedDialogOptionIds?: number[] };
+  /** kitchenStartCourse: the table and the course the waiter called. */
+  table?: { number?: number | string; tableName?: string };
+  course?: { courseNumber?: number | string };
   /** Mplus sends our answer back when it found an error in it; nothing to handle then. */
   original?: unknown;
   tableOrder?: { orderId?: string };
@@ -163,9 +166,23 @@ export class MplusAdapter implements PosAdapter {
     }
     if (e.original !== undefined) return [];
     const event = String(req.headers['x-plateguard-event'] ?? '');
+    const idem = () => createHash('sha256').update(event).update(req.body).digest('hex');
+    if (event === 'kitchenStartCourse') {
+      const table =
+        e.table?.number !== undefined ? String(e.table.number) : tableInText(e.table?.tableName);
+      const number = Number(e.course?.courseNumber);
+      if (!table || !(number > 0)) return [];
+      return [
+        {
+          idempotencyKey: idem(),
+          type: 'course.called',
+          course: { externalTableRef: table, number },
+        },
+      ];
+    }
     const order = toCanonicalOrder(e, event);
     if (!order) return [];
-    const idempotencyKey = createHash('sha256').update(event).update(req.body).digest('hex');
+    const idempotencyKey = idem();
     const picked = (e.dialog?.selectedDialogOptionIds ?? []).flatMap(
       (id) => DIALOG_OPTIONS.find((o) => o.optionId === id)?.optionName ?? [],
     );

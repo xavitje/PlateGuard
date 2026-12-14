@@ -589,6 +589,8 @@ function EventRow({ event: e, time }: { event: PosEvent; time: string }) {
         </p>
       ) : o?.skipped ? (
         <p className="text-red">{t(`admin:pos.log.skip.${o.skipped}`)}</p>
+      ) : o?.course ? (
+        <p className="text-soft">{t('admin:pos.log.course', o.course)}</p>
       ) : o ? (
         o.lines.length === 0 ? (
           <p className="text-soft">{t('admin:pos.log.noLines')}</p>

@@ -393,7 +393,8 @@
         "TEST": "Testbestelling"
       },
       "fromPos": "allergie uit de kassa: {list}",
-      "choice": "ober koos bij de waarschuwing op de kassa: {choice}"
+      "choice": "ober koos bij de waarschuwing op de kassa: {choice}",
+      "course": "gang {number} afgeroepen op de kassa: {plates, plural, =0 {geen allergieborden} one {# allergiebord} other {# allergieborden}} nu in de keuken"
     },
     "buttonsTitle": "Allergieknoppen in de kassa",
     "buttonsHow": "Tikt de bediening een knop aan zoals \"Allergie: melk\", of typt ze \"geen noten\" bij een regel, dan zet PlateGuard die allergie op de stoel en beoordeelt het bord ermee. De meeste namen leest PlateGuard zelf; stel een knop met de hand in als de naam iets anders zegt.",

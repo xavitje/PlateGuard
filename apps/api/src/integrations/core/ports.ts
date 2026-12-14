@@ -43,11 +43,13 @@ export interface RawRequest {
 export interface InboundEvent {
   /** External message id, or a hash of the body: duplicates are ignored. */
   idempotencyKey: string;
-  type: 'order.updated' | 'order.closed' | 'ticket.confirmed';
+  type: 'order.updated' | 'order.closed' | 'ticket.confirmed' | 'course.called';
   order?: CanonicalOrder;
   /** When the message names the order but does not carry it: fetched with getOrder. */
   externalOrderId?: string;
   ticket?: TicketConfirmed;
+  /** The till called a course for a table: that course is to be made now. */
+  course?: { externalTableRef: string; number: number };
   /** What the waiter picked on a warning PlateGuard showed on the till, as the option's text. */
   choice?: string;
 }

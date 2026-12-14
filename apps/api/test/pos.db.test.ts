@@ -495,6 +495,33 @@ describe.skipIf(!hasDb)('Square test link', () => {
     });
   });
 
+  it('MplusKASSA: calling a course puts its waiting allergy plates in the kitchen', async () => {
+    const { connection } = await pos.status(ctx, loc);
+    const secret = Buffer.from('mplus-test-secret').toString('base64');
+    const seat4 = async () =>
+      (await service.table(ctx, loc, '7')).bySeat.find((s) => s.seat === 4)!.orders.at(-1)!;
+    expect((await seat4()).status).toBe('ASSESSED');
+    const body = Buffer.from(
+      JSON.stringify({
+        tableOrder: { number: 6540 },
+        table: { number: 7 },
+        course: { courseNumber: 1, name: 'First', sequenceNumber: 1 },
+      }),
+    );
+    const res = await hooks.receive('mplus', connection!.id, {
+      headers: {
+        'x-mplus-signature': mplusSignature(secret, body),
+        'x-plateguard-event': 'kitchenStartCourse',
+      },
+      body,
+    });
+    expect(res.reply!.body).toBe('{}');
+    expect((await seat4()).status).toBe('IN_KITCHEN');
+    const [e] = (await pos.events(ctx, loc)).events;
+    expect(e!.order).toMatchObject({ table: '7', course: { number: 1 } });
+    expect(e!.order!.course!.plates).toBeGreaterThanOrEqual(1);
+  });
+
   it('a till message that failed raises the kitchen alarm', async () => {
     expect(await repo.posTrouble(ctx, loc)).toBe(0);
     const { connection } = await pos.status(ctx, loc);

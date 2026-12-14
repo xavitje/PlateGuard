@@ -141,6 +141,8 @@ export interface PosOrderLog {
   lines: PosLineLog[];
   /** What the waiter picked on the till's warning, as the option's text. */
   choice?: string;
+  /** The till called this course for the table; plates: the allergy plates now in the kitchen. */
+  course?: { number: number; plates: number };
 }
 
 export interface PosEvent {
