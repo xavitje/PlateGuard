@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { I18nProvider } from '../i18n';
 import { createMemoryClient } from '../api/memory-client';
@@ -46,5 +46,47 @@ describe('Incidents', () => {
     fireEvent.click(close);
     expect(await screen.findByRole('button', { name: 'Reopen' })).toBeTruthy();
     await waitFor(() => expect(screen.getAllByText('Closed').length).toBeGreaterThan(0));
+  });
+
+  it('is reported from a served plate, with that plate and seat filled in', async () => {
+    const client = createMemoryClient();
+    const dish = (await client.menu('demo', 'en')).dishes[0]!;
+    await client.saveSeat('demo', '12', 2, {
+      allergies: [{ custom: 'kiwi', severity: 'SEVERE' }],
+      noAllergy: false,
+    });
+    const table = await client.order('demo', '12', 2, dish.id);
+    const plateId = table.bySeat.find((s) => s.seat === 2)!.orders.at(-1)!.id;
+    const ticket = (await client.kitchen.tickets('demo', 'en')).queue.find(
+      (t) => t.plateId === plateId,
+    )!;
+    await client.kitchen.check(
+      'demo',
+      plateId,
+      ticket.checklist.map((i) => i.id),
+      'en',
+    );
+    await client.kitchen.serve('demo', plateId);
+    const report = vi.spyOn(client, 'reportIncident');
+    const router = createMemoryRouter([{ path: '/tables/:label', element: <TableDetailPage /> }], {
+      initialEntries: ['/tables/12?seat=2'],
+    });
+    render(
+      <I18nProvider locale="en">
+        <ServiceProvider client={client} signedIn>
+          <RouterProvider router={router} />
+        </ServiceProvider>
+      </I18nProvider>,
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: `Report an incident for ${dish.name}` }),
+    );
+    fireEvent.change(screen.getByLabelText('Description'), {
+      target: { value: 'Rash on the arms after the main' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send report' }));
+    expect(await screen.findByText('Incident reported. A manager follows it up.')).toBeTruthy();
+    expect(report).toHaveBeenCalledWith('demo', '12', expect.objectContaining({ plateId }));
   });
 });

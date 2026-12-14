@@ -1,8 +1,10 @@
 import type { VisitDetail, VisitEvent, VisitPlate } from '@plateguard/contracts';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ALLERGEN_NAMES, guestAllergenName } from '../allergens';
+import { PlateIncident } from '../components/IncidentReport';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { PageHeader } from '../shell/TabsLayout';
 import { Row, Section } from './IncidentsPage';
@@ -102,10 +104,24 @@ function Visit({ id }: { id: string }) {
     queryFn: () => client.admin.visit(loc!, id),
     enabled: !!loc,
   });
+  const qc = useQueryClient();
   if (q.isError) return <p className="text-red">{t('common:loadError')}</p>;
   const v = q.data;
   if (!v) return <p className="text-soft">{t('common:loading')}</p>;
   const lang = i18n.language;
+  // Reporting afterwards, from the plate: also once the visit is closed and the table is free.
+  const plates = v.seats.flatMap((s) =>
+    s.plates.map((p) => ({ id: p.id, seat: s.seat, name: p.dishName })),
+  );
+  const report = (p: VisitPlate, seat: number) => (
+    <PlateIncident
+      label={v.table}
+      seats={Math.max(...v.seats.map((s) => s.seat))}
+      plate={{ id: p.id, seat, name: p.dishName }}
+      plates={plates}
+      onSent={() => void qc.invalidateQueries({ queryKey: ['admin', 'visit', loc, id] })}
+    />
+  );
   return (
     <div className="grid gap-5">
       <header>
@@ -138,7 +154,7 @@ function Visit({ id }: { id: string }) {
       )}
       {v.seats.length === 0 && <p className="text-soft">{t('admin:visits.noSeats')}</p>}
       {v.seats.map((s) => (
-        <Seat key={s.seat} seat={s} anonymized={v.anonymized} />
+        <Seat key={s.seat} seat={s} anonymized={v.anonymized} report={report} />
       ))}
     </div>
   );
@@ -147,9 +163,11 @@ function Visit({ id }: { id: string }) {
 function Seat({
   seat: s,
   anonymized,
+  report,
 }: {
   seat: VisitDetail['seats'][number];
   anonymized: boolean;
+  report: (p: VisitPlate, seat: number) => ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   // One timeline for the seat: its own steps and those of its plates, in order.
@@ -171,7 +189,7 @@ function Seat({
         </p>
       )}
       {s.plates.map((p) => (
-        <Plate key={p.id} plate={p} anonymized={anonymized} />
+        <Plate key={p.id} plate={p} anonymized={anonymized} report={report(p, s.seat)} />
       ))}
       {timeline.length > 0 && (
         <>
@@ -187,7 +205,15 @@ function Seat({
   );
 }
 
-function Plate({ plate: p, anonymized }: { plate: VisitPlate; anonymized: boolean }) {
+function Plate({
+  plate: p,
+  anonymized,
+  report,
+}: {
+  plate: VisitPlate;
+  anonymized: boolean;
+  report: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'nl' ? 'nl' : 'en';
   const blocked = p.outcome === 'DO_NOT_SERVE';
@@ -247,6 +273,7 @@ function Plate({ plate: p, anonymized }: { plate: VisitPlate; anonymized: boolea
         </Row>
       )}
       {p.rejectReason && <Row label={t('admin:visits.field.rejectReason')}>{p.rejectReason}</Row>}
+      {p.status === 'SERVED' && report}
     </div>
   );
 }

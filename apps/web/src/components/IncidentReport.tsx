@@ -1,6 +1,6 @@
 import type { IncidentKind, IncidentSeverity } from '@plateguard/contracts';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/client';
 import { useCan } from '../admin/hooks';
@@ -15,12 +15,7 @@ const field =
  * Reporting an allergy incident from a table: for one seat and optionally one plate. The server
  * freezes what is known now, so this is a short form that can be filled in under pressure.
  */
-export function IncidentReport({
-  label,
-  seats,
-  seat: currentSeat,
-  plates,
-}: {
+export function IncidentReport(props: {
   label: string;
   seats: number;
   seat: number;
@@ -28,14 +23,127 @@ export function IncidentReport({
 }) {
   const { t } = useTranslation();
   const can = useCan();
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState(false);
+  if (!can('incident.report')) return null;
+  if (open)
+    return (
+      <div className="mt-6">
+        <IncidentForm
+          {...props}
+          onClose={(ok) => {
+            setSent(ok);
+            setOpen(false);
+          }}
+        />
+      </div>
+    );
+  return (
+    <div className="mx-1 mt-6 grid gap-2">
+      {sent && (
+        <p role="status" className="text-[14px] font-medium">
+          {t('admin:incidents.sent')}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          setSent(false);
+          setOpen(true);
+        }}
+        className="press min-h-11 justify-self-start rounded-full border border-red/40 px-4 text-[14px] font-semibold text-red"
+      >
+        {t('admin:incidents.report')}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The same report for one plate that was already served: the reaction often comes after the
+ * plate left the kitchen screen, so the button sits on the plate itself, with seat and plate filled in.
+ */
+export function PlateIncident({
+  label,
+  seats,
+  plate,
+  plates,
+  onSent,
+}: {
+  label: string;
+  seats: number;
+  plate: { id: string; seat: number; name: string };
+  plates: { id: string; seat: number; name: string }[];
+  onSent?: () => void;
+}) {
+  const { t } = useTranslation();
+  const can = useCan();
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState(false);
+  if (!can('incident.report')) return null;
+  if (open)
+    return (
+      <div className="col-span-full">
+        <IncidentForm
+          label={label}
+          seats={seats}
+          seat={plate.seat}
+          plateId={plate.id}
+          plates={plates}
+          onClose={(ok) => {
+            setSent(ok);
+            setOpen(false);
+            if (ok) onSent?.();
+          }}
+        />
+      </div>
+    );
+  return (
+    <div className="col-span-full flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={() => {
+          setSent(false);
+          setOpen(true);
+        }}
+        aria-label={t('admin:incidents.reportPlate', { dish: plate.name })}
+        className="press min-h-9 rounded-full border border-red/40 px-3 text-[13px] font-semibold text-red"
+      >
+        {t('admin:incidents.report')}
+      </button>
+      {sent && (
+        <p role="status" className="text-[13px] font-medium">
+          {t('admin:incidents.sent')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function IncidentForm({
+  label,
+  seats,
+  seat: currentSeat,
+  plateId: currentPlate = '',
+  plates,
+  onClose,
+}: {
+  label: string;
+  seats: number;
+  seat: number;
+  plateId?: string;
+  plates: { id: string; seat: number; name: string }[];
+  onClose: (sent: boolean) => void;
+}) {
+  const { t } = useTranslation();
   const client = useClient();
   const loc = useLocationId();
-  const [open, setOpen] = useState(false);
   const [seat, setSeat] = useState(currentSeat);
-  const [plateId, setPlate] = useState('');
+  const [plateId, setPlate] = useState(currentPlate);
   const [kind, setKind] = useState<IncidentKind>('REACTION');
   const [severity, setSeverity] = useState<IncidentSeverity>('HIGH');
   const [description, setDescription] = useState('');
+  const titleId = useId();
   const send = useMutation({
     mutationFn: () =>
       client.reportIncident(loc!, label, {
@@ -44,45 +152,19 @@ export function IncidentReport({
         description: description.trim(),
         ...(plateId ? { plateId } : { seat }),
       }),
-    onSuccess: () => {
-      setOpen(false);
-      setDescription('');
-      setPlate('');
-    },
+    onSuccess: () => onClose(true),
   });
-  if (!can('incident.report')) return null;
-  if (!open)
-    return (
-      <div className="mx-1 mt-6 grid gap-2">
-        {send.isSuccess && (
-          <p role="status" className="text-[14px] font-medium">
-            {t('admin:incidents.sent')}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            setSeat(currentSeat);
-            send.reset();
-            setOpen(true);
-          }}
-          className="press min-h-11 justify-self-start rounded-full border border-red/40 px-4 text-[14px] font-semibold text-red"
-        >
-          {t('admin:incidents.report')}
-        </button>
-      </div>
-    );
   const forSeat = plates.filter((p) => p.seat === seat);
   return (
     <form
-      aria-labelledby="incident-title"
-      className="mt-6 grid gap-3 rounded-[18px] bg-card p-4"
+      aria-labelledby={titleId}
+      className="grid gap-3 rounded-[18px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)]"
       onSubmit={(e) => {
         e.preventDefault();
         send.mutate();
       }}
     >
-      <h2 id="incident-title" className="text-[17px] font-semibold">
+      <h2 id={titleId} className="text-[17px] font-semibold">
         {t('admin:incidents.reportTitle', { table: label })}
       </h2>
       <p className="text-[13.5px] text-soft">{t('admin:incidents.reportHow')}</p>
@@ -126,7 +208,7 @@ export function IncidentReport({
           <label key={k} className="flex min-h-9 items-center gap-2 text-[15px]">
             <input
               type="radio"
-              name="kind"
+              name={`${titleId}-kind`}
               checked={kind === k}
               onChange={() => setKind(k)}
               className="size-4 accent-[var(--color-brand)]"
@@ -184,7 +266,7 @@ export function IncidentReport({
         </button>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={() => onClose(false)}
           className="min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[14px] font-semibold"
         >
           {t('admin:incidents.cancel')}
