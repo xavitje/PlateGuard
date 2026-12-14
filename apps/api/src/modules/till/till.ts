@@ -1,6 +1,6 @@
 import type { Prisma, TenantTx } from '@plateguard/db';
-import { billTotals } from '@plateguard/domain';
-import type { BillResponse } from '@plateguard/contracts';
+import { amountDue, billTotals } from '@plateguard/domain';
+import type { BillResponse, PaymentInput } from '@plateguard/contracts';
 
 /**
  * The till inside an order transaction. Nothing here reads or writes an allergy: a line knows a
@@ -117,7 +117,10 @@ export async function correctLine(
 export async function billView(tx: TenantTx, visitId: string): Promise<BillResponse | null> {
   const bill = await tx.bill.findUnique({
     where: { visitId },
-    include: { lines: { orderBy: { createdAt: 'asc' } } },
+    include: {
+      lines: { orderBy: { createdAt: 'asc' } },
+      payments: { orderBy: { createdAt: 'asc' } },
+    },
   });
   if (!bill) return null;
   const grouped = new Map<string, BillResponse['lines'][number]>();
@@ -141,5 +144,71 @@ export async function billView(tx: TenantTx, visitId: string): Promise<BillRespo
     lines: [...grouped.values()].filter((l) => l.quantity !== 0),
     totalCents,
     vat,
+    paidCents: bill.payments.reduce((s, p) => s + p.amountCents, 0),
+    payments: bill.payments.map((p) => ({
+      method: p.method,
+      amountCents: p.amountCents,
+      tipCents: p.tipCents,
+      tenderedCents: p.tenderedCents,
+    })),
+    number: bill.number,
+    closedAt: bill.closedAt?.toISOString() ?? null,
   };
+}
+
+/**
+ * Takes a payment on the open bill of a visit. Paid in full, the bill gets its receipt number
+ * (the journal number of that payment) and the visit closes, so the table is free again.
+ */
+export async function pay(
+  tx: TenantTx,
+  p: { visitId: string; input: PaymentInput; userId: string },
+): Promise<'NO_BILL' | 'TOO_MUCH' | 'PART' | 'PAID'> {
+  const found = await tx.bill.findUnique({ where: { visitId: p.visitId }, select: { id: true } });
+  if (!found) return 'NO_BILL';
+  // Two devices paying the same bill at once must not both see the old amount due.
+  await tx.$executeRaw`SELECT 1 FROM bill WHERE id = ${found.id}::uuid FOR UPDATE`;
+  const bill = await tx.bill.findUniqueOrThrow({
+    where: { id: found.id },
+    include: { lines: true, payments: true },
+  });
+  if (bill.status !== 'OPEN') return 'NO_BILL';
+  const due = amountDue(
+    billTotals(bill.lines).totalCents,
+    bill.payments.map((x) => x.amountCents),
+  );
+  if (p.input.amountCents > due) return 'TOO_MUCH';
+  const { method, amountCents, tipCents, tenderedCents } = p.input;
+  const row = await tx.payment.create({
+    data: {
+      billId: bill.id,
+      locationId: bill.locationId,
+      method,
+      amountCents,
+      tipCents,
+      tenderedCents: tenderedCents ?? null,
+      createdById: p.userId,
+    },
+  });
+  const entry = await journal(tx, {
+    locationId: bill.locationId,
+    kind: 'PAYMENT',
+    userId: p.userId,
+    billId: bill.id,
+    payload: {
+      paymentId: row.id,
+      method,
+      amountCents,
+      tipCents,
+      tenderedCents: tenderedCents ?? null,
+    },
+  });
+  if (amountCents < due) return 'PART';
+  const now = new Date();
+  await tx.bill.update({
+    where: { id: bill.id },
+    data: { status: 'PAID', closedAt: now, number: entry.seq },
+  });
+  await tx.visit.update({ where: { id: p.visitId }, data: { closedAt: now } });
+  return 'PAID';
 }

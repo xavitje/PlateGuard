@@ -271,4 +271,48 @@ describe.skipIf(!hasDb)('service flow', () => {
       service.correctBill(ctx, loc, '4', { dishId: cola.id, seat: 2, reason: 'x' }, user),
     ).rejects.toThrow();
   });
+
+  it('takes part payments, closes the bill with a receipt number and frees the table', async () => {
+    const before = (await service.table(ctx, loc, '4')).bill!;
+    const due = before.totalCents - before.paidCents;
+    expect(due).toBeGreaterThan(100);
+    await expect(
+      service.pay(ctx, loc, '4', { method: 'CARD', amountCents: due + 1, tipCents: 0 }, user),
+    ).rejects.toThrow();
+
+    const part = await service.pay(
+      ctx,
+      loc,
+      '4',
+      { method: 'CASH', amountCents: 100, tipCents: 0, tenderedCents: 200 },
+      user,
+    );
+    expect(part.bill).toMatchObject({ status: 'OPEN', paidCents: 100, number: null });
+    expect(part.table.bill?.paidCents).toBe(100);
+
+    const done = await service.pay(
+      ctx,
+      loc,
+      '4',
+      { method: 'CARD', amountCents: due - 100, tipCents: 150 },
+      user,
+    );
+    const last = await db.tillJournal.findFirstOrThrow({
+      where: { locationId: loc },
+      orderBy: { seq: 'desc' },
+    });
+    expect(last.kind).toBe('PAYMENT');
+    expect(done.bill).toMatchObject({ status: 'PAID', paidCents: due, number: last.seq });
+    expect(done.bill.payments).toEqual([
+      { method: 'CASH', amountCents: 100, tipCents: 0, tenderedCents: 200 },
+      { method: 'CARD', amountCents: due - 100, tipCents: 150, tenderedCents: null },
+    ]);
+    // The table is free: no visit, no bill, and nothing more to pay.
+    expect(done.table).toMatchObject({ visitId: null, bill: null, bySeat: [] });
+    await expect(
+      service.pay(ctx, loc, '4', { method: 'CARD', amountCents: 1, tipCents: 0 }, user),
+    ).rejects.toThrow();
+    // A paid payment stays as it was.
+    await expect(db.payment.deleteMany({ where: { locationId: loc } })).rejects.toThrow();
+  });
 });

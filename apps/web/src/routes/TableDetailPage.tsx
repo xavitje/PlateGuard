@@ -13,7 +13,11 @@ import { AllergyGuide, AllergyInfoDialog, useLongPress } from '../components/All
 import { AssessmentDetails } from '../components/AssessmentDetails';
 import { DishPicker } from '../components/DishPicker';
 import { ChevronLeft, Plus } from '../components/icons';
+import type { BillResponse } from '@plateguard/contracts';
 import { BillSummary } from '../components/BillSummary';
+import { PayPanel } from '../components/PayPanel';
+import { Receipt } from '../components/Receipt';
+import { useCan } from '../admin/hooks';
 import { euro } from '../money';
 import { IncidentReport } from '../components/IncidentReport';
 import { OutcomeBadge } from '../components/OutcomeBadge';
@@ -75,6 +79,9 @@ export function TableDetailPage() {
   const tableQuery = useTable(label);
   const menu = useMenu();
   const write = useTableWrite(label);
+  const can = useCan();
+  // The receipt of the bill just paid: the table itself is free again by then.
+  const [receipt, setReceipt] = useState<BillResponse | null>(null);
   const table = tableQuery.data;
   const seats = table?.seats ?? 4;
   const [params] = useSearchParams();
@@ -183,10 +190,11 @@ export function TableDetailPage() {
           {t('common:saveError')}
         </p>
       )}
-      {(!table || !menu.data) && !tableQuery.isError && !menu.isError && (
+      {receipt && <Receipt label={label} bill={receipt} onClose={() => setReceipt(null)} />}
+      {!receipt && (!table || !menu.data) && !tableQuery.isError && !menu.isError && (
         <p className="mx-1.5 text-sm text-soft">{t('common:loading')}</p>
       )}
-      {table && menu.data && (
+      {!receipt && table && menu.data && (
         <>
           <div role="tablist" className="scroll-x mb-4 flex gap-1 rounded-[13px] bg-line/60 p-1">
             {Array.from({ length: seats }, (_, i) => i + 1).map((s) => (
@@ -508,6 +516,9 @@ export function TableDetailPage() {
                 })
               }
             />
+          )}
+          {table.bill && table.bill.totalCents > table.bill.paidCents && can('bill.pay') && (
+            <PayPanel label={label} bill={table.bill} onPaid={setReceipt} />
           )}
           <IncidentReport
             label={label}

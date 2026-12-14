@@ -2,6 +2,7 @@ import type { Choice } from '@plateguard/domain';
 import type {
   AlertResponse,
   LoginResponse,
+  PaymentInput,
   SeatUpdateInput,
   TableResponse,
 } from '@plateguard/contracts';
@@ -217,6 +218,25 @@ export function useTableWrite(label: string) {
     },
     onError: () => void qc.invalidateQueries({ queryKey: ['table', loc, label] }),
     onSuccess: (table) => {
+      qc.setQueryData(['table', loc, label], table);
+      void qc.invalidateQueries({ queryKey: ['alerts', loc] });
+      void qc.invalidateQueries({ queryKey: ['floors', loc] });
+    },
+  });
+}
+
+/** A payment at a table. The answer carries the receipt and the table, free once paid in full. */
+export function usePay(label: string) {
+  const client = useClient();
+  const loc = useLocationId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PaymentInput) => {
+      if (!loc) throw new Error('No location');
+      return client.pay(loc, label, body);
+    },
+    onError: () => void qc.invalidateQueries({ queryKey: ['table', loc, label] }),
+    onSuccess: ({ table }) => {
       qc.setQueryData(['table', loc, label], table);
       void qc.invalidateQueries({ queryKey: ['alerts', loc] });
       void qc.invalidateQueries({ queryKey: ['floors', loc] });

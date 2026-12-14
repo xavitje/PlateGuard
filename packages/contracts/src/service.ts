@@ -53,6 +53,27 @@ export const BillCorrectionZ = z.strictObject({
 });
 export type BillCorrection = z.infer<typeof BillCorrectionZ>;
 
+const CentsZ = z.number().int().min(0).max(10_000_000);
+
+/**
+ * POST /locations/:id/tables/:label/bill/payments: part or all of what is due. A card is typed
+ * on a separate terminal, so only cash has money handed over (for the change).
+ */
+export const PaymentInputZ = z
+  .strictObject({
+    method: z.enum(['CASH', 'CARD']),
+    amountCents: CentsZ.min(1),
+    tipCents: CentsZ.default(0),
+    tenderedCents: CentsZ.optional(),
+  })
+  .refine(
+    (p) =>
+      p.tenderedCents === undefined ||
+      (p.method === 'CASH' && p.tenderedCents >= p.amountCents + p.tipCents),
+    { path: ['tenderedCents'] },
+  );
+export type PaymentInput = z.infer<typeof PaymentInputZ>;
+
 export const SeatParamZ = z.coerce.number().int().min(1).max(99);
 
 // Responses. Plain types: the server builds them, the app reads them.
@@ -232,6 +253,23 @@ export interface BillResponse {
   }[];
   totalCents: number;
   vat: { rate: number; grossCents: number; vatCents: number; netCents: number }[];
+  /** Paid against the bill so far, tips not included. */
+  paidCents: number;
+  payments: {
+    method: 'CASH' | 'CARD';
+    amountCents: number;
+    tipCents: number;
+    tenderedCents: number | null;
+  }[];
+  /** Receipt number, once paid in full. */
+  number: number | null;
+  closedAt: string | null;
+}
+
+/** After a payment: the bill as a receipt, and the table (free again once paid in full). */
+export interface PaymentResponse {
+  bill: BillResponse;
+  table: TableResponse;
 }
 
 /** An ordered dish that needs attention. Never raised for the menu alone. */

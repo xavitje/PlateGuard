@@ -33,6 +33,7 @@ export const PERMISSIONS = [
   'guest.record',
   'guest.severity.adjust',
   'order.create',
+  'bill.pay',
   'plate.pass_check',
   'plate.serve',
 ] as const;
@@ -53,6 +54,8 @@ const WAITER: Permission[] = [
   'guest.record',
   'guest.severity.adjust',
   'order.create',
+  // Waiters settle their own tables; a separate till role comes with bar sales.
+  'bill.pay',
   'incident.report',
   // Waiters carry plates too, so they can mark them served.
   'plate.serve',

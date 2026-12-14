@@ -111,5 +111,31 @@
   "drinks": {
     "title": "Drankjes voor stoel {seat}",
     "add": "{name} toevoegen voor {price}"
+  },
+  "pay": {
+    "title": "Afrekenen",
+    "due": "Nog te betalen",
+    "split": "÷ {parts}",
+    "seat": "Stoel {seat} · {amount}",
+    "partsLeft": "Gelijke delen, nog {parts} te gaan",
+    "amount": "Bedrag (€)",
+    "tip": "Fooi (€)",
+    "tendered": "Contant ontvangen (€)",
+    "change": "Wisselgeld",
+    "tooMuch": "Meer dan de {due} die nog openstaat",
+    "cash": "Contant {amount}",
+    "card": "Pin {amount}",
+    "cardHint": "Tik het bedrag eerst in op de pinautomaat en druk op Pin zodra de betaling gelukt is."
+  },
+  "receipt": {
+    "title": "Bon",
+    "number": "Bon {number}",
+    "vat": "{rate}% btw over {net}",
+    "CASH": "Contant",
+    "CARD": "Pin",
+    "change": "Ontvangen {tendered}, wisselgeld",
+    "tips": "Waarvan fooi",
+    "print": "Afdrukken",
+    "done": "Klaar"
   }
 }
