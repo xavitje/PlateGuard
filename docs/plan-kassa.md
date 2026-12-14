@@ -58,5 +58,10 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
    het apparaat, zodat de app offline opent. Bestellingen naar de keuken en afrekenen aan tafel
    blijven online, zodat geen allergiecheck wordt overgeslagen. Dagafsluiting kan pas als het
    apparaat niets meer te versturen heeft.
-9. Daarna (keuze rafi, in deze volgorde): Auditfile Afrekensystemen-export, kassalade met
-   bonprinter, omzetrapporten. Later: boekhoudkoppeling, Mollie.
+9. **Auditfile Afrekensystemen:** de eigenaar downloadt bij Dagafsluiting een XAA 3.2-bestand
+   over een periode (`GET till/auditfile`, recht `org.export`): elke betaalde rekening met regels,
+   btw en betalingen, en elke dagafsluiting als Z-event. Gecontroleerd tegen het officiële XSD
+   (`XAA_XSD=… pnpm test`). Een offline verkoop houdt zijn verkoopmoment (`soldAt`); de boeking
+   staat als bookDate. Het btw-nummer vul je bij het downloaden in.
+10. Daarna (keuze rafi, in deze volgorde): kassalade met bonprinter, omzetrapporten. Later:
+    boekhoudkoppeling, Mollie.

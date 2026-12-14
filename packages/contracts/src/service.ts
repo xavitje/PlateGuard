@@ -77,10 +77,11 @@ export type PaymentInput = z.infer<typeof PaymentInputZ>;
 /**
  * POST /locations/:id/bar/sales: drinks sold at the bar, paid at once for the exact total.
  * clientRef: the device's own id for the sale, so a sale sent again after being offline is
- * booked once.
+ * booked once. soldAt: when a sale kept offline was made; the server uses it if it is recent.
  */
 export const BarSaleZ = z.strictObject({
   clientRef: z.uuid().optional(),
+  soldAt: z.iso.datetime().optional(),
   lines: z
     .array(z.strictObject({ dishId: IdZ, quantity: z.number().int().min(1).max(99) }))
     .min(1)
@@ -88,6 +89,21 @@ export const BarSaleZ = z.strictObject({
   payment: PaymentInputZ,
 });
 export type BarSale = z.infer<typeof BarSaleZ>;
+
+/**
+ * GET /locations/:id/till/auditfile: the Auditfile Afrekensystemen of the days from..to (both
+ * included, at most a year), with the btw number the tax office knows the business by.
+ */
+export const AuditfileQueryZ = z
+  .strictObject({
+    from: z.iso.date(),
+    to: z.iso.date(),
+    vatNumber: z.string().trim().max(30).default(''),
+  })
+  .refine((q) => q.from <= q.to && Date.parse(q.to) - Date.parse(q.from) <= 366 * 86_400_000, {
+    message: 'from..to must be at most a year, from first',
+  });
+export type AuditfileQuery = z.infer<typeof AuditfileQueryZ>;
 
 /** POST /locations/:id/till/close: the cash counted in the drawer; the day is then closed. */
 export const TillCloseZ = z.strictObject({ countedCashCents: CentsZ });

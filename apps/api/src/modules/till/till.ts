@@ -220,6 +220,9 @@ export async function pay(
   return 'PAID';
 }
 
+/** An offline sale older than this gets the time it reached the server: the clock was wrong. */
+const SOLD_AT_MAX_AGE_MS = 30 * 86_400_000;
+
 /**
  * A sale at the bar, paid at once: a bill without a table, its lines and the payment in one
  * transaction, so an unpaid bar sale never exists. The payment must be the exact total. A sale
@@ -232,6 +235,7 @@ export async function sellAtBar(
     lines: { dishId: string; quantity: number }[];
     payment: PaymentInput;
     clientRef?: string;
+    soldAt?: string;
     userId: string;
   },
 ): Promise<{ billId: string } | 'DISH_NOT_FOUND' | 'WRONG_AMOUNT'> {
@@ -276,6 +280,11 @@ export async function sellAtBar(
   }
   const paid = await pay(tx, { billId: bill.id, input: s.payment, userId: s.userId });
   if (paid !== 'PAID') throw new Error(`Bar sale not paid in full: ${paid}`);
+  // A sale made offline keeps the moment it was made; the journal keeps when it was booked.
+  const soldAt = s.soldAt ? new Date(s.soldAt) : null;
+  const age = soldAt ? Date.now() - soldAt.getTime() : -1;
+  if (soldAt && age > 0 && age < SOLD_AT_MAX_AGE_MS)
+    await tx.bill.update({ where: { id: bill.id }, data: { openedAt: soldAt, closedAt: soldAt } });
   return { billId: bill.id };
 }
 

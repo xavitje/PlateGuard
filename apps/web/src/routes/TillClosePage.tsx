@@ -5,7 +5,9 @@ import type { TFunction } from 'i18next';
 import { Link } from 'react-router';
 import { ChevronLeft } from '../components/icons';
 import { euro, toCents } from '../money';
+import { useCan } from '../admin/hooks';
 import {
+  useClient,
   useCloseDay,
   useLocationId,
   useOutboxSync,
@@ -137,6 +139,7 @@ export function TillClosePage() {
   const report = useTillReport();
   const closes = useTillCloses();
   const close = useCloseDay();
+  const can = useCan();
   useOutboxSync();
   // Sales kept offline on this device are not on the server yet: close the day after they are.
   const waiting = useOutbox(useLocationId()).length;
@@ -256,6 +259,98 @@ export function TillClosePage() {
           </section>
         </div>
       )}
+      {can('org.export') && <AuditfileSection />}
     </>
+  );
+}
+
+/**
+ * The Auditfile Afrekensystemen for the tax office or the accountant: every sale of a period
+ * in the standard XML format. Only the owner downloads it.
+ */
+function AuditfileSection() {
+  const { t } = useTranslation();
+  const client = useClient();
+  const loc = useLocationId();
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(
+    new Date(),
+  );
+  const [from, setFrom] = useState(`${today.slice(0, 4)}-01-01`);
+  const [to, setTo] = useState(today);
+  const [vatNumber, setVatNumber] = useState('');
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
+  const valid = !!from && !!to && from <= to;
+  const get = async () => {
+    if (!loc) return;
+    setState('busy');
+    try {
+      const blob = await client.auditfile(loc, { from, to, vatNumber: vatNumber.trim() });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `auditfile-${from}-${to}.xml`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setState('idle');
+    } catch {
+      setState('error');
+    }
+  };
+  const input = 'min-h-11 w-full rounded-[11px] border border-line bg-mist px-3 text-[15px]';
+  return (
+    <div className="print:hidden">
+      <h2 className="mx-1.5 mt-5 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+        {t('tables:auditfile.title')}
+      </h2>
+      <section
+        aria-label={t('tables:auditfile.title')}
+        className="grid gap-3 rounded-[18px] bg-card p-4 text-[14.5px]"
+      >
+        <p className="text-[13px] text-soft">{t('tables:auditfile.hint')}</p>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="grid gap-1">
+            <span className="font-medium">{t('tables:auditfile.from')}</span>
+            <input
+              type="date"
+              className={input}
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+            />
+          </label>
+          <label className="grid gap-1">
+            <span className="font-medium">{t('tables:auditfile.to')}</span>
+            <input
+              type="date"
+              className={input}
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+            />
+          </label>
+        </div>
+        <label className="grid gap-1">
+          <span className="font-medium">{t('tables:auditfile.vatNumber')}</span>
+          <input
+            className={input}
+            value={vatNumber}
+            maxLength={30}
+            placeholder="NL000000000B01"
+            onChange={(e) => setVatNumber(e.target.value)}
+          />
+        </label>
+        {state === 'error' && (
+          <p role="alert" className="text-red">
+            {t('common:loadError')}
+          </p>
+        )}
+        <button
+          type="button"
+          className="min-h-12 rounded-[13px] bg-brand px-3 font-semibold text-white disabled:opacity-50"
+          disabled={!valid || state === 'busy'}
+          onClick={() => void get()}
+        >
+          {t('tables:auditfile.download')}
+        </button>
+      </section>
+    </div>
   );
 }

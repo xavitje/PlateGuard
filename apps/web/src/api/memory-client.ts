@@ -586,6 +586,10 @@ export function createMemoryClient(
       return closed;
     },
     tillCloses: async () => [...closes],
+    auditfile: async (_, q) =>
+      new Blob([`<auditfile><startDate>${q.from}</startDate></auditfile>`], {
+        type: 'application/xml',
+      }),
     reportIncident: async (_, label, body) => {
       table(label);
       return incidents.report(label, body);

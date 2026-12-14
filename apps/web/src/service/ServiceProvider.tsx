@@ -277,7 +277,8 @@ export function useBarSale() {
         return await client.sellAtBar(loc, s);
       } catch (e) {
         if (!noAnswer(e)) throw e;
-        outbox.add({ loc, sale: s, at: new Date().toISOString() });
+        const at = new Date().toISOString();
+        outbox.add({ loc, sale: { ...s, soldAt: at }, at });
         return offlineReceipt(s, lines);
       }
     },

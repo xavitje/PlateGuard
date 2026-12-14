@@ -25,6 +25,7 @@ import {
   tillReport,
 } from '../till/till.js';
 import { positionOf, sizeOf } from '../setup/floorplan.repository.js';
+import { auditfileData, auditfileXml } from '../till/auditfile.js';
 
 /** Plates on their way to the guest: these are judged for alerts and shown in the kitchen. */
 export const OPEN_PLATE_STATUSES = ['ASSESSED', 'IN_KITCHEN', 'CHECKED', 'PASS_CHECKED'] as const;
@@ -512,6 +513,17 @@ export class ServiceRepository {
       const bill = await tx.bill.findUnique({ where: { visitId }, select: { id: true } });
       return bill ? pay(tx, { billId: bill.id, input, userId }) : ('NO_BILL' as const);
     });
+  }
+
+  /** The Auditfile Afrekensystemen of the days from..to; see till/auditfile.ts. */
+  auditfile(
+    ctx: TenantContext,
+    locationId: string,
+    q: { from: string; to: string; vatNumber: string },
+  ) {
+    return this.prisma.forTenant(ctx, async (tx) =>
+      auditfileXml(await auditfileData(tx, { locationId, ...q })),
+    );
   }
 
   /** A paid bar sale, as its receipt; see sellAtBar() in the till. */

@@ -177,5 +177,13 @@
       "net": "Excl. VAT {rate}%"
     },
     "waiting": "This device still holds {count, plural, one {# sale} other {# sales}} made without internet. Close the day once {count, plural, one {it is} other {they are}} sent."
+  },
+  "auditfile": {
+    "title": "Auditfile for the tax office",
+    "hint": "Every sale of a period in the standard Auditfile Afrekensystemen format (XAA 3.2), for the Dutch tax office or your accountant.",
+    "from": "From",
+    "to": "Up to and including",
+    "vatNumber": "VAT number",
+    "download": "Download auditfile"
   }
 }
