@@ -124,6 +124,7 @@ export interface DishResponse {
 export const MenuItemsZ = z.strictObject({ dishIds: z.array(IdZ).max(200) });
 
 const Time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const Day = z.iso.date();
 
 /** A card (Ontbijt, Lunch, Diner): its name and, optionally, the times service opens it. */
 export const MenuCardInputZ = z
@@ -131,8 +132,14 @@ export const MenuCardInputZ = z
     name: Name,
     from: Time.nullable().default(null),
     until: Time.nullable().default(null),
+    startsOn: Day.nullable().default(null),
+    endsOn: Day.nullable().default(null),
   })
-  .refine((c) => !c.from === !c.until, { message: 'Both times or neither', path: ['until'] });
+  .refine((c) => !c.from === !c.until, { message: 'Both times or neither', path: ['until'] })
+  .refine((c) => !c.startsOn || !c.endsOn || c.startsOn <= c.endsOn, {
+    message: 'Ends before it starts',
+    path: ['endsOn'],
+  });
 export type MenuCardInput = z.infer<typeof MenuCardInputZ>;
 export type MenuCardDraft = z.input<typeof MenuCardInputZ>;
 
@@ -141,6 +148,9 @@ export interface MenuCardSummary {
   name: string;
   from: string | null;
   until: string | null;
+  /** "YYYY-MM-DD": on the menu only on these days, for specials and weekly cards. */
+  startsOn: string | null;
+  endsOn: string | null;
   /** Published at least once: such a card cannot be deleted, its versions are history. */
   published: boolean;
 }

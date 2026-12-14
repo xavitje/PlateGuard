@@ -105,6 +105,8 @@ export interface AdminClient {
   menus(location: string): Promise<MenuCardSummary[]>;
   createMenu(location: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
   updateMenu(location: string, menuId: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
+  /** A new card with this card's dishes, such as next week's. */
+  copyMenu(location: string, menuId: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
   deleteMenu(location: string, menuId: string): Promise<MenuCardSummary[]>;
   menuDraft(location: string, menuId?: string): Promise<MenuDraftResponse>;
   setMenuItems(location: string, dishIds: string[], menuId?: string): Promise<MenuDraftResponse>;
@@ -327,6 +329,7 @@ export function createHttpClient(
       menus: (l) => call(adm(l, 'menus')),
       createMenu: (l, body) => call(adm(l, 'menus'), { method: 'POST', body }),
       updateMenu: (l, m, body) => call(adm(l, `menus/${m}`), { method: 'PUT', body }),
+      copyMenu: (l, m, body) => call(adm(l, `menus/${m}/copy`), { method: 'POST', body }),
       deleteMenu: (l, m) => call(adm(l, `menus/${m}`), { method: 'DELETE' }),
       menuDraft: (l, m) => call(adm(l, `menu${card(m)}`)),
       setMenuItems: (l, dishIds, m) =>

@@ -183,7 +183,16 @@
       "until": "Tot",
       "timesHint": "Bijvoorbeeld Ontbijt 07:00 tot 11:00. Tussen deze tijden opent de bediening en het gastenmenu deze kaart vanzelf. Leeg laten mag. Elke kaart publiceer je apart.",
       "bothTimes": "Vul beide tijden in, of geen van beide.",
-      "delete": "Kaart verwijderen"
+      "delete": "Kaart verwijderen",
+      "startsOn": "Geldig vanaf",
+      "endsOn": "Geldig t/m",
+      "datesHint": "Voor specials en week- of maandkaarten. Buiten deze dagen staat de kaart niet in de bediening en het gastenmenu, vanzelf. Leeg laten: altijd.",
+      "endsBefore": "De einddatum ligt voor de begindatum.",
+      "ended": "verlopen",
+      "later": "later",
+      "copy": "Kopiëren",
+      "copyNext": "Kopiëren voor volgende periode",
+      "copyName": "{name} (kopie)"
     },
     "drinksNote": "Dranken staan op geen enkele kaart: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Je beheert ze bij Dranken."
   },

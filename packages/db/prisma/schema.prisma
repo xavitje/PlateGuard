@@ -563,6 +563,9 @@ model Menu {
   /// "HH:MM": service opens this card between these times. Empty: no time of its own.
   fromTime   String? @map("from_time")
   untilTime  String? @map("until_time")
+  /// "YYYY-MM-DD": the card is on the menu only on these days. Empty: no limit that side.
+  startsOn   String? @map("starts_on")
+  endsOn     String? @map("ends_on")
 
   location Location      @relation(fields: [locationId], references: [id])
   versions MenuVersion[]

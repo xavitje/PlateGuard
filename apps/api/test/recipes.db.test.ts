@@ -344,6 +344,8 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       name: 'Lunch',
       from: '11:00',
       until: '17:00',
+      startsOn: null,
+      endsOn: null,
     });
     const lunch = cards.find((c) => c.name === 'Lunch')!;
     expect(lunch).toMatchObject({ from: '11:00', until: '17:00', published: false });
@@ -368,10 +370,37 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
 
     // A published card stays: its versions are what orders were judged from.
     await expect(recipes.deleteMenu(ctx, loc, lunch.id)).rejects.toThrow();
-    cards = await recipes.createMenu(ctx, loc, { name: 'Ontbijt', from: null, until: null });
+    const none = { from: null, until: null, startsOn: null, endsOn: null };
+    cards = await recipes.createMenu(ctx, loc, { name: 'Ontbijt', ...none });
     const breakfast = cards.find((c) => c.name === 'Ontbijt')!;
     cards = await recipes.deleteMenu(ctx, loc, breakfast.id);
     expect(cards.map((c) => c.name)).toEqual(['Lunch', 'Menu']);
+
+    // Next week's lunch: a copy with the same dishes, off the menu until its days come.
+    cards = await recipes.copyMenu(ctx, loc, lunch.id, {
+      ...none,
+      name: 'Lunch next week',
+      startsOn: '2999-01-01',
+      endsOn: '2999-01-07',
+    });
+    const copy = cards.find((c) => c.name === 'Lunch next week')!;
+    expect(copy).toMatchObject({ startsOn: '2999-01-01', published: false });
+    expect((await recipes.menu(ctx, loc, copy.id)).dishIds).toEqual([lunchDish.id]);
+    await recipes.publish(ctx, loc, userId, copy.id);
+    expect((await service.getMenu(ctx, loc, 'en')).cards.map((c) => c.name)).toEqual([
+      'Lunch',
+      'Menu',
+    ]);
+
+    // A card past its last day leaves service, and its dishes can no longer be ordered.
+    await recipes.updateMenu(ctx, loc, lunch.id, {
+      ...none,
+      name: 'Lunch',
+      startsOn: '2000-01-01',
+      endsOn: '2000-01-07',
+    });
+    expect((await service.getMenu(ctx, loc, 'en')).cards.map((c) => c.name)).toEqual(['Menu']);
+    await expect(service.order(ctx, loc, '1', 2, lunchDish.id, userId)).rejects.toThrow();
   });
 
   it('refuses a component that would contain itself', async () => {

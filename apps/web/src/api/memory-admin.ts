@@ -3,6 +3,7 @@ import type {
   DishResponse,
   EquipmentResponse,
   IngredientResponse,
+  MenuCardDraft,
   MenuCardSummary,
   MenuDraftResponse,
   MenuVersionSummary,
@@ -118,6 +119,8 @@ export function createMemoryAdmin(
       name: 'Menu',
       from: null,
       until: null,
+      startsOn: null,
+      endsOn: null,
       published: true,
       draft: first,
       publishedDraft: JSON.stringify(first),
@@ -135,7 +138,15 @@ export function createMemoryAdmin(
     return c;
   };
   const summaries = (): MenuCardSummary[] =>
-    ordered().map(({ id, name, from, until, published }) => ({ id, name, from, until, published }));
+    ordered().map(({ id, name, from, until, startsOn, endsOn, published }) => ({
+      id,
+      name,
+      from,
+      until,
+      startsOn,
+      endsOn,
+      published,
+    }));
   let nextId = 1;
   const id = (prefix: string) => `${prefix}-new-${nextId++}`;
   const usedIn = (i: IngredientResponse) => ({
@@ -182,6 +193,23 @@ export function createMemoryAdmin(
       ];
     }),
   });
+
+  const addCard = (body: MenuCardDraft, draft: string[]) => {
+    cards.push({
+      id: id('menu'),
+      name: body.name,
+      from: body.from ?? null,
+      until: body.until ?? null,
+      startsOn: body.startsOn ?? null,
+      endsOn: body.endsOn ?? null,
+      published: false,
+      draft,
+      publishedDraft: null,
+      fingerprint: '',
+      versions: [],
+    });
+    return summaries();
+  };
 
   return {
     allergens: async (_, locale) =>
@@ -279,28 +307,18 @@ export function createMemoryAdmin(
       for (const c of cards) c.draft = c.draft.filter((d) => d !== dishId);
     },
     menus: async () => summaries(),
-    createMenu: async (_, body) => {
-      cards.push({
-        id: id('menu'),
-        name: body.name,
-        from: body.from ?? null,
-        until: body.until ?? null,
-        published: false,
-        draft: [],
-        publishedDraft: null,
-        fingerprint: '',
-        versions: [],
-      });
-      return summaries();
-    },
+    createMenu: async (_, body) => addCard(body, []),
     updateMenu: async (_, menuId, body) => {
       Object.assign(card(menuId), {
         name: body.name,
         from: body.from ?? null,
         until: body.until ?? null,
+        startsOn: body.startsOn ?? null,
+        endsOn: body.endsOn ?? null,
       });
       return summaries();
     },
+    copyMenu: async (_, menuId, body) => addCard(body, [...card(menuId).draft]),
     deleteMenu: async (_, menuId) => {
       const c = card(menuId);
       if (c.published) throw new ApiError(409, 'MENU_PUBLISHED');

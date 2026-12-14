@@ -183,7 +183,16 @@
       "until": "Until",
       "timesHint": "For example Breakfast 07:00 to 11:00. Between these times service and the guest menu open this card by themselves. You can leave them empty. Each card is published on its own.",
       "bothTimes": "Fill in both times, or neither.",
-      "delete": "Delete card"
+      "delete": "Delete card",
+      "startsOn": "Valid from",
+      "endsOn": "Valid until",
+      "datesHint": "For specials and weekly or monthly cards. Outside these days the card leaves service and the guest menu by itself. Leave empty: always.",
+      "endsBefore": "The end date is before the start date.",
+      "ended": "ended",
+      "later": "later",
+      "copy": "Copy",
+      "copyNext": "Copy for the next period",
+      "copyName": "{name} (copy)"
     },
     "drinksNote": "Drinks are on no card: they can be ordered all day, at the table and at the bar. Manage them under Drinks."
   },

@@ -7,6 +7,7 @@ import {
   type MenuResponse,
 } from '@plateguard/contracts';
 import { loadDishes, publishedCards, type TenantContext } from '@plateguard/db';
+import { onDay, serviceDay } from '@plateguard/domain';
 import type { ResolvedDish, SearchableIngredient } from '@plateguard/domain';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { MenuSnapshot } from '../recipes/recipes.repository.js';
@@ -44,22 +45,26 @@ export class MenuRepository {
         };
       const dishes = new Map<string, ResolvedDish>();
       const versionOf = new Map<string, string>();
-      const cards = published.map((c) => {
-        const list = snapshotDishes(c.snapshot, locale);
-        // A dish on two cards is judged from the first card it is on.
-        for (const d of list)
-          if (!dishes.has(d.id)) {
-            dishes.set(d.id, d);
-            versionOf.set(d.id, c.versionId);
-          }
-        return {
-          id: c.id,
-          name: c.name,
-          from: c.fromTime,
-          until: c.untilTime,
-          dishIds: list.map((d) => d.id),
-        };
-      });
+      // Out of its dates a card is off the menu; with every card out, service has no dishes.
+      const today = serviceDay(Date.now());
+      const cards = published
+        .filter((c) => onDay(c, today))
+        .map((c) => {
+          const list = snapshotDishes(c.snapshot, locale);
+          // A dish on two cards is judged from the first card it is on.
+          for (const d of list)
+            if (!dishes.has(d.id)) {
+              dishes.set(d.id, d);
+              versionOf.set(d.id, c.versionId);
+            }
+          return {
+            id: c.id,
+            name: c.name,
+            from: c.fromTime,
+            until: c.untilTime,
+            dishIds: list.map((d) => d.id),
+          };
+        });
       return { dishes: [...dishes.values()], cards, versionOf };
     });
   }
