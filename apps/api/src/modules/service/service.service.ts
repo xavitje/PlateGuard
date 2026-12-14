@@ -4,6 +4,8 @@ import type {
   BillCorrection,
   FloorResponse,
   MenuResponse,
+  PaymentInput,
+  PaymentResponse,
   SeatUpdate,
   TableResponse,
 } from '@plateguard/contracts';
@@ -291,6 +293,21 @@ export class ServiceService {
     if (!t.visitId || !(await this.service.correctDrink(ctx, locationId, t.visitId, c, userId)))
       throw new NotFoundException({ code: 'LINE_NOT_FOUND' });
     return this.table(ctx, locationId, label);
+  }
+
+  async pay(
+    ctx: TenantContext,
+    locationId: string,
+    label: string,
+    input: PaymentInput,
+    userId: string,
+  ): Promise<PaymentResponse> {
+    const t = await this.requireTable(ctx, locationId, label);
+    const result = t.visitId ? await this.service.pay(ctx, t.visitId, input, userId) : 'NO_BILL';
+    if (result === 'NO_BILL') throw new NotFoundException({ code: 'BILL_NOT_FOUND' });
+    if (result === 'TOO_MUCH') throw new BadRequestException({ code: 'AMOUNT_TOO_HIGH' });
+    const bill = (await this.service.bill(ctx, t.visitId!))!;
+    return { bill, table: await this.table(ctx, locationId, label) };
   }
 
   async cancelOrder(

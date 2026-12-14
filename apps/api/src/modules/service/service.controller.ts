@@ -3,6 +3,7 @@ import {
   AlertsReadZ,
   BillCorrectionZ,
   DrinkAddZ,
+  PaymentInputZ,
   OrderCreateZ,
   SeatParamZ,
   SeatUpdateZ,
@@ -10,6 +11,7 @@ import {
   type BillCorrection,
   type DrinkAdd,
   type OrderCreate,
+  type PaymentInput,
   type SeatUpdate,
 } from '@plateguard/contracts';
 import { z } from 'zod';
@@ -137,6 +139,18 @@ export class ServiceController {
     @Body(new ZodPipe(BillCorrectionZ)) body: BillCorrection,
   ) {
     return this.service.correctBill(ctx, locationId, label, body, user.userId);
+  }
+
+  @Post('tables/:label/bill/payments')
+  @RequirePermission('bill.pay')
+  pay(
+    @Tenant() ctx: TenantContext,
+    @CurrentPrincipal() user: Principal,
+    @Param('locationId') locationId: string,
+    @Param('label') label: string,
+    @Body(new ZodPipe(PaymentInputZ)) body: PaymentInput,
+  ) {
+    return this.service.pay(ctx, locationId, label, body, user.userId);
   }
 
   @Delete('tables/:label/orders/:plateId')

@@ -89,6 +89,30 @@ describe('TableDetailPage', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Bill' })).toBeNull());
   });
 
+  it('settles the bill in two equal parts, cash with change and card, and shows the receipt', async () => {
+    renderTable('5');
+    fireEvent.click(await screen.findByRole('button', { name: /^Add Beer/ }));
+    await screen.findByRole('region', { name: 'Bill' });
+    fireEvent.click(screen.getByRole('button', { name: /^Add Cola/ }));
+    const pay = await screen.findByRole('region', { name: 'Settle' });
+    expect((await within(pay).findAllByText(/8,00/)).length).toBeGreaterThan(0);
+    fireEvent.click(within(pay).getByRole('button', { name: '÷ 2' }));
+    fireEvent.change(within(pay).getByLabelText('Cash received (€)'), { target: { value: '10' } });
+    expect(within(pay).getByText(/6,00/)).toBeTruthy();
+    fireEvent.click(within(pay).getByRole('button', { name: /^Cash €\s4,00$/ }));
+    expect(await within(pay).findByText('Equal parts, 1 still to go')).toBeTruthy();
+    fireEvent.change(within(pay).getByLabelText('Tip (€)'), { target: { value: '0,50' } });
+    fireEvent.click(within(pay).getByRole('button', { name: /^Card €\s4,50$/ }));
+
+    const receipt = await screen.findByRole('region', { name: 'Receipt' });
+    expect(within(receipt).getByText('Receipt 1')).toBeTruthy();
+    expect(within(receipt).getByText('Of which tip')).toBeTruthy();
+    fireEvent.click(within(receipt).getByRole('button', { name: 'Done' }));
+    // The table is free again: nothing on the bill.
+    await screen.findByRole('tablist');
+    expect(screen.queryByRole('region', { name: 'Bill' })).toBeNull();
+  });
+
   it("suggests the restaurant's ingredients, synonyms included, and checks a pick against the recipes", async () => {
     renderTable('5');
     const input = await screen.findByPlaceholderText(/tomato/i);

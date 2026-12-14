@@ -111,5 +111,31 @@
   "drinks": {
     "title": "Drinks for seat {seat}",
     "add": "Add {name} for {price}"
+  },
+  "pay": {
+    "title": "Settle",
+    "due": "To pay",
+    "split": "÷ {parts}",
+    "seat": "Seat {seat} · {amount}",
+    "partsLeft": "Equal parts, {parts} still to go",
+    "amount": "Amount (€)",
+    "tip": "Tip (€)",
+    "tendered": "Cash received (€)",
+    "change": "Change",
+    "tooMuch": "More than the {due} still to pay",
+    "cash": "Cash {amount}",
+    "card": "Card {amount}",
+    "cardHint": "Type the amount on the card terminal first, then tap Card once it is approved."
+  },
+  "receipt": {
+    "title": "Receipt",
+    "number": "Receipt {number}",
+    "vat": "{rate}% VAT over {net}",
+    "CASH": "Cash",
+    "CARD": "Card",
+    "change": "Received {tendered}, change",
+    "tips": "Of which tip",
+    "print": "Print",
+    "done": "Done"
   }
 }

@@ -7,10 +7,11 @@ import {
   type GuestAllergy,
   type Severity,
 } from '@plateguard/domain';
+import type { PaymentInput } from '@plateguard/contracts';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import { queueAllergyTicket } from '../print/print-queue.js';
-import { addLine, billOfVisit, billView, correctLine } from '../till/till.js';
+import { addLine, billOfVisit, billView, correctLine, pay } from '../till/till.js';
 import { positionOf, sizeOf } from '../setup/floorplan.repository.js';
 
 /** Plates on their way to the guest: these are judged for alerts and shown in the kitchen. */
@@ -491,6 +492,11 @@ export class ServiceRepository {
         payload: { passCheck },
       });
     });
+  }
+
+  /** A payment on the open bill of a visit; see pay() in the till. */
+  pay(ctx: TenantContext, visitId: string, input: PaymentInput, userId: string) {
+    return this.prisma.forTenant(ctx, (tx) => pay(tx, { visitId, input, userId }));
   }
 
   bill(ctx: TenantContext, visitId: string) {

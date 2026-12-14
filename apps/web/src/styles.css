@@ -114,3 +114,20 @@ label:has(> input.sr-only:focus-visible) {
     transform: none;
   }
 }
+
+/* With a receipt on screen, only the receipt goes on paper. */
+@media print {
+  body:has(.receipt) * {
+    visibility: hidden;
+  }
+  body:has(.receipt) .receipt,
+  body:has(.receipt) .receipt * {
+    visibility: visible;
+  }
+  body:has(.receipt) .receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    background: white;
+    color: black;
+  }
+}

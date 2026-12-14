@@ -4,6 +4,7 @@ import type {
   KitchenTicketResponse,
   OrgLocation,
   OrgLocationsResponse,
+  PaymentInput,
   PlateStatusName,
   SeatResponse,
   TableResponse,
@@ -101,6 +102,8 @@ export function createMemoryClient(
 
   // Drinks per table: [dishId, seat, quantity]; plates come from the seats.
   const drinks: Record<string, { dishId: string; seat: number; quantity: number }[]> = {};
+  const payments: Record<string, PaymentInput[]> = {};
+  let receiptNo = 1;
   const billOf = (label: string): TableResponse['bill'] => {
     const plates = seatsOf(label).flatMap((s) =>
       s.orders.map((o) => ({
@@ -120,7 +123,17 @@ export function createMemoryClient(
       });
     const lines = [...plates, ...poured];
     if (lines.length === 0) return null;
-    return { id: `bill-${label}`, status: 'OPEN', lines, ...billTotals(lines) };
+    const paid = payments[label] ?? [];
+    return {
+      id: `bill-${label}`,
+      status: 'OPEN',
+      lines,
+      ...billTotals(lines),
+      paidCents: paid.reduce((s, p) => s + p.amountCents, 0),
+      payments: paid.map((p) => ({ ...p, tenderedCents: p.tenderedCents ?? null })),
+      number: null,
+      closedAt: null,
+    };
   };
   const table = (label: string): TableResponse => {
     const t = DEMO_TABLES.find((x) => x.label === label);
@@ -460,6 +473,26 @@ export function createMemoryClient(
       if (!line || line.quantity < 1) throw new ApiError(404, 'LINE_NOT_FOUND');
       line.quantity--;
       return table(label);
+    },
+    pay: async (_, label, input) => {
+      const bill = billOf(label);
+      if (!bill) throw new ApiError(404, 'BILL_NOT_FOUND');
+      if (input.amountCents > bill.totalCents - bill.paidCents)
+        throw new ApiError(400, 'AMOUNT_TOO_HIGH');
+      (payments[label] ??= []).push(input);
+      const after = billOf(label)!;
+      if (after.paidCents < after.totalCents) return { bill: after, table: table(label) };
+      // Paid in full: the table is free again, as on the server.
+      delete state[label];
+      delete drinks[label];
+      delete payments[label];
+      const done = {
+        ...after,
+        status: 'PAID' as const,
+        number: receiptNo++,
+        closedAt: new Date().toISOString(),
+      };
+      return { bill: done, table: table(label) };
     },
     reportIncident: async (_, label, body) => {
       table(label);

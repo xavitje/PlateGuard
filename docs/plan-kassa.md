@@ -31,13 +31,16 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
 3. **Dranken:** een gerecht kan "drank" zijn (kind `DRINK`): geen recept, niet op de
    allergenenkaart, geen bord en geen allergiecheck. De ober slaat het aan per stoel; een
    verkeerd aangeslagen drankje gaat eraf als negatieve regel met reden. Allergiecheck op dranken
-   (`drinksInScope`) en losse barverkoop zonder tafel schuiven naar PR 4.
-4. **Afrekenen en barverkoop:** betaalscherm met contant (wisselgeld), PIN (losse terminal), fooi, splitsen
-   per stoel, per regel of gelijk; bon met btw per tarief; tafel sluit bij volledig betaald.
-   Nieuwe rol "Kassa/bar".
-5. **Dagafsluiting (Z-rapport):** omzet per btw-tarief en betaalwijze, correcties, fooien,
+   (`drinksInScope`) en losse barverkoop zonder tafel schuiven naar PR 5.
+4. **Afrekenen aan tafel:** contant (met wisselgeld), PIN (losse terminal), fooi; in delen
+   betalen: gelijk (÷ 2, 3, 4) of wat een stoel had. Volledig betaald: de rekening krijgt een
+   bonnummer (het journaalnummer van die betaling) en het bezoek sluit, de tafel is weer vrij.
+   Bon op scherm en printbaar. Recht `bill.pay` voor obers en hoger.
+5. **Barverkoop en rol Kassa/bar:** losse verkoop zonder tafel, allergiecheck op dranken
+   (`drinksInScope`), recht om te corrigeren apart.
+6. **Dagafsluiting (Z-rapport):** omzet per btw-tarief en betaalwijze, correcties, fooien,
    kastelling en kasverschil; daarna is die dag dicht. Export CSV.
-6. **Bar en keuken:** artikelen naar bar of keuken routeren; barscherm; gewone productiebonnen
+7. **Bar en keuken:** artikelen naar bar of keuken routeren; barscherm; gewone productiebonnen
    naast de allergiebon.
-7. Daarna: Auditfile Afrekensystemen-export, kassalade en lokaal printen, offline werken,
+8. Daarna: Auditfile Afrekensystemen-export, kassalade en lokaal printen, offline werken,
    omzetrapporten, boekhoudkoppeling, Mollie.
