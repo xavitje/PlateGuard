@@ -67,7 +67,7 @@ export function RecipesPage() {
 }
 
 /** Rows named in the user's language and sorted that way, for lists and pickers. */
-function useLocalNames<T extends { name: string; nameNl: string | null }>(rows: T[]): T[] {
+export function useLocalNames<T extends { name: string; nameNl: string | null }>(rows: T[]): T[] {
   const lang = useTranslation().i18n.language;
   return rows
     .map((r) => ({ ...r, name: localName(r, lang) }))
@@ -78,7 +78,7 @@ function useLocalNames<T extends { name: string; nameNl: string | null }>(rows: 
  * The Dutch and English name. One is enough: the other language shows it too. The English
  * slot (name) is the one that is always filled, so it gets the Dutch name when English is empty.
  */
-function useNames(row?: { name: string; nameNl: string | null }) {
+export function useNames(row?: { name: string; nameNl: string | null }) {
   const [nl, setNl] = useState(row?.nameNl ?? '');
   const [en, setEn] = useState(row && row.name !== row.nameNl ? row.name : '');
   return {
@@ -90,7 +90,7 @@ function useNames(row?: { name: string; nameNl: string | null }) {
   };
 }
 
-function NameFields({
+export function NameFields({
   names,
   onBlur,
 }: {
@@ -621,7 +621,8 @@ function ComponentForm({
 
 function Dishes() {
   const { t } = useTranslation();
-  const rows = useAdmin('dishes').data ?? [];
+  // Drinks have their own screen (Dranken).
+  const rows = (useAdmin('dishes').data ?? []).filter((d) => !d.drink);
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <MasterDetail
@@ -676,7 +677,6 @@ function DishForm({
     row?.vatRate === 21 ? 21 : row?.vatRate === 0 ? 0 : 9,
   );
   const [parts, setParts] = useState(row?.componentIds ?? []);
-  const [drink, setDrink] = useState(row?.drink ?? false);
   const [adding, setAdding] = useState('');
   const save = useAdminSave((c, l, id: string | null, body: DishDraft) => c.saveDish(l, id, body));
   const nameOf = (id: string) => components.find((c) => c.id === id)?.name ?? id;
@@ -701,7 +701,7 @@ function DishForm({
               subcategory: subcategory.trim() || null,
               priceCents: Number.isFinite(cents) ? cents : null,
               vatRate,
-              drink,
+              drink: false,
               componentIds: parts,
             },
           ],
@@ -775,12 +775,6 @@ function DishForm({
           </select>
         </Field>
       </div>
-      <Toggle
-        label={t('admin:dishes.drink')}
-        hint={t('admin:dishes.drinkHint')}
-        checked={drink}
-        onChange={setDrink}
-      />
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-[13.5px] font-medium text-soft">
           {t('admin:dishes.components')}
@@ -845,7 +839,7 @@ function DishForm({
       </fieldset>
       <SaveError error={save.error} />
       <div>
-        <button className={primary} disabled={save.isPending || (parts.length === 0 && !drink)}>
+        <button className={primary} disabled={save.isPending || parts.length === 0}>
           {t('admin:save')}
         </button>
       </div>
@@ -858,7 +852,7 @@ function DishForm({
  * Two clicks: the button, then a yes that says what happens. The dish stays on a published card
  * until the next publish, and history keeps naming it (soft delete on the server).
  */
-function DeleteDish({ row, onDeleted }: { row: DishResponse; onDeleted: () => void }) {
+export function DeleteDish({ row, onDeleted }: { row: DishResponse; onDeleted: () => void }) {
   const { t, i18n } = useTranslation();
   const [asking, setAsking] = useState(false);
   const remove = useAdminSave((c, l, id: string) => c.deleteDish(l, id));

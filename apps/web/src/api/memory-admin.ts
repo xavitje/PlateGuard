@@ -314,6 +314,25 @@ export function createMemoryAdmin(
       c.draft = [...new Set(dishIds)];
       return menu(c);
     },
+    // The demo has no AI: it answers with two example drinks.
+    importDrinks: async () => ({
+      drinks: [
+        {
+          name: 'Fresh mint tea',
+          nameNl: 'Verse muntthee',
+          category: 'Warme dranken',
+          priceCents: 375,
+          vatRate: 9 as const,
+        },
+        {
+          name: 'House red, glass',
+          nameNl: 'Huiswijn rood, glas',
+          category: 'Wijnen',
+          priceCents: 550,
+          vatRate: 21 as const,
+        },
+      ],
+    }),
     // The demo has no AI: it answers with one example dish.
     importMenu: async () => ({
       dishes: [

@@ -18,7 +18,7 @@ import { BillSummary } from '../components/BillSummary';
 import { PayPanel } from '../components/PayPanel';
 import { Receipt } from '../components/Receipt';
 import { useCan } from '../admin/hooks';
-import { euro } from '../money';
+import { DrinkMenu } from '../components/DrinkMenu';
 import { IncidentReport, PlateIncident } from '../components/IncidentReport';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { SeveritySegment } from '../components/SeveritySegment';
@@ -506,23 +506,10 @@ export function TableDetailPage() {
               <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
                 {t('tables:drinks.title', { seat })}
               </h2>
-              <section className="flex flex-wrap gap-2 rounded-[18px] bg-card p-3">
-                {drinks.map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => write.mutate({ kind: 'drink', seat, dishId: d.id })}
-                    aria-label={t('tables:drinks.add', {
-                      name: d.name,
-                      price: euro(d.priceCents ?? 0),
-                    })}
-                    className="min-h-11 rounded-full bg-mist px-3.5 text-[14px] font-semibold"
-                  >
-                    + {d.name}{' '}
-                    <span className="font-normal text-soft">{euro(d.priceCents ?? 0)}</span>
-                  </button>
-                ))}
-              </section>
+              <DrinkMenu
+                drinks={drinks}
+                onAdd={(d) => write.mutate({ kind: 'drink', seat, dishId: d.id })}
+              />
             </>
           )}
           {table.bill && (

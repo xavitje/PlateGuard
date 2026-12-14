@@ -13,7 +13,8 @@
     "start": "Aan de slag",
     "visits": "Bezoeken",
     "allergies": "Allergieën",
-    "revenue": "Omzet"
+    "revenue": "Omzet",
+    "drinks": "Dranken"
   },
   "comingSoon": "Dit onderdeel komt in een latere fase.",
   "filter": "Filteren",
@@ -138,8 +139,6 @@
     "vat9": "9% eten en frisdrank",
     "vat21": "21% alcohol",
     "vat0": "0% geen btw",
-    "drink": "Drank",
-    "drinkHint": "Aanslaan aan tafel of aan de bar. Staat niet op de allergenenkaart en krijgt geen allergiecheck.",
     "components": "Componenten, in volgorde op het bord",
     "addComponent": "Component toevoegen",
     "category": "Categorie",
@@ -185,7 +184,8 @@
       "timesHint": "Bijvoorbeeld Ontbijt 07:00 tot 11:00. Tussen deze tijden opent de bediening en het gastenmenu deze kaart vanzelf. Leeg laten mag. Elke kaart publiceer je apart.",
       "bothTimes": "Vul beide tijden in, of geen van beide.",
       "delete": "Kaart verwijderen"
-    }
+    },
+    "drinksNote": "Dranken staan op geen enkele kaart: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Je beheert ze bij Dranken."
   },
   "floors": {
     "intro": "Verdiepingen staan in deze volgorde in de bedieningsapp. Een verborgen verdieping, zoals een gesloten terras, verdwijnt uit de bediening en houdt haar tafels.",
@@ -786,5 +786,17 @@
       "vat": "Btw",
       "net": "Omzet excl. btw"
     }
+  },
+  "drinks": {
+    "intro": "De drankenkaart. Dranken staan op geen kaart met tijden en hebben geen gang: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Ze krijgen geen allergiecheck.",
+    "new": "Nieuwe drank",
+    "categoryHint": "Bijv. Frisdranken",
+    "scan": "Drankenkaart inscannen",
+    "scanIntro": "Maak een foto of kies een PDF van je drankenkaart. PlateGuard leest de dranken, prijzen en btw. Je kiest daarna wat erbij komt.",
+    "check": "Controleer de prijzen en het btw-tarief: 21% met alcohol, 9% zonder.",
+    "none": "Geen dranken gevonden.",
+    "known": "staat er al",
+    "save": "{count, plural, one {# drank toevoegen} other {# dranken toevoegen}}",
+    "added": "{count, plural, =0 {Niets toegevoegd: alles stond er al.} one {# drank toegevoegd.} other {# dranken toegevoegd.}}"
   }
 }
