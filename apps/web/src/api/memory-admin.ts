@@ -308,6 +308,26 @@ export function createMemoryAdmin(
       for (const c of cards) c.draft = c.draft.filter((d) => d !== dishId);
     },
     menus: async () => summaries(),
+    // Dishes only: the demo shares components already.
+    mergeDuplicates: async () => {
+      const seen = new Map<string, DishResponse>();
+      const differing = new Set<string>();
+      let dishes = 0;
+      for (const d of [...dishRows.values()]) {
+        const k = d.name.trim().toLocaleLowerCase();
+        const keep = seen.get(k);
+        if (!keep) seen.set(k, d);
+        else if ([...keep.componentIds].sort().join() !== [...d.componentIds].sort().join())
+          differing.add(d.name);
+        else {
+          for (const c of cards)
+            c.draft = [...new Set(c.draft.map((id) => (id === d.id ? keep.id : id)))];
+          dishRows.delete(d.id);
+          dishes++;
+        }
+      }
+      return { dishes, components: 0, differing: [...differing] };
+    },
     createMenu: async (_, body) => addCard(body, []),
     updateMenu: async (_, menuId, body) => {
       Object.assign(card(menuId), {

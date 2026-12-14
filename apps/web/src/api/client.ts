@@ -26,6 +26,7 @@ import type {
   IngredientResponse,
   MenuCardDraft,
   MenuCardSummary,
+  MergeDuplicatesResponse,
   MenuDraftResponse,
   MenuImportInput,
   MenuImportProposal,
@@ -103,6 +104,8 @@ export interface AdminClient {
   /** Out of Receptuur and every draft; a published card keeps it until the next publish. */
   deleteDish(location: string, id: string): Promise<void>;
   /** The cards (Ontbijt, Lunch, Diner). Without menuId, the calls below use the first card. */
+  /** One of each identical dish and component, after a menu was imported twice. */
+  mergeDuplicates(location: string): Promise<MergeDuplicatesResponse>;
   menus(location: string): Promise<MenuCardSummary[]>;
   createMenu(location: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
   updateMenu(location: string, menuId: string, body: MenuCardDraft): Promise<MenuCardSummary[]>;
@@ -329,6 +332,7 @@ export function createHttpClient(
       dishes: (l) => call(adm(l, 'dishes')),
       saveDish: (l, id, body) => save(l, 'dishes', id, body),
       deleteDish: (l, id) => call(adm(l, `dishes/${id}`), { method: 'DELETE' }),
+      mergeDuplicates: (l) => call(adm(l, 'dishes/merge-duplicates'), { method: 'POST' }),
       menus: (l) => call(adm(l, 'menus')),
       createMenu: (l, body) => call(adm(l, 'menus'), { method: 'POST', body }),
       updateMenu: (l, m, body) => call(adm(l, `menus/${m}`), { method: 'PUT', body }),

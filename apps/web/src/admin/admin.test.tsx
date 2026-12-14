@@ -199,3 +199,32 @@ describe('Menu import', () => {
     });
   });
 });
+
+describe('Dishes to another card', () => {
+  it('moves a shift-click range of dishes to the lunch card', async () => {
+    const client = createMemoryClient();
+    const loc = 'loc';
+    const first = (await client.admin.menuDraft(loc)).dishIds;
+    expect(first.length).toBeGreaterThanOrEqual(3);
+    await client.admin.createMenu(loc, { name: 'Lunch' });
+    render(
+      <I18nProvider locale="en">
+        <ServiceProvider client={client} signedIn>
+          <MenuPage />
+        </ServiceProvider>
+      </I18nProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Dishes to another card' }));
+    const boxes = within(screen.getByText(/Shift-click/).parentElement!).getAllByRole('checkbox');
+    // boxes[0] is "All"; tick the 2nd dish, shift-click the last: everything from the 2nd on.
+    fireEvent.click(boxes[2]!);
+    fireEvent.click(boxes.at(-1)!, { shiftKey: true });
+    const moving = first.length - 1;
+    fireEvent.click(screen.getByRole('button', { name: `Move ${moving} dishes` }));
+    await waitFor(async () => {
+      const lunch = (await client.admin.menus(loc)).find((c) => c.name === 'Lunch')!;
+      expect((await client.admin.menuDraft(loc, lunch.id)).dishIds).toEqual(first.slice(1));
+    });
+    expect((await client.admin.menuDraft(loc)).dishIds).toEqual(first.slice(0, 1));
+  });
+});

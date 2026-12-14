@@ -143,6 +143,14 @@ export const MenuCardInputZ = z
 export type MenuCardInput = z.infer<typeof MenuCardInputZ>;
 export type MenuCardDraft = z.input<typeof MenuCardInputZ>;
 
+/** What "remove duplicates" did: how many it merged, and names it left for the owner. */
+export interface MergeDuplicatesResponse {
+  dishes: number;
+  components: number;
+  /** Dishes with the same name but another recipe: not merged. */
+  differing: string[];
+}
+
 export interface MenuCardSummary {
   id: string;
   name: string;

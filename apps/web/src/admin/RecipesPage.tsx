@@ -627,25 +627,63 @@ function Dishes() {
   const rows = (useAdmin('dishes').data ?? []).filter((d) => !d.drink);
   const [selected, setSelected] = useState<string | null>(null);
   return (
-    <MasterDetail
-      items={useLocalNames(rows)}
-      selected={selected}
-      onSelect={setSelected}
-      onNew={() => setSelected('new')}
-      newLabel={t('admin:dishes.new')}
-      detail={
-        selected ? (
-          <DishForm
-            key={selected}
-            row={rows.find((r) => r.id === selected)}
-            onSaved={(r) => setSelected(r.id)}
-            onDeleted={() => setSelected(null)}
-          />
-        ) : (
-          <p className="text-soft">{t('admin:pick')}</p>
-        )
-      }
-    />
+    <div className="grid gap-4">
+      <Duplicates names={rows.map((r) => r.name)} />
+      <MasterDetail
+        items={useLocalNames(rows)}
+        selected={selected}
+        onSelect={setSelected}
+        onNew={() => setSelected('new')}
+        newLabel={t('admin:dishes.new')}
+        detail={
+          selected ? (
+            <DishForm
+              key={selected}
+              row={rows.find((r) => r.id === selected)}
+              onSaved={(r) => setSelected(r.id)}
+              onDeleted={() => setSelected(null)}
+            />
+          ) : (
+            <p className="text-soft">{t('admin:pick')}</p>
+          )
+        }
+      />
+    </div>
+  );
+}
+
+/** Shown when dishes share a name, as after importing a menu twice: merges the identical ones. */
+function Duplicates({ names }: { names: string[] }) {
+  const { t } = useTranslation();
+  const merge = useAdminSave((c, l) => c.mergeDuplicates(l));
+  const keys = names.map((n) => n.trim().toLocaleLowerCase());
+  const doubled = keys.length - new Set(keys).size;
+  const done = merge.data;
+  if (!doubled && !done) return null;
+  return (
+    <div className="grid gap-2 rounded-lg border border-amber/40 bg-amber/10 p-3 text-[13.5px]">
+      {done ? (
+        <>
+          <p>{t('admin:duplicates.done', { dishes: done.dishes, components: done.components })}</p>
+          {done.differing.length > 0 && (
+            <p>{t('admin:duplicates.differing', { names: done.differing.join(', ') })}</p>
+          )}
+        </>
+      ) : (
+        <>
+          <p>{t('admin:duplicates.found', { count: doubled })}</p>
+          <button
+            type="button"
+            className={`${button} justify-self-start`}
+            disabled={merge.isPending}
+            onClick={() => merge.mutate([])}
+          >
+            {t('admin:duplicates.merge')}
+          </button>
+        </>
+      )}
+      <SaveError error={merge.error} />
+    </div>
   );
 }
 

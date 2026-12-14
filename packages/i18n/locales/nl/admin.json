@@ -196,7 +196,15 @@
       "copyNext": "Kopiëren voor volgende periode",
       "copyName": "{name} (kopie)"
     },
-    "drinksNote": "Dranken staan op geen enkele kaart: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Je beheert ze bij Dranken."
+    "drinksNote": "Dranken staan op geen enkele kaart: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Je beheert ze bij Dranken.",
+    "move": {
+      "open": "Gerechten naar een andere kaart",
+      "hint": "Vink de gerechten aan. Shift-klik vinkt alles tussen twee gerechten aan.",
+      "all": "Alles",
+      "to": "Naar kaart",
+      "move": "{count, plural, one {# gerecht verplaatsen} other {# gerechten verplaatsen}}",
+      "copy": "Ook daar zetten"
+    }
   },
   "floors": {
     "intro": "Verdiepingen staan in deze volgorde in de bedieningsapp. Een verborgen verdieping, zoals een gesloten terras, verdwijnt uit de bediening en houdt haar tafels.",
@@ -617,7 +625,8 @@
     "review": "Nu nalopen",
     "card": "Op kaart",
     "newCard": "+ Nieuwe kaart",
-    "newCardHint": "Naam, bijv. Lunch"
+    "newCardHint": "Naam, bijv. Lunch",
+    "reused": "{count, plural, one {# gerecht stond er al en is zo op de kaart gezet.} other {# gerechten stonden er al en zijn zo op de kaart gezet.}}"
   },
   "restaurant": {
     "intro": "Hoe het restaurant heet, waar het zit en hoe het eruitziet. Gasten zien de naam op de menukaart.",
@@ -845,5 +854,11 @@
     "none": "Geen",
     "new": "Nieuwe toevoegen…",
     "newName": "Nieuwe {label}"
+  },
+  "duplicates": {
+    "found": "{count, plural, one {# gerecht staat dubbel in Receptuur.} other {# gerechten staan dubbel in Receptuur.}} Samenvoegen houdt van elk gerecht en component er één en zet die op dezelfde kaarten. Gerechten met dezelfde naam maar een ander recept blijven staan, die kies je zelf.",
+    "merge": "Dubbele samenvoegen",
+    "done": "Samengevoegd: {dishes, plural, one {# gerecht} other {# gerechten}} en {components, plural, one {# component} other {# componenten}}.",
+    "differing": "Zelfde naam, ander recept, dus niet samengevoegd: {names}. Verwijder zelf de verkeerde."
   }
 }
