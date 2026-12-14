@@ -67,7 +67,7 @@ export function RecipesPage() {
 }
 
 /** Rows named in the user's language and sorted that way, for lists and pickers. */
-function useLocalNames<T extends { name: string; nameNl: string | null }>(rows: T[]): T[] {
+export function useLocalNames<T extends { name: string; nameNl: string | null }>(rows: T[]): T[] {
   const lang = useTranslation().i18n.language;
   return rows
     .map((r) => ({ ...r, name: localName(r, lang) }))
@@ -78,7 +78,7 @@ function useLocalNames<T extends { name: string; nameNl: string | null }>(rows: 
  * The Dutch and English name. One is enough: the other language shows it too. The English
  * slot (name) is the one that is always filled, so it gets the Dutch name when English is empty.
  */
-function useNames(row?: { name: string; nameNl: string | null }) {
+export function useNames(row?: { name: string; nameNl: string | null }) {
   const [nl, setNl] = useState(row?.nameNl ?? '');
   const [en, setEn] = useState(row && row.name !== row.nameNl ? row.name : '');
   return {
@@ -90,7 +90,7 @@ function useNames(row?: { name: string; nameNl: string | null }) {
   };
 }
 
-function NameFields({
+export function NameFields({
   names,
   onBlur,
 }: {
@@ -621,7 +621,8 @@ function ComponentForm({
 
 function Dishes() {
   const { t } = useTranslation();
-  const rows = useAdmin('dishes').data ?? [];
+  // Drinks have their own screen (Dranken).
+  const rows = (useAdmin('dishes').data ?? []).filter((d) => !d.drink);
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <MasterDetail
@@ -676,7 +677,6 @@ function DishForm({
     row?.vatRate === 21 ? 21 : row?.vatRate === 0 ? 0 : 9,
   );
   const [parts, setParts] = useState(row?.componentIds ?? []);
-  const [drink, setDrink] = useState(row?.drink ?? false);
   const [adding, setAdding] = useState('');
   const save = useAdminSave((c, l, id: string | null, body: DishDraft) => c.saveDish(l, id, body));
   const nameOf = (id: string) => components.find((c) => c.id === id)?.name ?? id;
@@ -696,13 +696,12 @@ function DishForm({
             row?.id ?? null,
             {
               ...names.body,
-              // A drink has no course: it goes to the bar whenever it is rung up.
-              course: drink ? 0 : course,
+              course,
               category: category.trim() || null,
               subcategory: subcategory.trim() || null,
               priceCents: Number.isFinite(cents) ? cents : null,
               vatRate,
-              drink,
+              drink: false,
               componentIds: parts,
             },
           ],
@@ -714,25 +713,17 @@ function DishForm({
         {row ? localName(row, i18n.language) : t('admin:dishes.new')}
       </h2>
       <NameFields names={names} />
-      <Toggle
-        label={t('admin:dishes.drink')}
-        hint={t('admin:dishes.drinkHint')}
-        checked={drink}
-        onChange={setDrink}
-      />
       <div className="grid gap-3 sm:grid-cols-2">
-        {!drink && (
-          <Field label={t('admin:dishes.course')}>
-            <input
-              className={input}
-              type="number"
-              min={0}
-              max={9}
-              value={course}
-              onChange={(e) => setCourse(Number(e.target.value))}
-            />
-          </Field>
-        )}
+        <Field label={t('admin:dishes.course')}>
+          <input
+            className={input}
+            type="number"
+            min={0}
+            max={9}
+            value={course}
+            onChange={(e) => setCourse(Number(e.target.value))}
+          />
+        </Field>
         <Field label={t('admin:dishes.category')}>
           <input
             className={input}
@@ -784,73 +775,71 @@ function DishForm({
           </select>
         </Field>
       </div>
-      {!drink && (
-        <fieldset className="grid gap-2">
-          <legend className="mb-1 text-[13.5px] font-medium text-soft">
-            {t('admin:dishes.components')}
-          </legend>
-          <ol className="grid gap-1.5">
-            {parts.map((id, i) => (
-              <li
-                key={id}
-                className="flex items-center justify-between gap-2 rounded-[10px] border border-line px-3 py-1.5"
-              >
-                <span className="min-w-0">{nameOf(id)}</span>
-                <span className="flex gap-1">
-                  <button
-                    type="button"
-                    className={button}
-                    disabled={i === 0}
-                    aria-label={t('admin:moveUp', { name: nameOf(id) })}
-                    onClick={() => move(i, -1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className={button}
-                    aria-label={t('admin:remove', { name: nameOf(id) })}
-                    onClick={() => setParts(parts.filter((p) => p !== id))}
-                  >
-                    ✕
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="flex gap-2">
-            <select
-              className={input}
-              aria-label={t('admin:dishes.addComponent')}
-              value={adding}
-              onChange={(e) => setAdding(e.target.value)}
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-[13.5px] font-medium text-soft">
+          {t('admin:dishes.components')}
+        </legend>
+        <ol className="grid gap-1.5">
+          {parts.map((id, i) => (
+            <li
+              key={id}
+              className="flex items-center justify-between gap-2 rounded-[10px] border border-line px-3 py-1.5"
             >
-              <option value="">{t('admin:dishes.addComponent')}</option>
-              {components
-                .filter((c) => !parts.includes(c.id))
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </select>
-            <button
-              type="button"
-              className={button}
-              disabled={!adding}
-              onClick={() => {
-                setParts([...parts, adding]);
-                setAdding('');
-              }}
-            >
-              {t('admin:add')}
-            </button>
-          </div>
-        </fieldset>
-      )}
+              <span className="min-w-0">{nameOf(id)}</span>
+              <span className="flex gap-1">
+                <button
+                  type="button"
+                  className={button}
+                  disabled={i === 0}
+                  aria-label={t('admin:moveUp', { name: nameOf(id) })}
+                  onClick={() => move(i, -1)}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className={button}
+                  aria-label={t('admin:remove', { name: nameOf(id) })}
+                  onClick={() => setParts(parts.filter((p) => p !== id))}
+                >
+                  ✕
+                </button>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="flex gap-2">
+          <select
+            className={input}
+            aria-label={t('admin:dishes.addComponent')}
+            value={adding}
+            onChange={(e) => setAdding(e.target.value)}
+          >
+            <option value="">{t('admin:dishes.addComponent')}</option>
+            {components
+              .filter((c) => !parts.includes(c.id))
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+          </select>
+          <button
+            type="button"
+            className={button}
+            disabled={!adding}
+            onClick={() => {
+              setParts([...parts, adding]);
+              setAdding('');
+            }}
+          >
+            {t('admin:add')}
+          </button>
+        </div>
+      </fieldset>
       <SaveError error={save.error} />
       <div>
-        <button className={primary} disabled={save.isPending || (parts.length === 0 && !drink)}>
+        <button className={primary} disabled={save.isPending || parts.length === 0}>
           {t('admin:save')}
         </button>
       </div>
@@ -863,7 +852,7 @@ function DishForm({
  * Two clicks: the button, then a yes that says what happens. The dish stays on a published card
  * until the next publish, and history keeps naming it (soft delete on the server).
  */
-function DeleteDish({ row, onDeleted }: { row: DishResponse; onDeleted: () => void }) {
+export function DeleteDish({ row, onDeleted }: { row: DishResponse; onDeleted: () => void }) {
   const { t, i18n } = useTranslation();
   const [asking, setAsking] = useState(false);
   const remove = useAdminSave((c, l, id: string) => c.deleteDish(l, id));

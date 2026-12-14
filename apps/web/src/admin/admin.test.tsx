@@ -76,16 +76,6 @@ describe('Recipes admin', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('button', { name: 'Fries' })).toBeTruthy();
   });
-
-  it('a drink asks for no course and no components', async () => {
-    renderPage(<RecipesPage />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Dishes' }));
-    fireEvent.click(await screen.findByRole('button', { name: '+ New dish' }));
-    expect(screen.getByLabelText('Course')).toBeTruthy();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Drink/ }));
-    expect(screen.queryByLabelText('Course')).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Add a component' })).toBeNull();
-  });
 });
 
 describe('Ingredient names and deleting', () => {

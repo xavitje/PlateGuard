@@ -13,7 +13,8 @@
     "start": "Get started",
     "visits": "Visits",
     "allergies": "Allergies",
-    "revenue": "Revenue"
+    "revenue": "Revenue",
+    "drinks": "Drinks"
   },
   "comingSoon": "This section is built in a later phase.",
   "filter": "Filter",
@@ -138,8 +139,6 @@
     "vat9": "9% food and soft drinks",
     "vat21": "21% alcohol",
     "vat0": "0% no VAT",
-    "drink": "Drink",
-    "drinkHint": "Always available, all day, apart from the cards and without a course: ring it up at the table or the bar. Not on the allergen card and no allergy check.",
     "components": "Components, in plate order",
     "addComponent": "Add a component",
     "category": "Category",
@@ -186,7 +185,7 @@
       "bothTimes": "Fill in both times, or neither.",
       "delete": "Delete card"
     },
-    "drinksNote": "Drinks are on no card: they can be ordered all day, at the table and at the bar. Make them in Recipes with Drink on."
+    "drinksNote": "Drinks are on no card: they can be ordered all day, at the table and at the bar. Manage them under Drinks."
   },
   "floors": {
     "intro": "Floors appear in this order in the service app. A hidden floor, like a closed terrace, disappears from service and keeps its tables.",
@@ -786,5 +785,17 @@
       "vat": "VAT",
       "net": "Revenue excl. VAT"
     }
+  },
+  "drinks": {
+    "intro": "The drinks card. Drinks are on no timed card and have no course: they can be ordered all day, at the table and at the bar. They get no allergy check.",
+    "new": "New drink",
+    "categoryHint": "E.g. Soft drinks",
+    "scan": "Scan a drinks menu",
+    "scanIntro": "Take a photo or pick a PDF of your drinks menu. PlateGuard reads the drinks, prices and VAT. Then you choose what to add.",
+    "check": "Check the prices and the VAT rate: 21% with alcohol, 9% without.",
+    "none": "No drinks found.",
+    "known": "already there",
+    "save": "{count, plural, one {Add # drink} other {Add # drinks}}",
+    "added": "{count, plural, =0 {Nothing added: everything was already there.} one {# drink added.} other {# drinks added.}}"
   }
 }

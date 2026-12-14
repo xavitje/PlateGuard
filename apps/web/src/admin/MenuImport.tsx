@@ -78,7 +78,7 @@ export async function importDishes(
 }
 
 /** Photos are made smaller first: phone photos are too big for one request. */
-async function toBase64(file: File): Promise<File64> {
+export async function toBase64(file: File): Promise<File64> {
   if (file.type === 'application/pdf') {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let bin = '';
