@@ -199,4 +199,35 @@ describe.skipIf(!hasDb)('service flow', () => {
     const alert = (await service.alerts(ctx, loc, 'en', user)).find((a) => a.id === line!.id);
     expect(alert).toMatchObject({ kind: 'warn', result: { outcome: 'ADAPTABLE' } });
   });
+
+  it('puts every plate on the bill and takes a cancelled one off with a correction', async () => {
+    await db.dish.update({ where: { id: soup }, data: { priceCents: 750, vatRate: 9 } });
+    await service.order(ctx, loc, '4', 2, soup, user);
+    const table = await service.order(ctx, loc, '4', 2, soup, user);
+    const seat2 = table.bySeat.find((s) => s.seat === 2)!.orders;
+    expect(table.bill?.lines.filter((l) => l.seat === 2 && l.name === 'Soup')).toEqual([
+      { name: 'Soup', quantity: 2, unitCents: 750, seat: 2 },
+    ]);
+    const after = await service.cancelOrder(
+      ctx,
+      loc,
+      '4',
+      seat2.find((o) => o.dishId === soup)!.id,
+    );
+    expect(after.bill?.lines.filter((l) => l.seat === 2 && l.name === 'Soup')).toEqual([
+      { name: 'Soup', quantity: 1, unitCents: 750, seat: 2 },
+    ]);
+    // Earlier plates had no price; what is left still adds up per btw rate.
+    expect(after.bill?.totalCents).toBe(750);
+    expect(after.bill?.vat).toEqual([{ rate: 9, grossCents: 750, vatCents: 62, netCents: 688 }]);
+    // Nothing on the bill was changed: the correction is a line of its own, and the journal
+    // numbers every step without gaps.
+    const lines = await db.billLine.findMany({ where: { locationId: loc } });
+    expect(lines.filter((l) => l.quantity < 0).every((l) => l.correctsId && l.reason)).toBe(true);
+    const seqs = (
+      await db.tillJournal.findMany({ where: { locationId: loc }, orderBy: { seq: 'asc' } })
+    ).map((j) => j.seq);
+    expect(seqs).toEqual(seqs.map((_, i) => i + 1));
+    expect(seqs.length).toBe(lines.length);
+  });
 });

@@ -13,6 +13,7 @@ import { AllergyGuide, AllergyInfoDialog, useLongPress } from '../components/All
 import { AssessmentDetails } from '../components/AssessmentDetails';
 import { DishPicker } from '../components/DishPicker';
 import { ChevronLeft, Plus } from '../components/icons';
+import { BillSummary } from '../components/BillSummary';
 import { IncidentReport } from '../components/IncidentReport';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { SeveritySegment } from '../components/SeveritySegment';
@@ -468,6 +469,7 @@ export function TableDetailPage() {
             />
           </div>
           <p className="mx-1.5 mt-2 text-[12.5px] text-soft">{t('tables:menuGuidance')}</p>
+          {table.bill && <BillSummary bill={table.bill} />}
           <IncidentReport
             label={label}
             seats={seats}

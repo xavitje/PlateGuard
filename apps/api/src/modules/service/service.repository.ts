@@ -10,6 +10,7 @@ import {
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import { queueAllergyTicket } from '../print/print-queue.js';
+import { addLine, billOfVisit, billView, correctLine } from '../till/till.js';
 import { positionOf, sizeOf } from '../setup/floorplan.repository.js';
 
 /** Plates on their way to the guest: these are judged for alerts and shown in the kitchen. */
@@ -208,7 +209,7 @@ export class ServiceRepository {
     locationId: string,
     tableId: string,
     seat: number,
-    dish: { id: string; course: number },
+    dish: { id: string; course: number; name: string; priceCents: number | null; vatRate: number },
     assessment: Assessment,
     input: unknown,
     userId: string,
@@ -282,6 +283,22 @@ export class ServiceRepository {
           },
         });
       await queueAllergyTicket(tx, locationId, guestId, plate.id);
+      // With a linked POS the money stays in the POS; otherwise the plate goes on our bill.
+      if (!ref) {
+        const point = await tx.servicePoint.findUniqueOrThrow({ where: { id: tableId } });
+        const billId = await billOfVisit(tx, locationId, guest.visitId, point.label, userId);
+        await addLine(tx, {
+          billId,
+          locationId,
+          dishId: dish.id,
+          // shortcut: the base name, not the location's language; add translations with receipts.
+          name: dish.name,
+          unitCents: dish.priceCents ?? 0,
+          vatRate: dish.vatRate,
+          seat,
+          userId,
+        });
+      }
       await audit(tx, ctx, {
         locationId,
         type: 'order.created',
@@ -304,6 +321,20 @@ export class ServiceRepository {
   cancelOrder(ctx: TenantContext, locationId: string, plateId: string): Promise<boolean> {
     return this.transition(ctx, locationId, plateId, ['ASSESSED', 'REJECTED'], 'CANCELLED', {
       type: 'order.cancelled',
+      after: async (tx) => {
+        const p = await tx.plateOrder.findUniqueOrThrow({
+          where: { id: plateId },
+          include: { guest: { select: { seat: true } } },
+        });
+        if (p.dishId)
+          await correctLine(tx, {
+            visitId: p.visitId,
+            dishId: p.dishId,
+            seat: p.guest.seat,
+            reason: 'order.cancelled',
+            userId: ctx.userId!,
+          });
+      },
     });
   }
 
@@ -325,6 +356,8 @@ export class ServiceRepository {
       rejectReason?: string;
       /** Approving a blocked plate: stored as an override in the same transaction. */
       override?: { reason: string; guestConsent: boolean };
+      /** More writes in the same transaction, once the status moved. */
+      after?: (tx: TenantTx) => Promise<void>;
     },
   ): Promise<boolean> {
     return this.prisma.forTenant(ctx, async (tx) => {
@@ -359,6 +392,7 @@ export class ServiceRepository {
         entityId: plateId,
         payload: { from, to, ...e.payload },
       });
+      await e.after?.(tx);
       return true;
     });
   }
@@ -413,9 +447,16 @@ export class ServiceRepository {
     });
   }
 
+  bill(ctx: TenantContext, visitId: string) {
+    return this.prisma.forTenant(ctx, (tx) => billView(tx, visitId));
+  }
+
   dishCourse(ctx: TenantContext, dishId: string) {
     return this.prisma.forTenant(ctx, (tx) =>
-      tx.dish.findUnique({ where: { id: dishId }, select: { id: true, course: true } }),
+      tx.dish.findUnique({
+        where: { id: dishId },
+        select: { id: true, course: true, name: true, priceCents: true, vatRate: true },
+      }),
     );
   }
 

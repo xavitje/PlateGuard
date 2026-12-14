@@ -10,6 +10,7 @@ import type {
 } from '@plateguard/contracts';
 import {
   assess,
+  billTotals,
   kitchenBlock,
   kitchenChecklist,
   orderAlerts,
@@ -20,6 +21,7 @@ import {
 } from '@plateguard/domain';
 import {
   DEMO_DISHES,
+  DEMO_PRICES,
   DEMO_FLOORS,
   DEMO_INGREDIENTS,
   DEMO_PLACEMENT,
@@ -96,6 +98,19 @@ export function createMemoryClient(
       }))
       .sort((a, b) => a.seat - b.seat);
 
+  const billOf = (label: string): TableResponse['bill'] => {
+    const lines = seatsOf(label).flatMap((s) =>
+      s.orders.map((o) => ({
+        name: dishes.find((d) => d.id === o.dishId)!.name,
+        quantity: 1,
+        unitCents: DEMO_PRICES[o.dishId] ?? 0,
+        vatRate: 9,
+        seat: s.seat,
+      })),
+    );
+    if (lines.length === 0) return null;
+    return { id: `bill-${label}`, status: 'OPEN', lines, ...billTotals(lines) };
+  };
   const table = (label: string): TableResponse => {
     const t = DEMO_TABLES.find((x) => x.label === label);
     if (!t) throw new ApiError(404, 'TABLE_NOT_FOUND');
@@ -105,6 +120,7 @@ export function createMemoryClient(
       seats: t.seats,
       visitId: state[label] ? label : null,
       bySeat: seatsOf(label),
+      bill: billOf(label),
     };
   };
   const seat = (label: string, n: number) => {

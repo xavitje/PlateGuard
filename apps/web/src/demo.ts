@@ -233,6 +233,15 @@ export const DEMO_INGREDIENTS: SearchableIngredient[] = (() => {
 })();
 
 /** Where the demo dishes sit on the order screen. */
+/** Menu prices in cents, btw included (9%), for the demo bill. */
+export const DEMO_PRICES: Record<string, number> = {
+  'd-steak': 2450,
+  'd-risotto': 1850,
+  'd-soup': 750,
+  'd-salad': 1100,
+  'd-special': 2650,
+};
+
 export const DEMO_PLACEMENT: Record<
   string,
   { course: number; category: string | null; subcategory: string | null }

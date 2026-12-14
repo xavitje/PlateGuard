@@ -99,5 +99,11 @@
     "askOwner": "There are no tables yet. Ask the owner or manager to set up the floor plan.",
     "floor": "No tables on this floor yet.",
     "floorLink": "Add tables"
+  },
+  "bill": {
+    "title": "Bill",
+    "seat": "seat {seat}",
+    "total": "Total",
+    "vat": "incl. {rate}% VAT"
   }
 }
