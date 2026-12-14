@@ -208,6 +208,130 @@ function CardSettings({
 }
 
 /**
+ * Several dishes at once to another card, such as a lunch import that landed on the dinner card.
+ * Shift-click ticks everything between two dishes. Move takes them off this card, copy keeps them.
+ */
+function MoveDishes({
+  cards,
+  card,
+  dishes,
+}: {
+  cards: MenuCardSummary[];
+  card: MenuCardSummary;
+  /** The dishes on this card, in order. */
+  dishes: { id: string; name: string }[];
+}) {
+  const { t } = useTranslation();
+  const others = cards.filter((c) => c.id !== card.id);
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [last, setLast] = useState<number | null>(null);
+  const [target, setTarget] = useState('');
+  const to = target || others[0]?.id;
+  const send = useAdminSave(async (c, l, keep: boolean) => {
+    const ids = dishes.filter((d) => picked.has(d.id)).map((d) => d.id);
+    const there = (await c.menuDraft(l, to)).dishIds;
+    await c.setMenuItems(l, [...there, ...ids.filter((id) => !there.includes(id))], to);
+    if (!keep)
+      await c.setMenuItems(
+        l,
+        dishes.filter((d) => !picked.has(d.id)).map((d) => d.id),
+        card.id,
+      );
+    setPicked(new Set());
+  });
+  if (others.length === 0 || dishes.length === 0) return null;
+  if (!open)
+    return (
+      <button
+        type="button"
+        className={`${button} justify-self-start`}
+        onClick={() => setOpen(true)}
+      >
+        {t('admin:menu.move.open')}
+      </button>
+    );
+  const tick = (i: number, shift: boolean) => {
+    const next = new Set(picked);
+    const on = !next.has(dishes[i]!.id);
+    const [a, b] = shift && last !== null ? [Math.min(last, i), Math.max(last, i)] : [i, i];
+    for (let j = a; j <= b; j++) {
+      if (on) next.add(dishes[j]!.id);
+      else next.delete(dishes[j]!.id);
+    }
+    setPicked(next);
+    setLast(i);
+  };
+  return (
+    <div className="grid gap-3 rounded-[14px] border border-line p-3">
+      <p className="text-[13.5px] text-soft">{t('admin:menu.move.hint')}</p>
+      <label className="flex items-center gap-2 text-[14px] font-semibold">
+        <input
+          type="checkbox"
+          checked={picked.size === dishes.length}
+          onChange={(e) => setPicked(new Set(e.target.checked ? dishes.map((d) => d.id) : []))}
+        />
+        {t('admin:menu.move.all')}
+      </label>
+      <ul className="grid gap-1 text-[14px]">
+        {dishes.map((d, i) => (
+          <li key={d.id}>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={picked.has(d.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  tick(i, e.shiftKey);
+                }}
+                onChange={() => {}}
+              />
+              {d.name}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center gap-2 text-[14px]">
+        <label className="flex items-center gap-2">
+          {t('admin:menu.move.to')}
+          <select
+            className={`${input} w-auto`}
+            value={to}
+            onChange={(e) => setTarget(e.target.value)}
+          >
+            {others.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className={primary}
+          disabled={picked.size === 0 || send.isPending}
+          onClick={() => send.mutate([false])}
+        >
+          {t('admin:menu.move.move', { count: picked.size })}
+        </button>
+        <button
+          type="button"
+          className={button}
+          disabled={picked.size === 0 || send.isPending}
+          onClick={() => send.mutate([true])}
+        >
+          {t('admin:menu.move.copy', { count: picked.size })}
+        </button>
+        <button type="button" className={button} onClick={() => setOpen(false)}>
+          {t('admin:import.cancel')}
+        </button>
+      </div>
+      <SaveError error={send.error} />
+    </div>
+  );
+}
+
+/**
  * Which dishes are on the menu, and publishing. Service works from the published version, so
  * recipe and menu edits reach the floor only when someone publishes.
  */
@@ -340,6 +464,14 @@ export function MenuPage() {
 
       <section className="rounded-[18px] bg-card p-4 shadow-card sm:p-5">
         <h2 className="mb-3 text-lg font-semibold">{t('admin:menu.dishes')}</h2>
+        <div className="mb-3 grid">
+          <MoveDishes
+            key={card.id}
+            cards={cards}
+            card={card}
+            dishes={on.flatMap((id) => dishes.filter((d) => d.id === id))}
+          />
+        </div>
         <ul className="grid gap-1.5">
           {ordered.map((d) => {
             const i = on.indexOf(d.id);

@@ -196,7 +196,15 @@
       "copyNext": "Copy for the next period",
       "copyName": "{name} (copy)"
     },
-    "drinksNote": "Drinks are on no card: they can be ordered all day, at the table and at the bar. Manage them under Drinks."
+    "drinksNote": "Drinks are on no card: they can be ordered all day, at the table and at the bar. Manage them under Drinks.",
+    "move": {
+      "open": "Dishes to another card",
+      "hint": "Tick the dishes. Shift-click ticks everything between two dishes.",
+      "all": "All",
+      "to": "To card",
+      "move": "{count, plural, one {Move # dish} other {Move # dishes}}",
+      "copy": "Also put them there"
+    }
   },
   "floors": {
     "intro": "Floors appear in this order in the service app. A hidden floor, like a closed terrace, disappears from service and keeps its tables.",

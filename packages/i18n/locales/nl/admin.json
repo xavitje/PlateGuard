@@ -196,7 +196,15 @@
       "copyNext": "Kopiëren voor volgende periode",
       "copyName": "{name} (kopie)"
     },
-    "drinksNote": "Dranken staan op geen enkele kaart: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Je beheert ze bij Dranken."
+    "drinksNote": "Dranken staan op geen enkele kaart: ze zijn de hele dag te bestellen, aan tafel en aan de bar. Je beheert ze bij Dranken.",
+    "move": {
+      "open": "Gerechten naar een andere kaart",
+      "hint": "Vink de gerechten aan. Shift-klik vinkt alles tussen twee gerechten aan.",
+      "all": "Alles",
+      "to": "Naar kaart",
+      "move": "{count, plural, one {# gerecht verplaatsen} other {# gerechten verplaatsen}}",
+      "copy": "Ook daar zetten"
+    }
   },
   "floors": {
     "intro": "Verdiepingen staan in deze volgorde in de bedieningsapp. Een verborgen verdieping, zoals een gesloten terras, verdwijnt uit de bediening en houdt haar tafels.",
