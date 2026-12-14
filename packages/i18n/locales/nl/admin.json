@@ -105,8 +105,8 @@
     "libraryAddTraces": "Toevoegen aan Kan sporen bevatten",
     "librarySubstitute": "Hebben jullie ook een variant zonder {allergens}? Maak die als eigen ingrediënt en component, en zet hem bij het component onder ‘Kan vervangen worden door’. De gast krijgt standaard het gewone; de keuken krijgt de vervanger alleen voorgesteld als die zelf door de allergiecontrole komt.",
     "vagueBadge": "Onduidelijk",
-    "vagueHint": "“{name}” is een soort product, geen ingrediënt. Liever een concrete naam, zoals roomkaas in plaats van zuivel. Weet je zeker wat erin zit? Dan mag je het zelf als gecontroleerd vinken.",
-    "vagueOverruled": "Je hebt “{name}” zelf als gecontroleerd gevinkt. Dat wordt met jouw naam en tijd vastgelegd in het logboek.",
+    "vagueHint": "“{name}” is een soort product, geen ingrediënt. Liever een concrete naam, zoals roomkaas in plaats van zuivel. Weet je zeker wat erin zit? Dan mag je het zelf als gecontroleerd aanvinken.",
+    "vagueOverruled": "Je hebt “{name}” zelf als gecontroleerd aangevinkt. Dat wordt met jouw naam en tijd vastgelegd in het logboek.",
     "noAllergens": "Geen allergenen",
     "mixQuestion": "Zit hier selderij, mosterd, sesam of gluten in?",
     "mixNone": "Nee, geen van deze",
@@ -183,12 +183,12 @@
       "name": "Naam van de kaart",
       "from": "Van",
       "until": "Tot",
-      "timesHint": "Bijvoorbeeld Ontbijt 07:00 tot 11:00. Tussen deze tijden opent de bediening en het gastenmenu deze kaart vanzelf. Leeg laten mag. Elke kaart publiceer je apart.",
+      "timesHint": "Bijvoorbeeld Ontbijt 07:00 tot 11:00. Tussen deze tijden openen de bediening en het gastmenu deze kaart vanzelf. Leeg laten mag. Elke kaart publiceer je apart.",
       "bothTimes": "Vul beide tijden in, of geen van beide.",
       "delete": "Kaart verwijderen",
       "startsOn": "Geldig vanaf",
       "endsOn": "Geldig t/m",
-      "datesHint": "Voor specials en week- of maandkaarten. Buiten deze dagen staat de kaart niet in de bediening en het gastenmenu, vanzelf. Leeg laten: altijd.",
+      "datesHint": "Voor specials en week- of maandkaarten. Buiten deze dagen verdwijnt de kaart vanzelf uit de bediening en het gastmenu. Laat je ze leeg, dan geldt de kaart altijd.",
       "endsBefore": "De einddatum ligt voor de begindatum.",
       "ended": "verlopen",
       "later": "later",
@@ -238,8 +238,8 @@
     "dragHint": "Sleep een tafel om hem te verplaatsen, of selecteer hem en gebruik de pijltjestoetsen. Klik om hem te bewerken, te schalen of te draaien.",
     "smaller": "Kleiner",
     "bigger": "Groter",
-    "rotateLeft": "Draai links",
-    "rotateRight": "Draai rechts",
+    "rotateLeft": "Linksom draaien",
+    "rotateRight": "Rechtsom draaien",
     "resetShape": "Standaardmaat",
     "shapeTools": "Maat en draaiing van tafel {label}",
     "resizeHint": "Of sleep aan het ronde bolletje op de hoek."
@@ -260,8 +260,8 @@
     },
     "roleHints": {
       "OWNER": "Alles, op elke locatie.",
-      "MANAGER": "Plattegrond, personeel, menu publiceren, overrides.",
-      "CHEF": "Recepten en ingrediënten, die controleren, de keuken.",
+      "MANAGER": "Plattegrond, personeel, menu publiceren, borden toch goedkeuren.",
+      "CHEF": "Recepten en ingrediënten beheren en controleren, en de keuken.",
       "COOK": "Het keukenscherm en bordcontroles.",
       "WAITER": "Tafels, allergieën en bestellingen.",
       "RUNNER": "Borden controleren en uitserveren bij de pass.",
@@ -284,7 +284,7 @@
     "alsoAt": "ook in {places}",
     "from": "Werkt al op een andere locatie?",
     "fromHint": "Kies de persoon, dan blijft het één account met één geschiedenis. Rollen en pincode gelden alleen voor deze locatie.",
-    "fromNone": "Nee, een nieuw persoon",
+    "fromNone": "Nee, een nieuwe persoon",
     "pinHereHint": "De pincode voor de tablets van deze locatie. Mag dezelfde zijn als op de andere locatie."
   },
   "printers": {
@@ -473,7 +473,7 @@
     "report": "Incident melden",
     "reportPlate": "Incident melden voor {dish}",
     "reportTitle": "Incident melden bij tafel {table}",
-    "reportHow": "Wat is er gebeurd? Het bord, de checks en wie wat deed worden zoals ze nu zijn bij de melding opgeslagen.",
+    "reportHow": "Wat is er gebeurd? Het bord, de controles en wie wat deed worden opgeslagen zoals ze nu zijn.",
     "plate": "Bord",
     "noPlateChoice": "Geen specifiek bord",
     "send": "Melding versturen",
@@ -499,7 +499,7 @@
     "saved": "Opgeslagen.",
     "noAllergies": "Er waren geen allergieën vastgelegd voor deze stoel.",
     "noPlate": "De melding gaat niet over één bord.",
-    "noChecks": "Er zijn geen checks vastgelegd voor dit bord.",
+    "noChecks": "Er zijn geen controles vastgelegd voor dit bord.",
     "noTimeline": "Er zijn geen stappen vastgelegd voor deze stoel of dit bord.",
     "kind": {
       "REACTION": "Gast kreeg een reactie",
@@ -516,14 +516,14 @@
       "CLOSED": "Afgesloten"
     },
     "check": {
-      "KITCHEN": "Keukencheck",
-      "PASS": "Pascheck"
+      "KITCHEN": "Keukencontrole",
+      "PASS": "Passcontrole"
     },
     "plateStatus": {
       "ASSESSED": "Besteld",
       "IN_KITCHEN": "In de keuken",
-      "CHECKED": "Gecheckt door de keuken",
-      "PASS_CHECKED": "Gecheckt bij de pas",
+      "CHECKED": "Gecontroleerd door de keuken",
+      "PASS_CHECKED": "Gecontroleerd aan de pass",
       "SERVED": "Geserveerd",
       "REJECTED": "Teruggestuurd",
       "CANCELLED": "Geannuleerd"
@@ -532,8 +532,8 @@
       "guest_allergies_recorded": "Allergieën vastgelegd",
       "order_created": "Besteld",
       "order_cancelled": "Van de bestelling gehaald",
-      "plate_checked": "Gecheckt door de keuken",
-      "plate_pass_checked": "Gecheckt bij de pas",
+      "plate_checked": "Gecontroleerd door de keuken",
+      "plate_pass_checked": "Gecontroleerd aan de pass",
       "plate_served": "Geserveerd",
       "plate_rejected": "Teruggestuurd door de keuken",
       "plate_ticket_printed": "Allergiebon geprint",
@@ -544,7 +544,7 @@
       "report": "Melding",
       "guest": "Allergieën van de gast",
       "plate": "Bord",
-      "checks": "Checks",
+      "checks": "Controles",
       "timeline": "Tijdlijn",
       "followUp": "Opvolging"
     },
@@ -592,7 +592,7 @@
     "openNote": "{count, plural, =0 {Alles opgevolgd} one {# staat nog open} other {# staan nog open}}",
     "outcomesTitle": "Hoe de borden zijn beoordeeld",
     "outcomesHow": "De uitkomst bij het bestellen, tegen de allergieën van de gast.",
-    "unknownTitle": "Onbekende items",
+    "unknownTitle": "Onbekende allergieën",
     "unknownHow": "Allergieën die als vrije tekst zijn ingevuld omdat ze niet in de receptuur staan. Komen ze vaak voor? Voeg ze toe als ingrediënt.",
     "unknownNone": "Geen in deze periode.",
     "perLocation": "Per locatie",
@@ -626,7 +626,7 @@
     "card": "Op kaart",
     "newCard": "+ Nieuwe kaart",
     "newCardHint": "Naam, bijv. Lunch",
-    "reused": "{count, plural, one {# gerecht stond er al en is zo op de kaart gezet.} other {# gerechten stonden er al en zijn zo op de kaart gezet.}}"
+    "reused": "{count, plural, one {# gerecht stond er al en is direct op de kaart gezet.} other {# gerechten stonden er al en zijn direct op de kaart gezet.}}"
   },
   "restaurant": {
     "intro": "Hoe het restaurant heet, waar het zit en hoe het eruitziet. Gasten zien de naam op de menukaart.",
@@ -681,11 +681,11 @@
     "step4": "Delen met gasten",
     "step4Text": "Zet de link in een QR-code op tafel, en print de allergenenkaart voor bij de kassa.",
     "guestLink": "Je gastmenu",
-    "copy": "Kopieer link",
+    "copy": "Link kopiëren",
     "copied": "Gekopieerd",
     "card": "Allergenenkaart (PDF)",
     "nextTitle": "Later: keuken en kassa",
-    "nextText": "Wil je dat de bediening allergieën per stoel noteert, dat de keuken een allergieticket krijgt en de kok het bord scant? Dat voeg je toe wanneer je zover bent, ook met een koppeling naar je kassa."
+    "nextText": "Wil je dat de bediening allergieën per stoel noteert, dat de keuken een allergiebon krijgt en de kok het bord scant? Dat voeg je toe wanneer je zover bent, ook met een koppeling naar je kassa."
   },
   "webhooks": {
     "intro": "Berichten die je kassa uit zichzelf naar PlateGuard stuurt: nieuwe bestellingen en wijzigingen. Hier zie je het adres voor de kassa, en elk bericht dat binnenkwam, met wat PlateGuard ermee deed.",
@@ -715,7 +715,7 @@
       "allergens": "Allergenen volgens de kaart",
       "modifications": "Aanpassingen",
       "waiterNote": "Notitie bediening",
-      "override": "Override",
+      "override": "Toch goedgekeurd",
       "rejectReason": "Teruggestuurd omdat"
     },
     "menuVersion": "versie {version}",
@@ -799,7 +799,7 @@
     "amount": "Bedrag",
     "none": "Geen verkopen in deze periode.",
     "csv": {
-      "download": "Download CSV",
+      "download": "CSV downloaden",
       "period": "Periode",
       "day": "Dag",
       "month": "Maand",
@@ -857,7 +857,7 @@
   },
   "duplicates": {
     "found": "{count, plural, one {# gerecht staat dubbel in Receptuur.} other {# gerechten staan dubbel in Receptuur.}} Samenvoegen houdt van elk gerecht en component er één en zet die op dezelfde kaarten. Gerechten met dezelfde naam maar een ander recept blijven staan, die kies je zelf.",
-    "merge": "Dubbele samenvoegen",
+    "merge": "Dubbele gerechten samenvoegen",
     "done": "Samengevoegd: {dishes, plural, one {# gerecht} other {# gerechten}} en {components, plural, one {# component} other {# componenten}}.",
     "differing": "Zelfde naam, ander recept, dus niet samengevoegd: {names}. Verwijder zelf de verkeerde."
   }

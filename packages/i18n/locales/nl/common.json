@@ -11,7 +11,7 @@
   },
   "outcome": {
     "CLEAR": "Niets gevonden",
-    "CLEAR_WITH_NOTE": "Niets gevonden, notitie",
+    "CLEAR_WITH_NOTE": "Niets gevonden, met notitie",
     "ADAPTABLE": "Aanpassen",
     "CAUTION": "Vraag gast",
     "UNKNOWN": "Onbekend",

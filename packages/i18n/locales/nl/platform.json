@@ -31,9 +31,9 @@
   "pin": "Pincode",
   "add": "Toevoegen",
   "newPin": "Nieuwe pincode",
-  "setPin": "Pincode zetten",
+  "setPin": "Pincode instellen",
   "noPin": "Geen pincode",
-  "pick": "Kies een restaurant, of maak een nieuw.",
+  "pick": "Kies een restaurant, of maak een nieuw restaurant aan.",
   "stats": {
     "title": "Over de hele app",
     "restaurants": "Restaurants",
@@ -48,7 +48,7 @@
     "signups": "Nieuwe restaurants",
     "plates": "Borden",
     "warnings": "Met allergiewaarschuwing",
-    "overrides": "Overrides",
+    "overrides": "Toch goedgekeurd",
     "incidents": "Incidenten"
   },
   "plates30": "{count, plural, one {# bord} other {# borden}} in de laatste 30 dagen",
