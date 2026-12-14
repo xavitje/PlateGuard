@@ -5,6 +5,7 @@ import {
   BillCorrectionZ,
   DrinkAddZ,
   PaymentInputZ,
+  TillCloseZ,
   OrderCreateZ,
   SeatParamZ,
   SeatUpdateZ,
@@ -14,6 +15,7 @@ import {
   type DrinkAdd,
   type OrderCreate,
   type PaymentInput,
+  type TillClose,
   type SeatUpdate,
 } from '@plateguard/contracts';
 import { z } from 'zod';
@@ -153,6 +155,29 @@ export class ServiceController {
     @Body(new ZodPipe(PaymentInputZ)) body: PaymentInput,
   ) {
     return this.service.pay(ctx, locationId, label, body, user.userId);
+  }
+
+  @Get('till/report')
+  @RequirePermission('till.close')
+  tillReport(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
+    return this.service.tillReport(ctx, locationId);
+  }
+
+  @Post('till/close')
+  @RequirePermission('till.close')
+  closeDay(
+    @Tenant() ctx: TenantContext,
+    @CurrentPrincipal() user: Principal,
+    @Param('locationId') locationId: string,
+    @Body(new ZodPipe(TillCloseZ)) body: TillClose,
+  ) {
+    return this.service.closeDay(ctx, locationId, body.countedCashCents, user.userId);
+  }
+
+  @Get('till/closes')
+  @RequirePermission('till.close')
+  tillCloses(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
+    return this.service.tillCloses(ctx, locationId);
   }
 
   @Post('bar/sales')

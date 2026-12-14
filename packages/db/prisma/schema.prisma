@@ -1156,3 +1156,21 @@ model TillJournal {
   @@unique([locationId, seq])
   @@map("till_journal")
 }
+
+/// A day close (Z-report): everything up to journal number seqTo is closed. The next close starts
+/// at seqTo + 1, so the unique pair stops two closes of the same period. Append-only.
+model TillClose {
+  id               String   @id @default(uuid()) @db.Uuid
+  locationId       String   @map("location_id") @db.Uuid
+  seqFrom          Int      @map("seq_from")
+  /// The journal number of this close's own CLOSE entry.
+  seqTo            Int      @map("seq_to")
+  countedCashCents Int      @map("counted_cash_cents")
+  /// The report as it was at the close (TillReport).
+  report           Json
+  closedById       String   @map("closed_by_id") @db.Uuid
+  closedAt         DateTime @default(now()) @map("closed_at")
+
+  @@unique([locationId, seqFrom])
+  @@map("till_close")
+}

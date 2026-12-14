@@ -39,6 +39,7 @@ import type {
   BillResponse,
   PaymentInput,
   PaymentResponse,
+  TillReportResponse,
   FloorResponse,
   MeResponse,
   Avatar,
@@ -233,6 +234,12 @@ export interface ServiceClient {
   pay(location: string, label: string, body: PaymentInput): Promise<PaymentResponse>;
   /** Drinks sold at the bar, paid at once; the answer is the receipt. */
   sellAtBar(location: string, body: BarSale): Promise<BillResponse>;
+  /** The till since the last day close. */
+  tillReport(location: string): Promise<TillReportResponse>;
+  /** Closes the day with the cash counted. */
+  closeDay(location: string, countedCashCents: number): Promise<TillReportResponse>;
+  /** Earlier day closes, newest first. */
+  tillCloses(location: string): Promise<TillReportResponse[]>;
   /** An incident at a table; the server freezes what is known about the seat and plate. */
   reportIncident(location: string, label: string, body: IncidentReport): Promise<{ id: string }>;
 }
@@ -415,6 +422,10 @@ export function createHttpClient(
       call(`${tbl(l, label)}/bill/corrections`, { method: 'POST', body }),
     pay: (l, label, body) => call(`${tbl(l, label)}/bill/payments`, { method: 'POST', body }),
     sellAtBar: (l, body) => call(`${loc(l)}/bar/sales`, { method: 'POST', body }),
+    tillReport: (l) => call(`${loc(l)}/till/report`),
+    closeDay: (l, countedCashCents) =>
+      call(`${loc(l)}/till/close`, { method: 'POST', body: { countedCashCents } }),
+    tillCloses: (l) => call(`${loc(l)}/till/closes`),
     reportIncident: (l, label, body) =>
       call(`${tbl(l, label)}/incidents`, { method: 'POST', body }),
   };

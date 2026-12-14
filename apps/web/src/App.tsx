@@ -24,6 +24,7 @@ import { ProfilePage } from './routes/ProfilePage';
 import { SignupPage } from './routes/SignupPage';
 import { TableDetailPage } from './routes/TableDetailPage';
 import { BarPage } from './routes/BarPage';
+import { TillClosePage } from './routes/TillClosePage';
 import { TablesPage } from './routes/TablesPage';
 import { HomeRedirect } from './shell/HomeRedirect';
 import { useSession } from './service/ServiceProvider';
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           { path: 'tables', element: <TablesPage /> },
           { path: 'tables/:label', element: <TableDetailPage /> },
           { path: 'bar', element: <BarPage /> },
+          { path: 'bar/close', element: <TillClosePage /> },
           { path: 'alerts', element: <AlertsPage /> },
           { path: 'profile', element: <ProfilePage /> },
           {

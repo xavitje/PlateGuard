@@ -11,7 +11,17 @@ import type { BarSale, PaymentInput } from '@plateguard/contracts';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import { queueAllergyTicket } from '../print/print-queue.js';
-import { addLine, billOfVisit, billView, correctLine, pay, sellAtBar } from '../till/till.js';
+import {
+  addLine,
+  billOfVisit,
+  billView,
+  closeDay,
+  correctLine,
+  pay,
+  sellAtBar,
+  tillCloses,
+  tillReport,
+} from '../till/till.js';
 import { positionOf, sizeOf } from '../setup/floorplan.repository.js';
 
 /** Plates on their way to the guest: these are judged for alerts and shown in the kitchen. */
@@ -508,6 +518,20 @@ export class ServiceRepository {
       const r = await sellAtBar(tx, { locationId, ...sale, userId });
       return typeof r === 'string' ? r : (await billView(tx, { id: r.billId }))!;
     });
+  }
+
+  tillReport(ctx: TenantContext, locationId: string) {
+    return this.prisma.forTenant(ctx, (tx) => tillReport(tx, locationId));
+  }
+
+  closeDay(ctx: TenantContext, locationId: string, countedCashCents: number, userId: string) {
+    return this.prisma.forTenant(ctx, (tx) =>
+      closeDay(tx, { locationId, countedCashCents, userId }),
+    );
+  }
+
+  tillCloses(ctx: TenantContext, locationId: string) {
+    return this.prisma.forTenant(ctx, (tx) => tillCloses(tx, locationId));
   }
 
   bill(ctx: TenantContext, visitId: string) {

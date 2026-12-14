@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { amountDue, billTotals, changeFor, splitEqual, totalsBySeat, vatIn } from '../src/index.js';
+import {
+  amountDue,
+  billTotals,
+  changeFor,
+  splitEqual,
+  tillFigures,
+  totalsBySeat,
+  vatIn,
+} from '../src/index.js';
 
 describe('till', () => {
   it('takes btw out of a price that includes it', () => {
@@ -57,5 +65,49 @@ describe('till', () => {
     expect(changeFor(1950, 2000)).toBe(50);
     expect(changeFor(1950, 1950)).toBe(0);
     expect(changeFor(1950, 1000)).toBeNull();
+  });
+});
+
+describe('tillFigures', () => {
+  it('adds up the paid bills of a day: btw per rate, corrections, payments and the cash drawer', () => {
+    const f = tillFigures([
+      {
+        lines: [
+          { quantity: 2, unitCents: 450, vatRate: 21 },
+          { quantity: 1, unitCents: 750, vatRate: 9 },
+          { quantity: -1, unitCents: 450, vatRate: 21 },
+        ],
+        payments: [
+          { method: 'CASH', amountCents: 700, tipCents: 100 },
+          { method: 'CARD', amountCents: 500, tipCents: 0 },
+        ],
+      },
+      {
+        lines: [{ quantity: 1, unitCents: 350, vatRate: 9 }],
+        payments: [{ method: 'CARD', amountCents: 350, tipCents: 50 }],
+      },
+    ]);
+    expect(f.bills).toBe(2);
+    expect(f.totalCents).toBe(1550);
+    expect(f.vat.map((v) => [v.rate, v.grossCents])).toEqual([
+      [9, 1100],
+      [21, 450],
+    ]);
+    expect(f.corrections).toEqual({ count: 1, cents: 450 });
+    expect(f.payments).toEqual([
+      { method: 'CARD', count: 2, amountCents: 850, tipCents: 50 },
+      { method: 'CASH', count: 1, amountCents: 700, tipCents: 100 },
+    ]);
+    expect(f.tipCents).toBe(150);
+    expect(f.expectedCashCents).toBe(800);
+  });
+
+  it('is all zero for a day without sales', () => {
+    expect(tillFigures([])).toMatchObject({
+      bills: 0,
+      totalCents: 0,
+      vat: [],
+      expectedCashCents: 0,
+    });
   });
 });

@@ -257,6 +257,41 @@ export function useBarSale() {
   });
 }
 
+/** The till since the last day close. */
+export function useTillReport() {
+  const client = useClient();
+  const loc = useLocationId();
+  return useQuery({
+    queryKey: ['till', loc, 'report'],
+    queryFn: () => client.tillReport(loc!),
+    enabled: !!loc,
+  });
+}
+
+export function useTillCloses() {
+  const client = useClient();
+  const loc = useLocationId();
+  return useQuery({
+    queryKey: ['till', loc, 'closes'],
+    queryFn: () => client.tillCloses(loc!),
+    enabled: !!loc,
+  });
+}
+
+/** Closes the day with the cash counted; the answer is the Z-report. */
+export function useCloseDay() {
+  const client = useClient();
+  const loc = useLocationId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (countedCashCents: number) => {
+      if (!loc) throw new Error('No location');
+      return client.closeDay(loc, countedCashCents);
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['till', loc] }),
+  });
+}
+
 /** The kitchen display: refreshes often, so new plates and allergy changes show quickly. */
 export function useKitchen() {
   const client = useClient();

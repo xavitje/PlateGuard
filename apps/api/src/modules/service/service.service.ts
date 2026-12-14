@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type {
   AlertResponse,
   BarSale,
@@ -10,6 +15,7 @@ import type {
   PaymentResponse,
   SeatUpdate,
   TableResponse,
+  TillReportResponse,
 } from '@plateguard/contracts';
 import {
   assess,
@@ -310,6 +316,30 @@ export class ServiceService {
     if (result === 'TOO_MUCH') throw new BadRequestException({ code: 'AMOUNT_TOO_HIGH' });
     const bill = (await this.service.bill(ctx, t.visitId!))!;
     return { bill, table: await this.table(ctx, locationId, label) };
+  }
+
+  tillReport(ctx: TenantContext, locationId: string): Promise<TillReportResponse> {
+    return this.service.tillReport(ctx, locationId);
+  }
+
+  /** Closes the day with the cash counted; a second close at the same moment is refused. */
+  async closeDay(
+    ctx: TenantContext,
+    locationId: string,
+    countedCashCents: number,
+    userId: string,
+  ): Promise<TillReportResponse> {
+    try {
+      return await this.service.closeDay(ctx, locationId, countedCashCents, userId);
+    } catch (e) {
+      if ((e as { code?: string }).code === 'P2002')
+        throw new ConflictException({ code: 'ALREADY_CLOSED' });
+      throw e;
+    }
+  }
+
+  tillCloses(ctx: TenantContext, locationId: string): Promise<TillReportResponse[]> {
+    return this.service.tillCloses(ctx, locationId);
   }
 
   /** A paid sale at the bar; the answer is its receipt. */

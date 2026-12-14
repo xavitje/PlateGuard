@@ -6,6 +6,8 @@ import { Receipt } from '../components/Receipt';
 import { euro } from '../money';
 import { useBarSale, useMenu } from '../service/ServiceProvider';
 import { PageTitle } from '../shell/TabsLayout';
+import { Link } from 'react-router';
+import { useCan } from '../admin/hooks';
 
 /**
  * Selling at the bar, without a table: tap drinks into an order, then take the money. Nothing is
@@ -15,6 +17,7 @@ export function BarPage() {
   const { t } = useTranslation();
   const menu = useMenu();
   const sell = useBarSale();
+  const can = useCan();
   const [cart, setCart] = useState<Record<string, number>>({});
   const [receipt, setReceipt] = useState<BillResponse | null>(null);
   const drinks = (menu.data?.drinks ?? []).filter((d) => d.priceCents !== null);
@@ -45,6 +48,14 @@ export function BarPage() {
   return (
     <>
       <PageTitle>{t('tables:bar.title')}</PageTitle>
+      {can('till.close') && (
+        <Link
+          to="/bar/close"
+          className="mx-1.5 mb-3 inline-flex min-h-10 items-center font-medium text-brand-ink no-underline"
+        >
+          {t('tables:close.title')} ›
+        </Link>
+      )}
       {menu.isError && (
         <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
           {t('common:loadError')}

@@ -42,8 +42,12 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
    tafels zien en afrekenen en aan de bar verkopen, geen bestellingen of allergieën. Obers mogen
    ook aan de bar verkopen. Nog niet: open barrekeningen (tab), allergiecheck op dranken
    (`drinksInScope`, vraagt recepten voor dranken), apart recht om te corrigeren.
-6. **Dagafsluiting (Z-rapport):** omzet per btw-tarief en betaalwijze, correcties, fooien,
-   kastelling en kasverschil; daarna is die dag dicht. Export CSV.
+6. **Dagafsluiting (Z-rapport):** scherm Bar › Dagafsluiting. Telt de rekeningen die sinds de
+   vorige afsluiting betaald zijn (bonnummer na die afsluiting): omzet en btw per tarief,
+   betaalwijzen, fooien, correcties, verwacht contant tegen geteld en het kasverschil. Open
+   rekeningen worden genoemd en tellen op de dag dat ze afgerekend zijn. Afsluiten schrijft een
+   CLOSE in het journaal en een vaste `till_close` (append-only, met het rapport); printen en
+   CSV (puntkomma, komma-decimalen). Recht `till.close` voor manager en Kassa/bar.
 7. **Bar en keuken:** artikelen naar bar of keuken routeren; barscherm; gewone productiebonnen
    naast de allergiebon.
 8. Daarna: Auditfile Afrekensystemen-export, kassalade en lokaal printen, offline werken,

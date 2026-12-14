@@ -70,3 +70,44 @@ export function amountDue(totalCents: number, paidCents: readonly number[]): num
 export function changeFor(dueCents: number, tenderedCents: number): number | null {
   return tenderedCents >= dueCents ? tenderedCents - dueCents : null;
 }
+
+export interface ReportBill {
+  lines: readonly TillLine[];
+  payments: readonly { method: string; amountCents: number; tipCents: number }[];
+}
+
+/** The day's figures from the bills paid in it, as the Z-report shows them. */
+export interface TillFigures {
+  bills: number;
+  totalCents: number;
+  vat: VatShare[];
+  /** Lines taken off (negative quantity), and what they were worth. */
+  corrections: { count: number; cents: number };
+  payments: { method: string; count: number; amountCents: number; tipCents: number }[];
+  tipCents: number;
+  /** What should be in the drawer from these bills: cash paid plus cash tips. */
+  expectedCashCents: number;
+}
+
+export function tillFigures(bills: readonly ReportBill[]): TillFigures {
+  const lines = bills.flatMap((b) => b.lines);
+  const taken = lines.filter((l) => l.quantity < 0);
+  const byMethod = new Map<string, TillFigures['payments'][number]>();
+  for (const p of bills.flatMap((b) => b.payments)) {
+    const m = byMethod.get(p.method) ?? { method: p.method, count: 0, amountCents: 0, tipCents: 0 };
+    m.count++;
+    m.amountCents += p.amountCents;
+    m.tipCents += p.tipCents;
+    byMethod.set(p.method, m);
+  }
+  const payments = [...byMethod.values()].sort((a, b) => a.method.localeCompare(b.method));
+  const cash = byMethod.get('CASH');
+  return {
+    bills: bills.length,
+    ...billTotals(lines),
+    corrections: { count: taken.length, cents: -taken.reduce((s, l) => s + lineCents(l), 0) },
+    payments,
+    tipCents: payments.reduce((s, p) => s + p.tipCents, 0),
+    expectedCashCents: cash ? cash.amountCents + cash.tipCents : 0,
+  };
+}

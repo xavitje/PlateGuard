@@ -84,6 +84,10 @@ export const BarSaleZ = z.strictObject({
 });
 export type BarSale = z.infer<typeof BarSaleZ>;
 
+/** POST /locations/:id/till/close: the cash counted in the drawer; the day is then closed. */
+export const TillCloseZ = z.strictObject({ countedCashCents: CentsZ });
+export type TillClose = z.infer<typeof TillCloseZ>;
+
 export const SeatParamZ = z.coerce.number().int().min(1).max(99);
 
 // Responses. Plain types: the server builds them, the app reads them.
@@ -274,6 +278,29 @@ export interface BillResponse {
   /** Receipt number, once paid in full. */
   number: number | null;
   closedAt: string | null;
+}
+
+/**
+ * The till since the last day close (an X-report), or a closed day (a Z-report). Figures come
+ * from the bills paid in that period; bills still open are only counted.
+ */
+export interface TillReportResponse {
+  /** Journal numbers covered: from, and up to the close (null while the day is open). */
+  seqFrom: number;
+  seqTo: number | null;
+  closedAt: string | null;
+  bills: number;
+  totalCents: number;
+  vat: { rate: number; grossCents: number; vatCents: number; netCents: number }[];
+  corrections: { count: number; cents: number };
+  payments: { method: 'CASH' | 'CARD'; count: number; amountCents: number; tipCents: number }[];
+  tipCents: number;
+  expectedCashCents: number;
+  countedCashCents: number | null;
+  /** Counted minus expected: negative is cash short. */
+  differenceCents: number | null;
+  /** Bills not paid in full yet, and what was paid on them so far. */
+  open: { bills: number; paidCents: number };
 }
 
 /** After a payment: the bill as a receipt, and the table (free again once paid in full). */
