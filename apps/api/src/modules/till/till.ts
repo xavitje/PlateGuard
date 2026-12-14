@@ -1,6 +1,11 @@
 import type { Prisma, TenantTx } from '@plateguard/db';
 import { amountDue, billTotals, tillFigures } from '@plateguard/domain';
-import type { BillResponse, PaymentInput, TillReportResponse } from '@plateguard/contracts';
+import type {
+  BarQueueItem,
+  BillResponse,
+  PaymentInput,
+  TillReportResponse,
+} from '@plateguard/contracts';
 
 /**
  * The till inside an order transaction. Nothing here reads or writes an allergy: a line knows a
@@ -342,4 +347,56 @@ export async function tillCloses(tx: TenantTx, locationId: string): Promise<Till
     take: 31,
   });
   return rows.map((r) => r.report as unknown as TillReportResponse);
+}
+
+/**
+ * What the bar still has to pour: drinks rung up at tables with an open bill, not taken off with
+ * a correction and not marked poured. Drinks sold at the bar itself are handed over at once.
+ */
+export async function barQueue(tx: TenantTx, locationId: string): Promise<BarQueueItem[]> {
+  const drinks = await tx.dish.findMany({
+    where: { locationId, kind: 'DRINK' },
+    select: { id: true },
+  });
+  const lines = await tx.billLine.findMany({
+    where: {
+      locationId,
+      quantity: { gt: 0 },
+      dishId: { in: drinks.map((d) => d.id) },
+      bill: { status: 'OPEN', visitId: { not: null } },
+    },
+    include: { bill: { select: { label: true } } },
+    orderBy: { createdAt: 'asc' },
+  });
+  const ids = lines.map((l) => l.id);
+  const [corrected, poured] = await Promise.all([
+    tx.billLine.findMany({ where: { correctsId: { in: ids } }, select: { correctsId: true } }),
+    tx.barPour.findMany({ where: { billLineId: { in: ids } }, select: { billLineId: true } }),
+  ]);
+  const gone = new Set([...corrected.map((c) => c.correctsId), ...poured.map((p) => p.billLineId)]);
+  return lines
+    .filter((l) => !gone.has(l.id))
+    .map((l) => ({
+      lineId: l.id,
+      table: l.bill.label,
+      seat: l.seat,
+      name: l.name,
+      quantity: l.quantity,
+      createdAt: l.createdAt.toISOString(),
+    }));
+}
+
+/** Marks a drink from a table as poured; false when it is no line of this location. */
+export async function pour(
+  tx: TenantTx,
+  p: { locationId: string; lineId: string; userId: string },
+): Promise<boolean> {
+  const line = await tx.billLine.findFirst({ where: { id: p.lineId, locationId: p.locationId } });
+  if (!line) return false;
+  // Two bar tablets tapping the same drink: the second tap changes nothing.
+  await tx.barPour.createMany({
+    data: [{ billLineId: line.id, locationId: p.locationId, pouredById: p.userId }],
+    skipDuplicates: true,
+  });
+  return true;
 }

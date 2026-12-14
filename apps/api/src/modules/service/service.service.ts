@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type {
   AlertResponse,
+  BarQueueItem,
   BarSale,
   BillCorrection,
   BillResponse,
@@ -316,6 +317,22 @@ export class ServiceService {
     if (result === 'TOO_MUCH') throw new BadRequestException({ code: 'AMOUNT_TOO_HIGH' });
     const bill = (await this.service.bill(ctx, t.visitId!))!;
     return { bill, table: await this.table(ctx, locationId, label) };
+  }
+
+  barQueue(ctx: TenantContext, locationId: string): Promise<BarQueueItem[]> {
+    return this.service.barQueue(ctx, locationId);
+  }
+
+  /** Marks a drink poured; the answer is what is left to pour. */
+  async pour(
+    ctx: TenantContext,
+    locationId: string,
+    lineId: string,
+    userId: string,
+  ): Promise<BarQueueItem[]> {
+    if (!(await this.service.pour(ctx, locationId, lineId, userId)))
+      throw new NotFoundException({ code: 'LINE_NOT_FOUND' });
+    return this.service.barQueue(ctx, locationId);
   }
 
   tillReport(ctx: TenantContext, locationId: string): Promise<TillReportResponse> {

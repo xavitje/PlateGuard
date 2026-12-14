@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { I18nProvider } from '../i18n';
@@ -9,6 +9,27 @@ import { BarPage } from './BarPage';
 afterEach(cleanup);
 
 describe('BarPage', () => {
+  it('lists drinks rung up at tables until the bar marks them done', async () => {
+    const client = createMemoryClient();
+    await client.addDrink('loc', '5', 2, 'dr-cola');
+    const router = createMemoryRouter([{ path: '/bar', element: <BarPage /> }], {
+      initialEntries: ['/bar'],
+    });
+    render(
+      <I18nProvider locale="en">
+        <ServiceProvider client={client} signedIn>
+          <RouterProvider router={router} />
+        </ServiceProvider>
+      </I18nProvider>,
+    );
+    const queue = await screen.findByRole('region', { name: 'From the tables' });
+    expect(within(queue).getByText('1× Cola')).toBeTruthy();
+    fireEvent.click(within(queue).getByRole('button', { name: 'Cola for table 5 is poured' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'From the tables' })).toBeNull(),
+    );
+  });
+
   it('sells drinks without a table, paid at once, and starts empty after the receipt', async () => {
     const router = createMemoryRouter([{ path: '/bar', element: <BarPage /> }], {
       initialEntries: ['/bar'],

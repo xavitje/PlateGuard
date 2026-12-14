@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PayPanel } from '../components/PayPanel';
 import { Receipt } from '../components/Receipt';
 import { euro } from '../money';
-import { useBarSale, useMenu } from '../service/ServiceProvider';
+import { useBarQueue, useBarSale, useMenu, usePour } from '../service/ServiceProvider';
 import { PageTitle } from '../shell/TabsLayout';
 import { Link } from 'react-router';
 import { useCan } from '../admin/hooks';
@@ -18,6 +18,8 @@ export function BarPage() {
   const menu = useMenu();
   const sell = useBarSale();
   const can = useCan();
+  const queue = useBarQueue();
+  const pour = usePour();
   const [cart, setCart] = useState<Record<string, number>>({});
   const [receipt, setReceipt] = useState<BillResponse | null>(null);
   const drinks = (menu.data?.drinks ?? []).filter((d) => d.priceCents !== null);
@@ -55,6 +57,44 @@ export function BarPage() {
         >
           {t('tables:close.title')} ›
         </Link>
+      )}
+      {(queue.data ?? []).length > 0 && (
+        <>
+          <h2 className="mx-1.5 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+            {t('tables:bar.fromTables')}
+          </h2>
+          <section
+            aria-label={t('tables:bar.fromTables')}
+            className="mb-4 rounded-[18px] bg-card px-3.5 py-1"
+          >
+            {queue.data!.map((q) => (
+              <div
+                key={q.lineId}
+                className="flex items-center justify-between gap-2 border-b border-line py-2 text-[15px] last:border-b-0"
+              >
+                <span>
+                  <b className="font-semibold">
+                    {q.quantity}× {q.name}
+                  </b>
+                  <span className="text-[13px] text-soft">
+                    {' '}
+                    · {t('tables:table', { label: q.table })}
+                    {q.seat !== null && ` · ${t('tables:bill.seat', { seat: q.seat })}`}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  disabled={pour.isPending}
+                  onClick={() => pour.mutate(q.lineId)}
+                  aria-label={t('tables:bar.poured', { name: q.name, table: q.table })}
+                  className="min-h-10 rounded-full bg-brand px-4 text-[14px] font-semibold text-white"
+                >
+                  {t('tables:bar.done')}
+                </button>
+              </div>
+            ))}
+          </section>
+        </>
       )}
       {menu.isError && (
         <p role="alert" className="mx-1.5 mb-3 text-sm text-red">

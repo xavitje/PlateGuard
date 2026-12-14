@@ -303,6 +303,16 @@ export interface TillReportResponse {
   open: { bills: number; paidCents: number };
 }
 
+/** A drink rung up at a table that the bar still has to pour. */
+export interface BarQueueItem {
+  lineId: string;
+  table: string;
+  seat: number | null;
+  name: string;
+  quantity: number;
+  createdAt: string;
+}
+
 /** After a payment: the bill as a receipt, and the table (free again once paid in full). */
 export interface PaymentResponse {
   bill: BillResponse;
