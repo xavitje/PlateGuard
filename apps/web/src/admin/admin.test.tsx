@@ -53,16 +53,15 @@ describe('Recipes admin', () => {
     expect(await screen.findByText(/Checked on the label/)).toBeTruthy();
   });
 
-  it('will not verify a kind of food like "Dairy" until it has a concrete name', async () => {
+  it('lets the owner check a kind of food like "Dairy" anyway, with a hint, not a block', async () => {
     renderPage(<RecipesPage />);
     fireEvent.click(await screen.findByRole('button', { name: '+ New ingredient' }));
-    const name = screen.getByLabelText(/Name in English/);
-    fireEvent.change(name, { target: { value: 'Dairy' } });
+    fireEvent.change(screen.getByLabelText(/Name in English/), { target: { value: 'Dairy' } });
     const verified = screen.getByLabelText<HTMLInputElement>(/Verified against the label/);
-    expect(verified.disabled).toBe(true);
-    expect(screen.getByText(/is a kind of food/)).toBeTruthy();
-    fireEvent.change(name, { target: { value: 'Cream cheese' } });
     expect(verified.disabled).toBe(false);
+    expect(screen.getByText(/is a kind of food/)).toBeTruthy();
+    fireEvent.click(verified);
+    expect(screen.getByText(/You checked .* yourself/)).toBeTruthy();
   });
 
   it('builds a dish from components, in plate order', async () => {

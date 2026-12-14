@@ -17,7 +17,7 @@ const mixOpen = (i: IngredientResponse) =>
 
 /** Why "Klopt" cannot confirm this ingredient yet, or null when it can. */
 function blocked(i: IngredientResponse, answer: string[] | undefined) {
-  if (vague(i)) return 'vague';
+  if (vague(i) && !i.verifiedAt) return 'vague';
   if (missingAllergens(i).contains.length) return 'library';
   return mixOpen(i) && !answer ? 'mix' : null;
 }
