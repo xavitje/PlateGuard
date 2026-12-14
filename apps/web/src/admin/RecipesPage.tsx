@@ -668,6 +668,9 @@ function DishForm({
   const [price, setPrice] = useState(
     row?.priceCents != null ? (row.priceCents / 100).toFixed(2) : '',
   );
+  const [vatRate, setVatRate] = useState<0 | 9 | 21>(
+    row?.vatRate === 21 ? 21 : row?.vatRate === 0 ? 0 : 9,
+  );
   const [parts, setParts] = useState(row?.componentIds ?? []);
   const [adding, setAdding] = useState('');
   const save = useAdminSave((c, l, id: string | null, body: DishDraft) => c.saveDish(l, id, body));
@@ -692,6 +695,7 @@ function DishForm({
               category: category.trim() || null,
               subcategory: subcategory.trim() || null,
               priceCents: Number.isFinite(cents) ? cents : null,
+              vatRate,
               componentIds: parts,
             },
           ],
@@ -750,6 +754,19 @@ function DishForm({
             value={price}
             onChange={(e) => setPrice(e.target.value)}
           />
+        </Field>
+        <Field label={t('admin:dishes.vat')}>
+          <select
+            className={input}
+            value={vatRate}
+            onChange={(e) => setVatRate(Number(e.target.value) as 0 | 9 | 21)}
+          >
+            {([9, 21, 0] as const).map((r) => (
+              <option key={r} value={r}>
+                {t(`admin:dishes.vat${r}`)}
+              </option>
+            ))}
+          </select>
         </Field>
       </div>
       <fieldset className="grid gap-2">

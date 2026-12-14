@@ -92,6 +92,8 @@ export const DishInputZ = z.strictObject({
   category: OptionalText,
   subcategory: OptionalText,
   priceCents: z.number().int().min(0).max(1_000_000).nullable().default(null),
+  /** Btw in the price: 9 for food and soft drinks, 21 for alcohol. */
+  vatRate: z.union([z.literal(0), z.literal(9), z.literal(21)]).default(9),
   /** In plate order. */
   componentIds: z.array(IdZ).min(1).max(30),
 });
@@ -107,6 +109,7 @@ export interface DishResponse {
   category: string | null;
   subcategory: string | null;
   priceCents: number | null;
+  vatRate: number;
   componentIds: string[];
 }
 

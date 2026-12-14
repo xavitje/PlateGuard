@@ -190,6 +190,7 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
         category: 'Starters',
         subcategory: ' Soups ',
         priceCents: 850,
+        vatRate: 9,
         componentIds: [soupC.id],
       })
     ).id;
@@ -307,6 +308,7 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       name: 'Secret',
       course: 1,
       priceCents: null,
+      vatRate: 9,
       componentIds: [soupComponentId],
     });
     await expect(service.order(ctx, loc, '1', 2, offMenu.id, userId)).rejects.toThrow();
@@ -317,6 +319,7 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       name: 'Club sandwich',
       course: 1,
       priceCents: null,
+      vatRate: 9,
       componentIds: [soupComponentId],
     });
     let cards = await recipes.createMenu(ctx, loc, {
@@ -463,6 +466,7 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
         name: 'Back',
         course: 1,
         priceCents: null,
+        vatRate: 9,
         componentIds: [],
       }),
     ).rejects.toMatchObject({ response: { code: 'DISH_NOT_FOUND' } });

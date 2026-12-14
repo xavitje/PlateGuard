@@ -89,6 +89,18 @@ enum DishKind {
   BREAD
 }
 
+enum BillStatus {
+  OPEN
+  PAID
+}
+
+/// How a payment was made. CARD is a card payment on a terminal that is not linked (the amount
+/// is typed on the terminal by hand). A linked terminal (Mollie) gets its own value.
+enum PaymentMethod {
+  CASH
+  CARD
+}
+
 enum ModificationAction {
   OMIT
   SUBSTITUTE
@@ -494,6 +506,8 @@ model Dish {
   category    String?
   subcategory String?
   priceCents  Int?     @map("price_cents")
+  /// Btw percentage in the price: 9 for food and soft drinks, 21 for alcohol.
+  vatRate     Int      @default(9) @map("vat_rate")
   kind        DishKind @default(MENU)
   /// Deleted from Receptuur. Kept so orders, visits and incidents still name it.
   deletedAt   DateTime? @map("deleted_at")
@@ -1046,4 +1060,94 @@ model WebhookDelivery {
   @@unique([subscriptionId, outboxEventId])
   @@index([status, nextAttemptAt])
   @@map("webhook_delivery")
+}
+
+// ─── Till ─────────────────────────────────────────────────────────────────────
+// The money side, kept apart from allergies: nothing here names an allergy or links a guest
+// record, so guest data can be anonymized after 24 hours while sales are kept for 7 years
+// (art. 52 AWR). Lines, payments and the journal are append-only (triggers); a correction is a
+// new line with a negative quantity.
+
+/// A check: one per visit at a table, or one for a sale at the bar without a table.
+model Bill {
+  id          String     @id @default(uuid()) @db.Uuid
+  locationId  String     @map("location_id") @db.Uuid
+  visitId     String?    @unique @map("visit_id") @db.Uuid
+  /// What the receipt says: the table label, or "Bar".
+  label       String
+  status      BillStatus @default(OPEN)
+  /// Receipt number, given when the bill is paid: the journal number of that moment.
+  number      Int?
+  openedById  String     @map("opened_by_id") @db.Uuid
+  openedAt    DateTime   @default(now()) @map("opened_at")
+  closedAt    DateTime?  @map("closed_at")
+
+  lines    BillLine[]
+  payments Payment[]
+
+  @@index([locationId, status])
+  @@map("bill")
+}
+
+/// A sold item with its price and btw as they were at that moment.
+model BillLine {
+  id          String   @id @default(uuid()) @db.Uuid
+  billId      String   @map("bill_id") @db.Uuid
+  locationId  String   @map("location_id") @db.Uuid
+  dishId      String?  @map("dish_id") @db.Uuid
+  name        String
+  /// Negative for a correction of an earlier line (correctsId).
+  quantity    Int
+  unitCents   Int      @map("unit_cents")
+  vatRate     Int      @map("vat_rate")
+  /// For splitting per seat. A number only, never a guest.
+  seat        Int?
+  correctsId  String?  @map("corrects_id") @db.Uuid
+  reason      String?
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  bill Bill @relation(fields: [billId], references: [id])
+
+  @@index([billId])
+  @@map("bill_line")
+}
+
+/// Money received. A refund is a negative amount.
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  billId        String        @map("bill_id") @db.Uuid
+  locationId    String        @map("location_id") @db.Uuid
+  method        PaymentMethod
+  /// What goes against the bill, without tip.
+  amountCents   Int           @map("amount_cents")
+  tipCents      Int           @default(0) @map("tip_cents")
+  /// Cash handed over, for the change.
+  tenderedCents Int?          @map("tendered_cents")
+  createdById   String        @map("created_by_id") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  bill Bill @relation(fields: [billId], references: [id])
+
+  @@index([billId])
+  @@index([locationId, createdAt])
+  @@map("payment")
+}
+
+/// The electronic journal: every till action in order, numbered without gaps per location
+/// (the number is set by a trigger). Kinds: LINE, CORRECTION, PAYMENT, BILL_PAID, DRAWER_OPEN,
+/// DAY_CLOSE.
+model TillJournal {
+  id         String   @id @default(uuid()) @db.Uuid
+  locationId String   @map("location_id") @db.Uuid
+  /// Set by the till_journal_seq trigger; 0 here only satisfies the client.
+  seq        Int      @default(0)
+  kind       String
+  billId     String?  @map("bill_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  payload    Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([locationId, seq])
+  @@map("till_journal")
 }

@@ -336,6 +336,7 @@ export class RecipesRepository {
         category: input.category?.trim() || null,
         subcategory: (input.category?.trim() && input.subcategory?.trim()) || null,
         priceCents: input.priceCents,
+        vatRate: input.vatRate,
       };
       let dishId: string;
       if (id) {
@@ -567,6 +568,7 @@ function toDish(d: Prisma.DishGetPayload<{ include: typeof dishInclude }>): Dish
     category: d.category,
     subcategory: d.subcategory,
     priceCents: d.priceCents,
+    vatRate: d.vatRate,
     componentIds: d.components.map((c) => c.componentId),
   };
 }
