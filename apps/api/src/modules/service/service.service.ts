@@ -67,18 +67,21 @@ export class ServiceService {
       this.menu.drinks(ctx, locationId, locale),
       this.menu.layout(ctx, locationId),
     ]);
+    // A dish made a drink after publishing is still in the snapshot: it belongs with the drinks.
+    const drinkIds = new Set(drinks.map((d) => d.id));
+    const food = dishes.filter((d) => !drinkIds.has(d.id));
     const placement = await this.menu.placement(
       ctx,
-      dishes.map((d) => d.id),
+      food.map((d) => d.id),
     );
     return {
-      dishes: dishes.map((d) => ({
+      dishes: food.map((d) => ({
         ...d,
         course: placement.get(d.id)?.course ?? 0,
         category: placement.get(d.id)?.category ?? null,
         subcategory: placement.get(d.id)?.subcategory ?? null,
       })),
-      cards,
+      cards: cards.map((c) => ({ ...c, dishIds: c.dishIds.filter((id) => !drinkIds.has(id)) })),
       ingredients,
       allergyOptions,
       drinks,
