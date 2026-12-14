@@ -430,7 +430,7 @@
     "itemsHowLive": "Each item in the till stands for one dish. Items appear here once they have been rung up, or after reading the article list.",
     "noWebhooks": "This till sends no messages by itself. PlateGuard fetches its open checks: use \"Fetch open orders\" below.",
     "mplusStep1": "In MplusKASSA, open Beheer > Instellingen > Webhooks and add a subscription.",
-    "mplusStep2": "Paste the URL below as the endpoint URL, give a subscription ID, and tick at least addSessionLine, updateSessionLine and completeSession.",
+    "mplusStep2": "Paste the URL below as the endpoint URL, enter a subscription ID and tick these events: startSession, addSessionLine, kitchenStartCourse, completeSession and cancelSession. Make addSessionLine blocking, so PlateGuard can show a warning on the till.",
     "mplusStep3": "Make up a secret key (Base64), enter it in Mplus and paste the same key here.",
     "mplusSecret": "Secret key"
   },
