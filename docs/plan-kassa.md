@@ -21,7 +21,7 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
 
 ## PR's
 
-1. **Fundament** (deze PR): tabellen `bill`, `bill_line`, `payment`, `till_journal` met
+1. **Fundament** (PR 78): tabellen `bill`, `bill_line`, `payment`, `till_journal` met
    tenant-isolatie, append-only en nummering; btw-tarief per gerecht in Receptuur; rekenregels
    (totaal, btw per tarief, per stoel, gelijk delen, wisselgeld) met tests.
 2. **Rekening per tafel:** elk besteld bord komt op de rekening van het bezoek (prijs en btw van
