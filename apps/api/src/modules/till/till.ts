@@ -75,19 +75,19 @@ export async function addLine(
 export async function correctLine(
   tx: TenantTx,
   c: { visitId: string; dishId: string; seat: number | null; reason: string; userId: string },
-): Promise<void> {
+): Promise<boolean> {
   const bill = await tx.bill.findUnique({
     where: { visitId: c.visitId },
     include: { lines: true },
   });
-  if (!bill || bill.status !== 'OPEN') return;
+  if (!bill || bill.status !== 'OPEN') return false;
   const corrected = new Set(bill.lines.map((l) => l.correctsId));
   const line = bill.lines
     .filter(
       (l) => l.dishId === c.dishId && l.seat === c.seat && l.quantity > 0 && !corrected.has(l.id),
     )
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
-  if (!line) return;
+  if (!line) return false;
   const row = await tx.billLine.create({
     data: {
       billId: bill.id,
@@ -110,6 +110,7 @@ export async function correctLine(
     billId: bill.id,
     payload: { lineId: row.id, correctsId: line.id, quantity: row.quantity, reason: c.reason },
   });
+  return true;
 }
 
 /** The bill as the table screen shows it: equal lines added up, corrected ones gone. */
@@ -121,11 +122,12 @@ export async function billView(tx: TenantTx, visitId: string): Promise<BillRespo
   if (!bill) return null;
   const grouped = new Map<string, BillResponse['lines'][number]>();
   for (const l of bill.lines) {
-    const key = `${l.seat}|${l.name}|${l.unitCents}`;
+    const key = `${l.seat}|${l.dishId}|${l.name}|${l.unitCents}`;
     const g = grouped.get(key);
     if (g) g.quantity += l.quantity;
     else
       grouped.set(key, {
+        dishId: l.dishId,
         name: l.name,
         quantity: l.quantity,
         unitCents: l.unitCents,

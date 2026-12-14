@@ -142,7 +142,8 @@ export function MenuPage() {
   const card = cards?.find((c) => c.id === picked) ?? cards?.[0];
   const menuId = card?.id;
   const draft = useMenuDraft(menuId).data;
-  const dishes = useAdmin('dishes').data ?? [];
+  // Drinks are rung up from the table, not put on the allergen menu.
+  const dishes = (useAdmin('dishes').data ?? []).filter((d) => !d.drink);
   const setItems = useAdminSave(
     (c, l, ids: string[]) => c.setMenuItems(l, ids, menuId),
     (qc, loc, [ids]) =>

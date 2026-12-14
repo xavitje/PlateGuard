@@ -206,7 +206,7 @@ describe.skipIf(!hasDb)('service flow', () => {
     const table = await service.order(ctx, loc, '4', 2, soup, user);
     const seat2 = table.bySeat.find((s) => s.seat === 2)!.orders;
     expect(table.bill?.lines.filter((l) => l.seat === 2 && l.name === 'Soup')).toEqual([
-      { name: 'Soup', quantity: 2, unitCents: 750, seat: 2 },
+      { dishId: soup, name: 'Soup', quantity: 2, unitCents: 750, seat: 2 },
     ]);
     const after = await service.cancelOrder(
       ctx,
@@ -215,7 +215,7 @@ describe.skipIf(!hasDb)('service flow', () => {
       seat2.find((o) => o.dishId === soup)!.id,
     );
     expect(after.bill?.lines.filter((l) => l.seat === 2 && l.name === 'Soup')).toEqual([
-      { name: 'Soup', quantity: 1, unitCents: 750, seat: 2 },
+      { dishId: soup, name: 'Soup', quantity: 1, unitCents: 750, seat: 2 },
     ]);
     // Earlier plates had no price; what is left still adds up per btw rate.
     expect(after.bill?.totalCents).toBe(750);
@@ -229,5 +229,46 @@ describe.skipIf(!hasDb)('service flow', () => {
     ).map((j) => j.seq);
     expect(seqs).toEqual(seqs.map((_, i) => i + 1));
     expect(seqs.length).toBe(lines.length);
+  });
+
+  it('rings up a drink without a plate or an allergy check, and corrects it with a reason', async () => {
+    const cola = await db.dish.create({
+      data: { locationId: loc, name: 'Cola', kind: 'DRINK', priceCents: 350, vatRate: 9 },
+    });
+    expect((await service.getMenu(ctx, loc, 'en')).drinks).toEqual([
+      { id: cola.id, name: 'Cola', category: null, priceCents: 350 },
+    ]);
+    const plates = await db.plateOrder.count({ where: { locationId: loc } });
+    await service.addDrink(ctx, loc, '4', 1, cola.id, user);
+    const table = await service.addDrink(ctx, loc, '4', 1, cola.id, user);
+    expect(await db.plateOrder.count({ where: { locationId: loc } })).toBe(plates);
+    expect(table.bill?.lines.find((l) => l.dishId === cola.id)).toMatchObject({
+      quantity: 2,
+      seat: 1,
+    });
+
+    const after = await service.correctBill(
+      ctx,
+      loc,
+      '4',
+      { dishId: cola.id, seat: 1, reason: 'Rung up by mistake' },
+      user,
+    );
+    expect(after.bill?.lines.find((l) => l.dishId === cola.id)).toMatchObject({ quantity: 1 });
+    const kinds = (
+      await db.tillJournal.findMany({
+        where: { locationId: loc },
+        orderBy: { seq: 'desc' },
+        take: 3,
+      })
+    ).map((j) => j.kind);
+    expect(kinds).toEqual(['CORRECTION', 'LINE', 'LINE']);
+
+    // A dish is not a drink, and a drink is not a dish for the allergen menu.
+    await expect(service.addDrink(ctx, loc, '4', 1, soup, user)).rejects.toThrow();
+    await expect(service.addDrink(ctx, loc, '4', 3, cola.id, user)).rejects.toThrow();
+    await expect(
+      service.correctBill(ctx, loc, '4', { dishId: cola.id, seat: 2, reason: 'x' }, user),
+    ).rejects.toThrow();
   });
 });

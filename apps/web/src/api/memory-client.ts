@@ -21,6 +21,7 @@ import {
 } from '@plateguard/domain';
 import {
   DEMO_DISHES,
+  DEMO_DRINKS,
   DEMO_PRICES,
   DEMO_FLOORS,
   DEMO_INGREDIENTS,
@@ -98,9 +99,12 @@ export function createMemoryClient(
       }))
       .sort((a, b) => a.seat - b.seat);
 
+  // Drinks per table: [dishId, seat, quantity]; plates come from the seats.
+  const drinks: Record<string, { dishId: string; seat: number; quantity: number }[]> = {};
   const billOf = (label: string): TableResponse['bill'] => {
-    const lines = seatsOf(label).flatMap((s) =>
+    const plates = seatsOf(label).flatMap((s) =>
       s.orders.map((o) => ({
+        dishId: o.dishId,
         name: dishes.find((d) => d.id === o.dishId)!.name,
         quantity: 1,
         unitCents: DEMO_PRICES[o.dishId] ?? 0,
@@ -108,6 +112,13 @@ export function createMemoryClient(
         seat: s.seat,
       })),
     );
+    const poured = (drinks[label] ?? [])
+      .filter((x) => x.quantity > 0)
+      .map((x) => {
+        const d = DEMO_DRINKS.find((y) => y.id === x.dishId)!;
+        return { ...x, name: d.name, unitCents: d.priceCents, vatRate: d.vatRate };
+      });
+    const lines = [...plates, ...poured];
     if (lines.length === 0) return null;
     return { id: `bill-${label}`, status: 'OPEN', lines, ...billTotals(lines) };
   };
@@ -405,6 +416,7 @@ export function createMemoryClient(
       cards: [],
       ingredients: DEMO_INGREDIENTS,
       allergyOptions,
+      drinks: DEMO_DRINKS.map(({ vatRate: _, ...d }) => d),
     }),
     table: async (_, label) => table(label),
     alerts: async () => alerts(),
@@ -431,6 +443,22 @@ export function createMemoryClient(
         ...(note?.trim() ? { note: note.trim() } : {}),
         ...(choices?.length ? { choices } : {}),
       });
+      return table(label);
+    },
+    addDrink: async (_, label, n, dishId) => {
+      table(label);
+      seat(label, n);
+      if (!DEMO_DRINKS.some((d) => d.id === dishId)) throw new ApiError(404, 'DISH_NOT_FOUND');
+      const list = (drinks[label] ??= []);
+      const line = list.find((x) => x.dishId === dishId && x.seat === n);
+      if (line) line.quantity++;
+      else list.push({ dishId, seat: n, quantity: 1 });
+      return table(label);
+    },
+    correctBill: async (_, label, body) => {
+      const line = drinks[label]?.find((x) => x.dishId === body.dishId && x.seat === body.seat);
+      if (!line || line.quantity < 1) throw new ApiError(404, 'LINE_NOT_FOUND');
+      line.quantity--;
       return table(label);
     },
     reportIncident: async (_, label, body) => {

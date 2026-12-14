@@ -136,6 +136,8 @@
     "vat9": "9% food and soft drinks",
     "vat21": "21% alcohol",
     "vat0": "0% no VAT",
+    "drink": "Drink",
+    "drinkHint": "Rung up at the table or the bar. Not on the allergen menu and not checked for allergies.",
     "components": "Components, in plate order",
     "addComponent": "Add a component",
     "category": "Category",

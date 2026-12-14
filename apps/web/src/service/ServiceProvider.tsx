@@ -181,7 +181,9 @@ export function useTable(label: string) {
 type TableWrite =
   | { kind: 'seat'; seat: number; body: SeatUpdateInput }
   | { kind: 'order'; seat: number; dishId: string; note?: string; choices?: Choice[] }
-  | { kind: 'cancel'; plateId: string };
+  | { kind: 'cancel'; plateId: string }
+  | { kind: 'drink'; seat: number; dishId: string }
+  | { kind: 'correct'; dishId: string; seat: number | null; reason: string };
 
 /** Every write at a table returns the new table; alerts and the floor counts refresh after. */
 export function useTableWrite(label: string) {
@@ -193,6 +195,8 @@ export function useTableWrite(label: string) {
       if (!loc) throw new Error('No location');
       if (w.kind === 'seat') return client.saveSeat(loc, label, w.seat, w.body);
       if (w.kind === 'order') return client.order(loc, label, w.seat, w.dishId, w.note, w.choices);
+      if (w.kind === 'drink') return client.addDrink(loc, label, w.seat, w.dishId);
+      if (w.kind === 'correct') return client.correctBill(loc, label, w);
       return client.cancelOrder(loc, label, w.plateId);
     },
     // Allergies show at once, so quick taps build on each other; the server's answer replaces it.

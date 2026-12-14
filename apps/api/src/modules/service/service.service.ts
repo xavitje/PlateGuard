@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   AlertResponse,
+  BillCorrection,
   FloorResponse,
   MenuResponse,
   SeatUpdate,
@@ -47,10 +48,11 @@ export class ServiceService {
   ) {}
 
   async getMenu(ctx: TenantContext, locationId: string, locale: string): Promise<MenuResponse> {
-    const [{ dishes, cards }, ingredients, allergyOptions] = await Promise.all([
+    const [{ dishes, cards }, ingredients, allergyOptions, drinks] = await Promise.all([
       this.menu.current(ctx, locationId, locale),
       this.menu.ingredients(ctx, locale),
       this.menu.allergyOptions(ctx, locationId),
+      this.menu.drinks(ctx, locationId, locale),
     ]);
     const placement = await this.menu.placement(
       ctx,
@@ -66,6 +68,7 @@ export class ServiceService {
       cards,
       ingredients,
       allergyOptions,
+      drinks,
     };
   }
 
@@ -260,6 +263,34 @@ export class ServiceService {
       choices,
     );
     return id ? { id, outcome: result.outcome } : null;
+  }
+
+  async addDrink(
+    ctx: TenantContext,
+    locationId: string,
+    label: string,
+    seat: number,
+    dishId: string,
+    userId: string,
+  ): Promise<TableResponse> {
+    const t = await this.requireTable(ctx, locationId, label);
+    if (seat > t.seats) throw new BadRequestException({ code: 'SEAT_NOT_AT_TABLE' });
+    if (!(await this.service.addDrink(ctx, locationId, t.id, seat, dishId, userId)))
+      throw new NotFoundException({ code: 'DISH_NOT_FOUND' });
+    return this.table(ctx, locationId, label);
+  }
+
+  async correctBill(
+    ctx: TenantContext,
+    locationId: string,
+    label: string,
+    c: BillCorrection,
+    userId: string,
+  ): Promise<TableResponse> {
+    const t = await this.requireTable(ctx, locationId, label);
+    if (!t.visitId || !(await this.service.correctDrink(ctx, locationId, t.visitId, c, userId)))
+      throw new NotFoundException({ code: 'LINE_NOT_FOUND' });
+    return this.table(ctx, locationId, label);
   }
 
   async cancelOrder(

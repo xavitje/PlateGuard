@@ -672,6 +672,7 @@ function DishForm({
     row?.vatRate === 21 ? 21 : row?.vatRate === 0 ? 0 : 9,
   );
   const [parts, setParts] = useState(row?.componentIds ?? []);
+  const [drink, setDrink] = useState(row?.drink ?? false);
   const [adding, setAdding] = useState('');
   const save = useAdminSave((c, l, id: string | null, body: DishDraft) => c.saveDish(l, id, body));
   const nameOf = (id: string) => components.find((c) => c.id === id)?.name ?? id;
@@ -696,6 +697,7 @@ function DishForm({
               subcategory: subcategory.trim() || null,
               priceCents: Number.isFinite(cents) ? cents : null,
               vatRate,
+              drink,
               componentIds: parts,
             },
           ],
@@ -769,6 +771,12 @@ function DishForm({
           </select>
         </Field>
       </div>
+      <Toggle
+        label={t('admin:dishes.drink')}
+        hint={t('admin:dishes.drinkHint')}
+        checked={drink}
+        onChange={setDrink}
+      />
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-[13.5px] font-medium text-soft">
           {t('admin:dishes.components')}
@@ -833,7 +841,7 @@ function DishForm({
       </fieldset>
       <SaveError error={save.error} />
       <div>
-        <button className={primary} disabled={save.isPending || parts.length === 0}>
+        <button className={primary} disabled={save.isPending || (parts.length === 0 && !drink)}>
           {t('admin:save')}
         </button>
       </div>

@@ -268,9 +268,12 @@ export class RecipesService {
 
   async setMenuItems(ctx: TenantContext, locationId: string, dishIds: string[], menuId?: string) {
     const unique = [...new Set(dishIds)];
-    const own = new Set((await this.repo.dishes(ctx, locationId)).map((d) => d.id));
+    const own = new Map((await this.repo.dishes(ctx, locationId)).map((d) => [d.id, d]));
     if (unique.some((id) => !own.has(id)))
       throw new BadRequestException({ code: 'DISH_NOT_FOUND' });
+    // A drink has no recipe to judge, so it never goes on an allergen menu.
+    if (unique.some((id) => own.get(id)!.drink))
+      throw new BadRequestException({ code: 'DRINK_NOT_ON_MENU' });
     const { menu } = await this.requireMenu(ctx, locationId, menuId);
     await this.repo.setMenuItems(ctx, locationId, menu.id, unique);
     return this.menu(ctx, locationId, menu.id);

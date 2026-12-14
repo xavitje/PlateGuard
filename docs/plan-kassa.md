@@ -28,9 +28,11 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
    dat moment, per stoel); een geannuleerd bord gaat eraf met een correctieregel. Bij een
    gekoppelde kassa blijft het geld in die kassa en maakt PlateGuard geen rekening. De rekening
    staat onder de tafel.
-3. **Dranken en losse verkoop:** artikelsoort "drank/overig" (zonder allergiebeoordeling tenzij
-   `drinksInScope`), losse verkoop aan de bar zonder tafel, regel corrigeren met reden en recht.
-4. **Afrekenen:** betaalscherm met contant (wisselgeld), PIN (losse terminal), fooi, splitsen
+3. **Dranken:** een gerecht kan "drank" zijn (kind `DRINK`): geen recept, niet op de
+   allergenenkaart, geen bord en geen allergiecheck. De ober slaat het aan per stoel; een
+   verkeerd aangeslagen drankje gaat eraf als negatieve regel met reden. Allergiecheck op dranken
+   (`drinksInScope`) en losse barverkoop zonder tafel schuiven naar PR 4.
+4. **Afrekenen en barverkoop:** betaalscherm met contant (wisselgeld), PIN (losse terminal), fooi, splitsen
    per stoel, per regel of gelijk; bon met btw per tarief; tafel sluit bij volledig betaald.
    Nieuwe rol "Kassa/bar".
 5. **Dagafsluiting (Z-rapport):** omzet per btw-tarief en betaalwijze, correcties, fooien,

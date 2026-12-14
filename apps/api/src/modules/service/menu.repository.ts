@@ -4,6 +4,7 @@ import {
   readAllergyOptions,
   type AllergyOptions,
   type MenuCard,
+  type MenuResponse,
 } from '@plateguard/contracts';
 import { loadDishes, publishedCards, type TenantContext } from '@plateguard/db';
 import type { ResolvedDish, SearchableIngredient } from '@plateguard/domain';
@@ -97,6 +98,23 @@ export class MenuRepository {
         select: { id: true, course: true, category: true, subcategory: true },
       });
       return new Map(rows.map(({ id, ...p }) => [id, p]));
+    });
+  }
+
+  /** Drinks for the till, by category and name. */
+  drinks(ctx: TenantContext, locationId: string, locale: string): Promise<MenuResponse['drinks']> {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const rows = await tx.dish.findMany({
+        where: { locationId, kind: 'DRINK', deletedAt: null },
+        include: { translations: { where: { locale } } },
+        orderBy: [{ category: 'asc' }, { name: 'asc' }],
+      });
+      return rows.map((d) => ({
+        id: d.id,
+        name: d.translations[0]?.name ?? d.name,
+        category: d.category,
+        priceCents: d.priceCents,
+      }));
     });
   }
 

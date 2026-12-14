@@ -87,6 +87,8 @@ enum DishKind {
   DAILY_SPECIAL
   AMUSE
   BREAD
+  /// Sold at the till without an allergy check, never on an allergen menu.
+  DRINK
 }
 
 enum BillStatus {

@@ -340,13 +340,20 @@ export class RecipesRepository {
       };
       let dishId: string;
       if (id) {
-        if (!(await tx.dish.findFirst({ where: { id, locationId, deletedAt: null } }))) return null;
-        await tx.dish.update({ where: { id }, data });
+        const old = await tx.dish.findFirst({ where: { id, locationId, deletedAt: null } });
+        if (!old) return null;
+        // A daily special stays one; only the drink flag moves a dish in or out of DRINK.
+        const kind = input.drink ? 'DRINK' : old.kind === 'DRINK' ? 'MENU' : old.kind;
+        await tx.dish.update({ where: { id }, data: { ...data, kind } });
         await tx.dishComponent.deleteMany({ where: { dishId: id } });
         await tx.dishTranslation.deleteMany({ where: { dishId: id } });
         dishId = id;
       } else {
-        dishId = (await tx.dish.create({ data: { ...data, locationId } })).id;
+        dishId = (
+          await tx.dish.create({
+            data: { ...data, locationId, kind: input.drink ? 'DRINK' : 'MENU' },
+          })
+        ).id;
       }
       await tx.dishComponent.createMany({
         data: input.componentIds.map((componentId, sortOrder) => ({
@@ -569,6 +576,7 @@ function toDish(d: Prisma.DishGetPayload<{ include: typeof dishInclude }>): Dish
     subcategory: d.subcategory,
     priceCents: d.priceCents,
     vatRate: d.vatRate,
+    drink: d.kind === 'DRINK',
     componentIds: d.components.map((c) => c.componentId),
   };
 }

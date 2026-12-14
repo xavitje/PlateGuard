@@ -104,6 +104,12 @@
     "title": "Bill",
     "seat": "seat {seat}",
     "total": "Total",
-    "vat": "incl. {rate}% VAT"
+    "vat": "incl. {rate}% VAT",
+    "remove": "Take one {name} off the bill",
+    "mistake": "Rung up by mistake"
+  },
+  "drinks": {
+    "title": "Drinks for seat {seat}",
+    "add": "Add {name} for {price}"
   }
 }

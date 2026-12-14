@@ -14,6 +14,7 @@ import { AssessmentDetails } from '../components/AssessmentDetails';
 import { DishPicker } from '../components/DishPicker';
 import { ChevronLeft, Plus } from '../components/icons';
 import { BillSummary } from '../components/BillSummary';
+import { euro } from '../money';
 import { IncidentReport } from '../components/IncidentReport';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { SeveritySegment } from '../components/SeveritySegment';
@@ -86,6 +87,7 @@ export function TableDetailPage() {
   const seatState = seatOf(seat) ?? { allergies: [], noAllergy: false, orders: [] };
   const current = seatState.allergies;
   const dishes = menu.data?.dishes ?? [];
+  const drinks = menu.data?.drinks ?? [];
   const ingredients = menu.data?.ingredients;
   const [customText, setCustomText] = useState('');
   const lang = i18n.language === 'nl' ? 'nl' : 'en';
@@ -469,7 +471,44 @@ export function TableDetailPage() {
             />
           </div>
           <p className="mx-1.5 mt-2 text-[12.5px] text-soft">{t('tables:menuGuidance')}</p>
-          {table.bill && <BillSummary bill={table.bill} />}
+          {drinks.length > 0 && (
+            <>
+              <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+                {t('tables:drinks.title', { seat })}
+              </h2>
+              <section className="flex flex-wrap gap-2 rounded-[18px] bg-card p-3">
+                {drinks.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => write.mutate({ kind: 'drink', seat, dishId: d.id })}
+                    aria-label={t('tables:drinks.add', {
+                      name: d.name,
+                      price: euro(d.priceCents ?? 0),
+                    })}
+                    className="min-h-11 rounded-full bg-mist px-3.5 text-[14px] font-semibold"
+                  >
+                    + {d.name}{' '}
+                    <span className="font-normal text-soft">{euro(d.priceCents ?? 0)}</span>
+                  </button>
+                ))}
+              </section>
+            </>
+          )}
+          {table.bill && (
+            <BillSummary
+              bill={table.bill}
+              removable={new Set(drinks.map((d) => d.id))}
+              onRemove={(l) =>
+                write.mutate({
+                  kind: 'correct',
+                  dishId: l.dishId!,
+                  seat: l.seat,
+                  reason: t('tables:bill.mistake'),
+                })
+              }
+            />
+          )}
           <IncidentReport
             label={label}
             seats={seats}

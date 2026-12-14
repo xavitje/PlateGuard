@@ -84,19 +84,26 @@ export interface ComponentResponse extends Required<Omit<ComponentInput, 'nameNl
   nameNl: string | null;
 }
 
-export const DishInputZ = z.strictObject({
-  name: Name,
-  nameNl: OptionalText,
-  course: z.number().int().min(0).max(9).default(0),
-  /** Where waiters find the dish: a category, optionally a subcategory under it. */
-  category: OptionalText,
-  subcategory: OptionalText,
-  priceCents: z.number().int().min(0).max(1_000_000).nullable().default(null),
-  /** Btw in the price: 9 for food and soft drinks, 21 for alcohol. */
-  vatRate: z.union([z.literal(0), z.literal(9), z.literal(21)]).default(9),
-  /** In plate order. */
-  componentIds: z.array(IdZ).min(1).max(30),
-});
+export const DishInputZ = z
+  .strictObject({
+    name: Name,
+    nameNl: OptionalText,
+    course: z.number().int().min(0).max(9).default(0),
+    /** Where waiters find the dish: a category, optionally a subcategory under it. */
+    category: OptionalText,
+    subcategory: OptionalText,
+    priceCents: z.number().int().min(0).max(1_000_000).nullable().default(null),
+    /** Btw in the price: 9 for food and soft drinks, 21 for alcohol. */
+    vatRate: z.union([z.literal(0), z.literal(9), z.literal(21)]).default(9),
+    /** A drink: sold at the till without an allergy check, so it needs no components. */
+    drink: z.boolean().default(false),
+    /** In plate order. */
+    componentIds: z.array(IdZ).max(30),
+  })
+  .refine((d) => d.drink || d.componentIds.length > 0, {
+    path: ['componentIds'],
+    message: 'a dish needs at least one component',
+  });
 export type DishInput = z.infer<typeof DishInputZ>;
 /** What a client sends: defaults may be left out. */
 export type DishDraft = z.input<typeof DishInputZ>;
@@ -110,6 +117,7 @@ export interface DishResponse {
   subcategory: string | null;
   priceCents: number | null;
   vatRate: number;
+  drink: boolean;
   componentIds: string[];
 }
 
