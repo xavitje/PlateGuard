@@ -24,7 +24,7 @@ import type {
 } from '@plateguard/contracts';
 import { allergiesFromText, DEFAULT_SEVERITY, type GuestAllergy } from '@plateguard/domain';
 import { ConnectionsRepository } from '../../integrations/core/connections.repository.js';
-import { InboxDispatcher } from '../../integrations/core/inbox-dispatcher.js';
+import { InboxDispatcher, type Handled } from '../../integrations/core/inbox-dispatcher.js';
 import { InboxRepository } from '../../integrations/core/inbox.repository.js';
 import {
   canVerifyWebhooks,
@@ -97,7 +97,7 @@ export class PosService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.dispatcher.handle((id) => this.handleStored(id).then(() => undefined));
+    this.dispatcher.handle((id) => this.handleStored(id));
   }
 
   // ─── Admin ───────────────────────────────────────────────────────────────
@@ -352,11 +352,14 @@ export class PosService implements OnModuleInit {
 
   // ─── Orders coming in ────────────────────────────────────────────────────
 
-  /** Handles what a webhook stored. Runs without a signed-in user, as the connection. */
-  async handleStored(connectionId: string): Promise<PosSyncResult> {
+  /**
+   * Handles what a webhook stored. Runs without a signed-in user, as the connection. Answers
+   * each handled message's order log by its key, for a till that waits for a warning.
+   */
+  async handleStored(connectionId: string): Promise<Handled> {
     const record = await this.connections.findById(connectionId);
-    let total = empty();
-    if (!record?.active) return total;
+    const handled: Handled = new Map();
+    if (!record?.active) return handled;
     const conn = record.connection;
     const ctx = {
       organizationId: record.organizationId,
@@ -383,8 +386,12 @@ export class PosService implements OnModuleInit {
             : null);
         const { result, log } = order
           ? await this.ingest(ctx, row, order)
-          : { result: empty(), log: { table: null, skipped: 'NOT_FOUND' as const, lines: [] } };
-        total = add(total, result);
+          : {
+              result: empty(),
+              log: { table: null, skipped: 'NOT_FOUND', lines: [] } as PosOrderLog,
+            };
+        if (event.choice) log.choice = event.choice;
+        handled.set(event.idempotencyKey, log);
         await this.inbox.finish(id, {
           ok: true,
           result: JSON.parse(JSON.stringify({ ...result, order: log })),
@@ -396,7 +403,7 @@ export class PosService implements OnModuleInit {
         });
       }
     }
-    return total;
+    return handled;
   }
 
   /**
@@ -409,6 +416,10 @@ export class PosService implements OnModuleInit {
     order: CanonicalOrder,
   ): Promise<{ result: PosSyncResult; log: PosOrderLog }> {
     const r = { ...empty(), orders: 1 };
+    if (!order.externalTableRef) {
+      const table = await this.inbox.tableOf(ctx, row.id, order.externalOrderId);
+      if (table) order = { ...order, externalTableRef: table };
+    }
     const log: PosOrderLog = { table: order.externalTableRef ?? null, skipped: null, lines: [] };
     const skip = (why: NonNullable<PosOrderLog['skipped']>, extra: Partial<PosSyncResult> = {}) => {
       log.skipped = why;
@@ -476,15 +487,17 @@ export class PosService implements OnModuleInit {
         quantity: line.quantity,
         ...(tapped ? { fromPos: tapped.map(allergyLabel) } : {}),
       };
+      // A line PlateGuard cannot judge at a table with an allergy: the till may warn on it.
+      const unchecked = allergic.size > 0 ? { verdict: 'UNKNOWN' as const } : {};
       const dishId = mappings.get(line.externalItemId);
       if (!dishId) {
         r.unmapped += line.quantity;
-        log.lines.push({ ...entry, outcome: 'UNMAPPED' });
+        log.lines.push({ ...entry, outcome: 'UNMAPPED', ...unchecked });
         continue;
       }
       if (!line.seat) {
         r.noSeat += line.quantity;
-        log.lines.push({ ...entry, outcome: 'NO_SEAT' });
+        log.lines.push({ ...entry, outcome: 'NO_SEAT', ...unchecked });
         continue;
       }
       for (let n = 0; n < line.quantity; n++) {
@@ -505,11 +518,11 @@ export class PosService implements OnModuleInit {
             log.lines.push({ ...one, outcome: 'DUPLICATE' });
           } else if (allergic.has(line.seat)) {
             r.plates++;
-            log.lines.push({ ...one, outcome: 'PLACED' });
+            log.lines.push({ ...one, outcome: 'PLACED', verdict: plate.outcome });
           } else {
             r.plates++;
             r.withoutAllergy++;
-            log.lines.push({ ...one, outcome: 'PLACED_NO_ALLERGY' });
+            log.lines.push({ ...one, outcome: 'PLACED_NO_ALLERGY', verdict: plate.outcome });
           }
         } catch (e) {
           const code = codeOf(e);
@@ -519,7 +532,7 @@ export class PosService implements OnModuleInit {
             log.lines.push({ ...one, outcome: 'DUPLICATE' });
           } else if (code) {
             r.failed++;
-            log.lines.push({ ...one, outcome: 'FAILED', reason: code });
+            log.lines.push({ ...one, outcome: 'FAILED', reason: code, ...unchecked });
           } else throw e;
         }
       }

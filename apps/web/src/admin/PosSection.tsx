@@ -628,6 +628,9 @@ function EventRow({ event: e, time }: { event: PosEvent; time: string }) {
           {e.error ?? t(`admin:pos.state.${e.status}`)}
         </p>
       )}
+      {o?.choice && (
+        <p className="font-medium text-ink">{t('admin:pos.log.choice', { choice: o.choice })}</p>
+      )}
       {e.status === 'FAILED' && e.error && o && <p className="text-red">{e.error}</p>}
     </li>
   );

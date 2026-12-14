@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Outcome } from '@plateguard/domain';
 import { AllergenCodeZ } from './common.js';
 
 /**
@@ -123,6 +124,11 @@ export interface PosLineLog {
   reason?: string;
   /** Allergies the till gave for this line (button or note), added to the seat: codes or text. */
   fromPos?: string[];
+  /**
+   * For a new plate: how it was judged. UNKNOWN also for a line that could not be checked
+   * (unlinked item, no seat) at a table with an allergy. A till that waits can warn on it.
+   */
+  verdict?: Outcome;
 }
 
 /** Why a whole order was left alone. */
@@ -133,6 +139,8 @@ export interface PosOrderLog {
   table: string | null;
   skipped: PosOrderSkip | null;
   lines: PosLineLog[];
+  /** What the waiter picked on the till's warning, as the option's text. */
+  choice?: string;
 }
 
 export interface PosEvent {

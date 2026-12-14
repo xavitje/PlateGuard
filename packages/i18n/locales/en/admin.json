@@ -392,7 +392,8 @@
         "WEBHOOK": "Webhook",
         "TEST": "Test order"
       },
-      "fromPos": "allergy from the till: {list}"
+      "fromPos": "allergy from the till: {list}",
+      "choice": "waiter picked on the till warning: {choice}"
     },
     "buttonsTitle": "Allergy buttons in the till",
     "buttonsHow": "When the waiter taps a button such as \"Allergy: milk\", or types \"no nuts\" on a line, PlateGuard puts that allergy on the seat and judges the plate with it. PlateGuard reads most names by itself; set a button by hand when the name says something else.",

@@ -160,7 +160,7 @@ describe('KitchenPage', () => {
   it('the tour fills an empty kitchen with a marked example that sends nothing', async () => {
     tour.step = 'kitchen.override';
     const client = createMemoryClient();
-    const empty = { queue: [], ready: [], passCheck: false, printers: 1 };
+    const empty = { queue: [], ready: [], passCheck: false, printers: 1, posTrouble: 0 };
     renderApp('/kitchen', {
       ...client,
       kitchen: { ...client.kitchen, tickets: async () => empty },

@@ -276,16 +276,19 @@ describe.skipIf(!hasDb)('Square test link', () => {
       table: '7',
       skipped: null,
       lines: [
-        { name: 'Salad', seat: 3, quantity: 1, outcome: 'PLACED_NO_ALLERGY' },
-        { name: 'Salad', seat: 3, quantity: 1, outcome: 'PLACED_NO_ALLERGY' },
-        { name: 'Bread soup', seat: null, quantity: 1, outcome: 'NO_SEAT' },
-        { name: 'UNKNOWN', seat: 1, quantity: 1, outcome: 'UNMAPPED' },
+        // Lines that could not be judged at a table with an allergy are UNKNOWN: a till
+        // that waits warns on them.
+        { name: 'Salad', seat: 3, quantity: 1, outcome: 'PLACED_NO_ALLERGY', verdict: 'CLEAR' },
+        { name: 'Salad', seat: 3, quantity: 1, outcome: 'PLACED_NO_ALLERGY', verdict: 'CLEAR' },
+        { name: 'Bread soup', seat: null, quantity: 1, outcome: 'NO_SEAT', verdict: 'UNKNOWN' },
+        { name: 'UNKNOWN', seat: 1, quantity: 1, outcome: 'UNMAPPED', verdict: 'UNKNOWN' },
         {
           name: 'Bread soup',
           seat: 9,
           quantity: 1,
           outcome: 'FAILED',
           reason: 'SEAT_NOT_AT_TABLE',
+          verdict: 'UNKNOWN',
         },
       ],
     });
@@ -437,12 +440,88 @@ describe.skipIf(!hasDb)('Square test link', () => {
       'x-mplus-signature': mplusSignature(secret, body),
       'x-plateguard-event': 'addSessionLine',
     };
-    expect(await hooks.receive('mplus', connection!.id, { headers, body })).toEqual({
-      stored: 1,
-      duplicates: 0,
-    });
+    const first = await hooks.receive('mplus', connection!.id, { headers, body });
+    expect(first).toMatchObject({ stored: 1, duplicates: 0 });
     const seat4 = (await service.table(ctx, loc, '7')).bySeat.find((s) => s.seat === 4)!;
     expect(seat4.allergies).toEqual([{ allergen: 'GLUTEN', severity: 'SEVERE' }]);
     expect(seat4.orders.at(-1)!.outcome).toBe('DO_NOT_SERVE');
+
+    // The till waits: the answer is a signed pop-up for the unsafe plate.
+    const reply = first.reply!;
+    expect(reply.headers['X-Mplus-Signature']).toBe(mplusSignature(secret, reply.body));
+    const dialog = (JSON.parse(reply.body) as { dialog: Record<string, unknown> }).dialog;
+    expect(dialog).toMatchObject({ required: true, allowMultipleOptions: false });
+    expect(dialog.dialogTitle).toBe('Allergie! Broodsoep, stoel 4: niet serveren');
+    expect(dialog.dialogOptions).toHaveLength(2);
+
+    // Mplus sends the event again with the pick: no new plate, no pop-up, the pick is logged.
+    const again = (extra: object, lines: object[], event = 'addSessionLine') => {
+      const b = Buffer.from(JSON.stringify({ ...extra, session: { sessionId: 'S-1', lines } }));
+      return hooks.receive('mplus', connection!.id, {
+        headers: { 'x-mplus-signature': mplusSignature(secret, b), 'x-plateguard-event': event },
+        body: b,
+      });
+    };
+    const soupLine = {
+      lineId: 'L1',
+      articleNumber: 1001,
+      text: 'Broodsoep',
+      quantity: 1,
+      preparationMethods: [{ text: 'Stoel 4' }, { text: 'Allergie: gluten' }],
+    };
+    const picked = await again({ dialog: { selectedDialogOptionIds: [2] } }, [soupLine]);
+    expect(picked.reply!.body).toBe('{}');
+    const [latest] = (await pos.events(ctx, loc)).events;
+    expect(latest!.order!.choice).toBe('Gast is ingelicht, toch doorgeven');
+    expect(latest!.order!.lines[0]!.outcome).toBe('DUPLICATE');
+
+    // A later line without the table (as in Mplus' addSessionLine example) still finds it, and
+    // a safe plate on a seat without allergy answers {}.
+    const safe = await again({}, [
+      soupLine,
+      {
+        lineId: 'L2',
+        articleNumber: 1001,
+        text: 'Broodsoep',
+        quantity: 1,
+        preparationMethods: [{ text: 'Stoel 1' }],
+      },
+    ]);
+    expect(safe.reply!.body).toBe('{}');
+    expect((await pos.events(ctx, loc)).events[0]!.order).toMatchObject({ table: '7' });
+    expect((await pos.events(ctx, loc)).events[0]!.order!.lines[1]).toMatchObject({
+      outcome: 'PLACED_NO_ALLERGY',
+      verdict: 'CLEAR',
+    });
+  });
+
+  it('a till message that failed raises the kitchen alarm', async () => {
+    expect(await repo.posTrouble(ctx, loc)).toBe(0);
+    const { connection } = await pos.status(ctx, loc);
+    await db.inboundEvent.create({
+      data: {
+        connectionId: connection!.id,
+        locationId: loc,
+        idempotencyKey: `failed:${randomUUID()}`,
+        payload: {},
+        status: 'FAILED',
+        lastError: 'db down',
+      },
+    });
+    expect(await repo.posTrouble(ctx, loc)).toBe(1);
+  });
+
+  it('MplusKASSA: a slow or failing handling still answers {} at once', async () => {
+    const slow = new InboxDispatcher();
+    slow.handle(() => new Promise((r) => setTimeout(() => r(new Map()), 200)));
+    expect(await slow.dispatch('c', 20)).toBeNull();
+    const broken = new InboxDispatcher();
+    broken.handle(() => Promise.reject(new Error('db down')));
+    expect(await broken.dispatch('c', 20)).toBeNull();
+    const reply = new MplusAdapter().replyToWebhook(
+      { id: 'c', locationId: loc, provider: 'mplus', config: {}, secrets: {} },
+      [],
+    );
+    expect(reply.body).toBe('{}');
   });
 });

@@ -1,6 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { PosOrderLog } from '@plateguard/contracts';
 
-type Handler = (connectionId: string) => Promise<void>;
+/** What the handler made of each message it handled, by the message's idempotency key. */
+export type Handled = Map<string, PosOrderLog>;
+type Handler = (connectionId: string) => Promise<Handled>;
 
 /**
  * Hands stored webhook messages to whoever handles them (the POS module), without the
@@ -16,9 +19,29 @@ export class InboxDispatcher {
     this.handler = handler;
   }
 
-  async dispatch(connectionId: string): Promise<void> {
-    if (!this.handler) return;
-    // A failure stays on the stored message; the POS still gets its 200.
-    await this.handler(connectionId).catch((e: unknown) => this.log.warn(String(e)));
+  /**
+   * Handles the connection's waiting messages. With a budget, gives up waiting after that many
+   * ms and answers null; the handling itself goes on. A failure also answers null: it stays on
+   * the stored message, and the POS still gets its 200.
+   */
+  async dispatch(connectionId: string, budgetMs?: number): Promise<Handled | null> {
+    if (!this.handler) return null;
+    const run = this.handler(connectionId).catch((e: unknown) => {
+      this.log.warn(`POS message not handled (${connectionId}): ${String(e)}`);
+      return null;
+    });
+    if (budgetMs === undefined) return run;
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<null>((resolve) => {
+      timer = setTimeout(() => {
+        this.log.warn(`POS message took over ${budgetMs} ms (${connectionId}); answered without`);
+        resolve(null);
+      }, budgetMs);
+    });
+    try {
+      return await Promise.race([run, late]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }

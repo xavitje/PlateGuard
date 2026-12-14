@@ -13,6 +13,7 @@ import {
   type Choice,
   orderAlerts,
   type GuestAllergy,
+  type Outcome,
   type ResolvedDish,
 } from '@plateguard/domain';
 import type { TenantContext } from '../auth/permissions.js';
@@ -228,7 +229,7 @@ export class ServiceService {
     ref?: PosLineRef,
     note?: string,
     choices: Choice[] = [],
-  ): Promise<string | null> {
+  ): Promise<{ id: string; outcome: Outcome } | null> {
     const t = await this.requireTable(ctx, locationId, label);
     if (seat > t.seats) throw new BadRequestException({ code: 'SEAT_NOT_AT_TABLE' });
     const [dishRow, menu] = await Promise.all([
@@ -243,7 +244,7 @@ export class ServiceService {
     const result = assess(input);
     if (!ref && result.outcome === 'DO_NOT_SERVE' && !note?.trim())
       throw new BadRequestException({ code: 'NOTE_REQUIRED' });
-    return this.service.createOrder(
+    const id = await this.service.createOrder(
       ctx,
       locationId,
       t.id,
@@ -257,6 +258,7 @@ export class ServiceService {
       note?.trim(),
       choices,
     );
+    return id ? { id, outcome: result.outcome } : null;
   }
 
   async cancelOrder(
