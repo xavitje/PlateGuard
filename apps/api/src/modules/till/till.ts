@@ -1,6 +1,6 @@
 import type { Prisma, TenantTx } from '@plateguard/db';
-import { amountDue, billTotals } from '@plateguard/domain';
-import type { BillResponse, PaymentInput } from '@plateguard/contracts';
+import { amountDue, billTotals, tillFigures } from '@plateguard/domain';
+import type { BillResponse, PaymentInput, TillReportResponse } from '@plateguard/contracts';
 
 /**
  * The till inside an order transaction. Nothing here reads or writes an allergy: a line knows a
@@ -259,4 +259,87 @@ export async function sellAtBar(
   const paid = await pay(tx, { billId: bill.id, input: s.payment, userId: s.userId });
   if (paid !== 'PAID') throw new Error(`Bar sale not paid in full: ${paid}`);
   return { billId: bill.id };
+}
+
+/**
+ * The till since the last day close: the bills paid in it (their receipt number is a journal
+ * number after that close) and how many are still open.
+ */
+export async function tillReport(tx: TenantTx, locationId: string): Promise<TillReportResponse> {
+  const last = await tx.tillClose.findFirst({ where: { locationId }, orderBy: { seqTo: 'desc' } });
+  const seqFrom = (last?.seqTo ?? 0) + 1;
+  const [paid, open] = await Promise.all([
+    tx.bill.findMany({
+      where: { locationId, status: 'PAID', number: { gte: seqFrom } },
+      include: { lines: true, payments: true },
+    }),
+    tx.bill.findMany({ where: { locationId, status: 'OPEN' }, include: { payments: true } }),
+  ]);
+  const f = tillFigures(paid);
+  return {
+    seqFrom,
+    seqTo: null,
+    closedAt: null,
+    ...f,
+    payments: f.payments as TillReportResponse['payments'],
+    countedCashCents: null,
+    differenceCents: null,
+    open: {
+      bills: open.length,
+      paidCents: open.flatMap((b) => b.payments).reduce((s, p) => s + p.amountCents, 0),
+    },
+  };
+}
+
+/**
+ * Closes the day: the report up to this moment, with the cash counted, as a journal entry and a
+ * close that is never changed. Holds the journal lock, so no payment slips in between.
+ */
+export async function closeDay(
+  tx: TenantTx,
+  c: { locationId: string; countedCashCents: number; userId: string },
+): Promise<TillReportResponse> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'till_journal:' + c.locationId}))`;
+  const r = await tillReport(tx, c.locationId);
+  const differenceCents = c.countedCashCents - r.expectedCashCents;
+  const entry = await journal(tx, {
+    locationId: c.locationId,
+    kind: 'CLOSE',
+    userId: c.userId,
+    payload: {
+      totalCents: r.totalCents,
+      expectedCashCents: r.expectedCashCents,
+      countedCashCents: c.countedCashCents,
+    },
+  });
+  const closedAt = new Date();
+  const report: TillReportResponse = {
+    ...r,
+    seqTo: entry.seq,
+    closedAt: closedAt.toISOString(),
+    countedCashCents: c.countedCashCents,
+    differenceCents,
+  };
+  await tx.tillClose.create({
+    data: {
+      locationId: c.locationId,
+      seqFrom: r.seqFrom,
+      seqTo: entry.seq,
+      countedCashCents: c.countedCashCents,
+      report: report as unknown as Prisma.InputJsonValue,
+      closedById: c.userId,
+      closedAt,
+    },
+  });
+  return report;
+}
+
+/** Earlier day closes, newest first, as they were reported then. */
+export async function tillCloses(tx: TenantTx, locationId: string): Promise<TillReportResponse[]> {
+  const rows = await tx.tillClose.findMany({
+    where: { locationId },
+    orderBy: { seqTo: 'desc' },
+    take: 31,
+  });
+  return rows.map((r) => r.report as unknown as TillReportResponse);
 }

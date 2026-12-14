@@ -144,5 +144,31 @@
     "order": "This order",
     "less": "One {name} less",
     "noDrinks": "No drinks yet. Add them in Recipes as a dish with Drink switched on, with a price."
+  },
+  "close": {
+    "title": "Day close",
+    "sinceLast": "Since the last close",
+    "closedTitle": "Day closed",
+    "bills": "Receipts",
+    "turnover": "Turnover",
+    "tips": "Tips",
+    "corrections": "Corrections",
+    "correctionsCount": "Corrections ({count})",
+    "expectedCash": "Cash expected in the drawer",
+    "countedCash": "Cash counted",
+    "difference": "Difference",
+    "open": "{bills} bills are still open, with {paid} paid on them. They count on the day they are settled.",
+    "count": "Count the cash",
+    "hint": "Count the drawer without the float you started with. After closing, this day cannot be changed.",
+    "button": "Close the day",
+    "earlier": "Earlier closes",
+    "csv": {
+      "download": "Download CSV",
+      "closed": "Closed",
+      "journal": "Journal numbers",
+      "gross": "Turnover {rate}% VAT",
+      "vat": "VAT {rate}%",
+      "net": "Excl. VAT {rate}%"
+    }
   }
 }

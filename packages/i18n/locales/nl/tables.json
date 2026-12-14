@@ -144,5 +144,31 @@
     "order": "Deze bestelling",
     "less": "Eén {name} minder",
     "noDrinks": "Nog geen drankjes. Voeg ze toe bij Recepten als gerecht met Drank aan, met een prijs."
+  },
+  "close": {
+    "title": "Dagafsluiting",
+    "sinceLast": "Sinds de vorige afsluiting",
+    "closedTitle": "Dag afgesloten",
+    "bills": "Bonnen",
+    "turnover": "Omzet",
+    "tips": "Fooien",
+    "corrections": "Correcties",
+    "correctionsCount": "Correcties ({count})",
+    "expectedCash": "Contant verwacht in de kas",
+    "countedCash": "Contant geteld",
+    "difference": "Kasverschil",
+    "open": "Er staan nog {bills} rekeningen open, met {paid} al betaald. Die tellen mee op de dag dat ze afgerekend zijn.",
+    "count": "Kas tellen",
+    "hint": "Tel de kas zonder het wisselgeld waarmee je begon. Na afsluiten kan deze dag niet meer veranderen.",
+    "button": "Dag afsluiten",
+    "earlier": "Eerdere afsluitingen",
+    "csv": {
+      "download": "CSV downloaden",
+      "closed": "Afgesloten",
+      "journal": "Journaalnummers",
+      "gross": "Omzet {rate}% btw",
+      "vat": "Btw {rate}%",
+      "net": "Excl. btw {rate}%"
+    }
   }
 }

@@ -5,6 +5,7 @@ import type {
   OrgLocation,
   OrgLocationsResponse,
   PaymentInput,
+  TillReportResponse,
   PlateStatusName,
   SeatResponse,
   TableResponse,
@@ -12,6 +13,8 @@ import type {
 import {
   assess,
   billTotals,
+  tillFigures,
+  type ReportBill,
   kitchenBlock,
   kitchenChecklist,
   orderAlerts,
@@ -104,6 +107,23 @@ export function createMemoryClient(
   const drinks: Record<string, { dishId: string; seat: number; quantity: number }[]> = {};
   const payments: Record<string, PaymentInput[]> = {};
   let receiptNo = 1;
+  // Paid bills since the last day close, and the closes, newest first.
+  let paidToday: ReportBill[] = [];
+  const closes: TillReportResponse[] = [];
+  const report = (): TillReportResponse => {
+    const f = tillFigures(paidToday);
+    const open = Object.keys(payments).map((l) => billOf(l)!);
+    return {
+      seqFrom: (closes[0]?.seqTo ?? 0) + 1,
+      seqTo: null,
+      closedAt: null,
+      ...f,
+      payments: f.payments as TillReportResponse['payments'],
+      countedCashCents: null,
+      differenceCents: null,
+      open: { bills: open.length, paidCents: open.reduce((s, b) => s + b.paidCents, 0) },
+    };
+  };
   const billOf = (label: string): TableResponse['bill'] => {
     const plates = seatsOf(label).flatMap((s) =>
       s.orders.map((o) => ({
@@ -483,6 +503,11 @@ export function createMemoryClient(
       const after = billOf(label)!;
       if (after.paidCents < after.totalCents) return { bill: after, table: table(label) };
       // Paid in full: the table is free again, as on the server.
+      // billOf keeps each line's btw rate, which the response type leaves out.
+      paidToday.push({
+        lines: after.lines as unknown as ReportBill['lines'],
+        payments: after.payments,
+      });
       delete state[label];
       delete drinks[label];
       delete payments[label];
@@ -510,6 +535,7 @@ export function createMemoryClient(
       const totals = billTotals(lines);
       if (sale.payment.amountCents !== totals.totalCents)
         throw new ApiError(400, 'AMOUNT_NOT_TOTAL');
+      paidToday.push({ lines, payments: [sale.payment] });
       return {
         id: `bar-${receiptNo}`,
         status: 'PAID',
@@ -521,6 +547,21 @@ export function createMemoryClient(
         closedAt: new Date().toISOString(),
       };
     },
+    tillReport: async () => report(),
+    closeDay: async (_, countedCashCents) => {
+      const r = report();
+      const closed = {
+        ...r,
+        seqTo: r.seqFrom + 1,
+        closedAt: new Date().toISOString(),
+        countedCashCents,
+        differenceCents: countedCashCents - r.expectedCashCents,
+      };
+      closes.unshift(closed);
+      paidToday = [];
+      return closed;
+    },
+    tillCloses: async () => [...closes],
     reportIncident: async (_, label, body) => {
       table(label);
       return incidents.report(label, body);

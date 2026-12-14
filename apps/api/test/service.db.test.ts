@@ -360,4 +360,29 @@ describe.skipIf(!hasDb)('service flow', () => {
     const bill = await db.bill.findUniqueOrThrow({ where: { id: receipt.id } });
     expect(bill).toMatchObject({ label: 'Bar', visitId: null });
   });
+
+  it('closes the day with the cash counted, and starts a new day after it', async () => {
+    const day = await service.tillReport(ctx, loc);
+    // The table settled earlier and the bar sale; cash was 1,00 at the table and 12,50 at the bar.
+    expect(day).toMatchObject({ seqFrom: 1, seqTo: null, bills: 2, expectedCashCents: 1350 });
+    expect(day.payments.map((p) => p.method)).toEqual(['CARD', 'CASH']);
+    expect(day.tipCents).toBe(150);
+
+    const closed = await service.closeDay(ctx, loc, 1300, user);
+    expect(closed).toMatchObject({ countedCashCents: 1300, differenceCents: -50, bills: 2 });
+    const entry = await db.tillJournal.findFirstOrThrow({
+      where: { locationId: loc },
+      orderBy: { seq: 'desc' },
+    });
+    expect(entry.kind).toBe('CLOSE');
+    expect(closed.seqTo).toBe(entry.seq);
+
+    const next = await service.tillReport(ctx, loc);
+    expect(next).toMatchObject({ seqFrom: entry.seq + 1, bills: 0, totalCents: 0 });
+    expect(await service.tillCloses(ctx, loc)).toEqual([closed]);
+    await expect(db.tillClose.deleteMany({ where: { locationId: loc } })).rejects.toThrow();
+    // Another restaurant sees none of it.
+    const other = { organizationId: otherOrg, locationIds: [otherLoc], userId: user };
+    expect(await service.tillCloses(other, otherLoc)).toEqual([]);
+  });
 });

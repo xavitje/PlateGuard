@@ -35,6 +35,7 @@ export const PERMISSIONS = [
   'order.create',
   'bill.pay',
   'bar.sell',
+  'till.close',
   'plate.pass_check',
   'plate.serve',
 ] as const;
@@ -64,7 +65,7 @@ const WAITER: Permission[] = [
 ];
 const RUNNER: Permission[] = ['table.view', 'plate.pass_check', 'plate.serve'];
 // Till and bar: sells drinks at the bar and settles tables, but takes no orders or allergies.
-const CASHIER: Permission[] = ['table.view', 'bill.pay', 'bar.sell'];
+const CASHIER: Permission[] = ['table.view', 'bill.pay', 'bar.sell', 'till.close'];
 const MANAGER: Permission[] = [
   ...new Set<Permission>([
     ...CHEF,
@@ -78,6 +79,7 @@ const MANAGER: Permission[] = [
     'dashboard.view',
     'incident.manage',
     'override.intolerance',
+    'till.close',
   ]),
 ];
 
