@@ -81,7 +81,8 @@ describe('TableDetailPage', () => {
 
   it('rings up a drink on the bill and takes it off again', async () => {
     renderTable('5');
-    fireEvent.click(await screen.findByRole('button', { name: /^Add Beer for €\s4,50$/ }));
+    // Drinks are on the seat's card, after the food, without an allergy check.
+    fireEvent.click(await screen.findByRole('button', { name: 'Order Beer' }));
     const bill = await screen.findByRole('region', { name: 'Bill' });
     expect(within(bill).getByText('Beer')).toBeTruthy();
     expect(within(bill).getByText('incl. 21% VAT')).toBeTruthy();
@@ -91,9 +92,9 @@ describe('TableDetailPage', () => {
 
   it('settles the bill in two equal parts, cash with change and card, and shows the receipt', async () => {
     renderTable('5');
-    fireEvent.click(await screen.findByRole('button', { name: /^Add Beer/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Order Beer' }));
     await screen.findByRole('region', { name: 'Bill' });
-    fireEvent.click(screen.getByRole('button', { name: /^Add Cola/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Order Cola' }));
     const pay = await screen.findByRole('region', { name: 'Settle' });
     expect((await within(pay).findAllByText(/8,00/)).length).toBeGreaterThan(0);
     fireEvent.click(within(pay).getByRole('button', { name: '÷ 2' }));
@@ -158,6 +159,9 @@ describe('TableDetailPage', () => {
   it('orders from the grid: category, subcategory, dish, and stays there', async () => {
     renderTable('5');
     fireEvent.click(await screen.findByRole('button', { name: 'Grid' }));
+    // Food and Drinks first.
+    expect(screen.getByRole('button', { name: /^Drinks/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Food/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Mains/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Fish/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Order Special: sea bass' }));

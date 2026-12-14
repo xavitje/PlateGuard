@@ -1,4 +1,4 @@
-import { cardAt, type MenuCard, type MenuDish } from '@plateguard/contracts';
+import { cardAt, type MenuCard, type MenuDish, type MenuResponse } from '@plateguard/contracts';
 import {
   assess,
   normalizeLabel,
@@ -44,7 +44,14 @@ interface Props {
   onOrder: (dish: MenuDish, note?: string, choices?: Choice[]) => void;
   /** Breakfast, lunch, dinner: with more than one, tabs, opening on the card that applies now. */
   cards?: MenuCard[];
+  /** The drinks card: on every card, as its own categories after the food. No allergy check. */
+  drinks?: MenuResponse['drinks'];
+  onDrink?: (drinkId: string) => void;
 }
+
+/** Drinks sit after every course; a drink is shown like a dish but never judged. */
+const DRINK_COURSE = 99;
+const isDrink = (d: MenuDish) => d.course === DRINK_COURSE;
 
 /** The parts of a dish the waiter can leave off or swap, as set in Recipes. */
 export function adjustable(dish: MenuDish): Component[] {
@@ -68,27 +75,51 @@ export function DishPicker({
   guest,
   onOrder,
   cards = [],
+  drinks = [],
+  onDrink,
 }: Props) {
   const { t } = useTranslation();
   const [cardId, setCardId] = useState(
     () => cardAt(cards, new Date().toTimeString().slice(0, 5))?.id,
   );
   const card = cards.find((c) => c.id === cardId) ?? cards[0];
-  const dishes = card ? card.dishIds.flatMap((id) => all.filter((d) => d.id === id)) : all;
+  const food = card ? card.dishIds.flatMap((id) => all.filter((d) => d.id === id)) : all;
+  const dishes = [
+    ...food,
+    // Shaped like a dish so both views list it; isDrink keeps it out of every allergy check.
+    ...drinks.map(
+      (d) =>
+        ({
+          id: d.id,
+          name: d.name,
+          components: [],
+          course: DRINK_COURSE,
+          category: d.category,
+          subcategory: null,
+        }) as unknown as MenuDish,
+    ),
+  ];
   const [mode, setMode] = useState<Mode>(readMode);
   const [added, setAdded] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<{ dish: MenuDish; choices?: Choice[] } | null>(null);
   const [adjusting, setAdjusting] = useState<MenuDish | null>(null);
   const groupOf = (d: MenuDish) =>
     d.category ??
-    (d.course >= 1 && d.course <= 3
-      ? t(`tables:pick.course.${d.course}`)
-      : t('tables:pick.course.other', { course: d.course }));
+    (isDrink(d)
+      ? t('tables:drinks.other')
+      : d.course >= 1 && d.course <= 3
+        ? t(`tables:pick.course.${d.course}`)
+        : t('tables:pick.course.other', { course: d.course }));
   const place = (d: MenuDish, note?: string, choices?: Choice[]) => {
     onOrder(d, note, choices?.length ? choices : undefined);
     setAdded(d.name);
   };
   const order = (d: MenuDish, choices?: Choice[]) => {
+    if (isDrink(d)) {
+      onDrink?.(d.id);
+      setAdded(d.name);
+      return;
+    }
     const outcome = choices ? assess({ dish: d, guest, choices }).outcome : verdictOf(d.id).outcome;
     if (judged && outcome === 'DO_NOT_SERVE') setConfirming({ dish: d, choices });
     else place(d, undefined, choices);
@@ -444,7 +475,7 @@ function DishList({ dishes, judged, verdictOf, groupOf, onOrder, onAdjust }: Inn
           list.filter(
             (d) =>
               (!q || normalizeLabel(`${d.name} ${d.subcategory ?? ''}`).includes(q)) &&
-              (!hideStop || !judged || verdictOf(d.id).outcome !== 'DO_NOT_SERVE'),
+              (!hideStop || !judged || isDrink(d) || verdictOf(d.id).outcome !== 'DO_NOT_SERVE'),
           ),
         ] as const,
     )
@@ -501,7 +532,8 @@ function DishList({ dishes, judged, verdictOf, groupOf, onOrder, onAdjust }: Inn
           <div key={g}>
             <h3 className="pt-3 text-[13px] font-semibold tracking-normal text-soft">{g}</h3>
             {list.map((dish) => {
-              const result = verdictOf(dish.id);
+              const judgedHere = judged && !isDrink(dish);
+              const result = judgedHere ? verdictOf(dish.id) : null;
               return (
                 <div
                   key={dish.id}
@@ -514,10 +546,10 @@ function DishList({ dishes, judged, verdictOf, groupOf, onOrder, onAdjust }: Inn
                         <span className="ml-1.5 text-[12.5px] text-soft">{dish.subcategory}</span>
                       )}
                     </span>
-                    {judged && <OutcomeBadge outcome={result.outcome} />}
+                    {result && <OutcomeBadge outcome={result.outcome} />}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    {onAdjust && adjustable(dish).length > 0 && (
+                    {onAdjust && !isDrink(dish) && adjustable(dish).length > 0 && (
                       <button
                         type="button"
                         onClick={() => onAdjust(dish)}
@@ -537,7 +569,7 @@ function DishList({ dishes, judged, verdictOf, groupOf, onOrder, onAdjust }: Inn
                       {t('tables:order')}
                     </button>
                   </span>
-                  {judged && <AssessmentDetails result={result} dish={dish} />}
+                  {result && <AssessmentDetails result={result} dish={dish} />}
                 </div>
               );
             })}
@@ -565,8 +597,14 @@ function DishGrid({
 }: Inner & { added: string | null }) {
   const { t } = useTranslation();
   const [path, setPath] = useState<[string?, string?]>([]);
-  const all = useMemo(() => groups(dishes, groupOf), [dishes, groupOf]);
+  // With food and drinks, the grid opens on two tiles: Food and Drinks, then their categories.
+  const both = dishes.some(isDrink) && dishes.some((d) => !isDrink(d));
+  const [section, setSection] = useState<'food' | 'drinks' | null>(null);
+  const shown =
+    both && section ? dishes.filter((d) => isDrink(d) === (section === 'drinks')) : dishes;
+  const all = useMemo(() => groups(shown, groupOf), [shown, groupOf]);
   const [group, sub] = path;
+  const sectionName = section ? t(`tables:pick.${section}`) : null;
   const inGroup = all.find(([g]) => g === group)?.[1] ?? [];
   const subs = [...new Set(inGroup.flatMap((d) => (d.subcategory ? [d.subcategory] : [])))];
   const tile =
@@ -574,38 +612,47 @@ function DishGrid({
 
   const crumbs = (
     <nav aria-label={t('tables:pick.path')} className="mb-2 flex flex-wrap items-center gap-1">
-      {group && (
+      {(group || section) && (
         <button
           type="button"
-          onClick={() => setPath(sub ? [group] : [])}
+          onClick={() => (group ? setPath(sub ? [group] : []) : setSection(null))}
           className="inline-flex min-h-9 items-center gap-0.5 pr-2 text-[14px] font-semibold text-brand-ink"
         >
           <ChevronLeft width={18} height={18} />
-          {sub ? group : t('tables:pick.categories')}
+          {sub
+            ? group
+            : group
+              ? (sectionName ?? t('tables:pick.categories'))
+              : t('tables:pick.categories')}
         </button>
       )}
       <span className="text-[14px] font-semibold">
-        {sub ?? group ?? t('tables:pick.categories')}
+        {sub ?? group ?? sectionName ?? t('tables:pick.categories')}
       </span>
     </nav>
   );
 
   const dishTile = (d: MenuDish) => {
-    const result = verdictOf(d.id);
+    const result = judged && !isDrink(d) ? verdictOf(d.id) : null;
     return (
       <button
         key={d.id}
         type="button"
         onClick={() => onOrder(d)}
         aria-label={t('tables:orderDish', { dish: d.name })}
-        className={`${tile} bg-card ${judged ? (TONE[result.outcome] ?? 'border-transparent') : 'border-transparent'}`}
+        className={`${tile} bg-card ${result ? (TONE[result.outcome] ?? 'border-transparent') : 'border-transparent'}`}
       >
         <b className="text-[15px] leading-snug font-semibold">{d.name}</b>
-        {judged && <OutcomeBadge outcome={result.outcome} />}
+        {result && <OutcomeBadge outcome={result.outcome} />}
       </button>
     );
   };
-  const folder = (name: string, count: number, onClick: () => void) => (
+  const folder = (
+    name: string,
+    count: number,
+    onClick: () => void,
+    drink = section === 'drinks',
+  ) => (
     <button
       key={name}
       type="button"
@@ -613,13 +660,24 @@ function DishGrid({
       className={`${tile} border-transparent bg-brand-soft`}
     >
       <b className="text-[16px] leading-snug font-semibold text-brand-ink">{name}</b>
-      <span className="text-[12.5px] text-soft">{t('tables:pick.dishCount', { count })}</span>
+      <span className="text-[12.5px] text-soft">
+        {t(drink ? 'tables:pick.drinkCount' : 'tables:pick.dishCount', { count })}
+      </span>
     </button>
   );
 
   let body;
-  if (!group) {
-    body = all.map(([g, list]) => folder(g, list.length, () => setPath([g])));
+  if (both && !section) {
+    body = (['food', 'drinks'] as const).map((k) =>
+      folder(
+        t(`tables:pick.${k}`),
+        dishes.filter((d) => isDrink(d) === (k === 'drinks')).length,
+        () => setSection(k),
+        k === 'drinks',
+      ),
+    );
+  } else if (!group) {
+    body = all.map(([g, list]) => folder(g, list.length, () => setPath([g]), list.every(isDrink)));
   } else if (!sub && subs.length > 0) {
     body = [
       ...subs.map((s) =>

@@ -18,7 +18,6 @@ import { BillSummary } from '../components/BillSummary';
 import { PayPanel } from '../components/PayPanel';
 import { Receipt } from '../components/Receipt';
 import { useCan } from '../admin/hooks';
-import { DrinkMenu } from '../components/DrinkMenu';
 import { IncidentReport, PlateIncident } from '../components/IncidentReport';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { SeveritySegment } from '../components/SeveritySegment';
@@ -498,20 +497,11 @@ export function TableDetailPage() {
               onOrder={(dish, note, choices) =>
                 write.mutate({ kind: 'order', seat, dishId: dish.id, note, choices })
               }
+              drinks={drinks}
+              onDrink={(dishId) => write.mutate({ kind: 'drink', seat, dishId })}
             />
           </div>
           <p className="mx-1.5 mt-2 text-[12.5px] text-soft">{t('tables:menuGuidance')}</p>
-          {drinks.length > 0 && (
-            <>
-              <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
-                {t('tables:drinks.title', { seat })}
-              </h2>
-              <DrinkMenu
-                drinks={drinks}
-                onAdd={(d) => write.mutate({ kind: 'drink', seat, dishId: d.id })}
-              />
-            </>
-          )}
           {table.bill && (
             <BillSummary
               bill={table.bill}

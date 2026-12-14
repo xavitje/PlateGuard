@@ -45,11 +45,13 @@ describe('BarPage', () => {
         </ServiceProvider>
       </I18nProvider>,
     );
-    const beer = await screen.findByRole('button', { name: /^Add Beer/ });
-    // The drinks card, by category.
-    expect(screen.getByRole('heading', { name: 'Soft drinks' })).toBeTruthy();
+    // The drinks card as a grid: a category, then its drinks; it stays there for the next one.
+    fireEvent.click(await screen.findByRole('button', { name: /^Beer/ }));
+    const beer = screen.getByRole('button', { name: /^Add Beer/ });
     fireEvent.click(beer);
     fireEvent.click(beer);
+    fireEvent.click(screen.getByRole('button', { name: 'Categories' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Soft drinks/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Add Cola/ }));
     fireEvent.click(screen.getByRole('button', { name: 'One Beer less' }));
     const order = screen.getByRole('region', { name: 'This order' });
@@ -64,7 +66,7 @@ describe('BarPage', () => {
     const receipt = await screen.findByRole('region', { name: 'Receipt' });
     expect(within(receipt).getByText('Receipt 1')).toBeTruthy();
     fireEvent.click(within(receipt).getByRole('button', { name: 'Done' }));
-    await screen.findByRole('button', { name: /^Add Beer/ });
+    await screen.findByRole('button', { name: /^Beer/ });
     expect(screen.queryByRole('region', { name: 'This order' })).toBeNull();
   });
 
@@ -88,7 +90,8 @@ describe('BarPage', () => {
         </ServiceProvider>
       </I18nProvider>,
     );
-    fireEvent.click(await screen.findByRole('button', { name: /^Add Cola/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Soft drinks/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Add Cola/ }));
     const pay = screen.getByRole('region', { name: 'Settle' });
     fireEvent.click(within(pay).getByRole('button', { name: /^Card / }));
 
@@ -126,6 +129,7 @@ describe('BarPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open drawer' }));
     expect(await screen.findByText(/^The drawer is opening/)).toBeTruthy();
 
+    fireEvent.click(screen.getByRole('button', { name: /^Soft drinks/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Add Cola/ }));
     const pay = screen.getByRole('region', { name: 'Settle' });
     fireEvent.click(within(pay).getByRole('button', { name: /^Card / }));
