@@ -68,6 +68,7 @@
   "same": "{count, plural, one {# more identical plate for this seat} other {# more identical plates for this seat}}: check each plate on its own",
   "printList": "Print tickets",
   "printHeader": "Open allergy tickets · printed at {time}",
+  "posTrouble": "A till message was not handled: an allergy plate may be missing. Check the till ticket and ask the floor.",
   "offline": {
     "title": "CONNECTION LOST",
     "body": "This screen is not up to date. New plates and allergy changes are not coming in.",

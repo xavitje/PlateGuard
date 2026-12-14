@@ -292,6 +292,7 @@ export function createMemoryClient(
           ready: all.filter((t) => t.status === 'CHECKED' || t.status === 'PASS_CHECKED'),
           passCheck,
           printers: printers.length,
+          posTrouble: 0,
         };
       },
       check: async (_, id, checked) => {

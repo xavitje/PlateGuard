@@ -50,6 +50,8 @@ import type {
   PosConnectInput,
   PosEventsResponse,
   PosItemsResponse,
+  PosItemsImportInput,
+  PosItemsImportResponse,
   PosMappingInput,
   PosResponse,
   PosSyncResult,
@@ -145,6 +147,8 @@ export interface AdminClient {
   /** The POS's items, read from the POS, with the dish each is linked to. */
   posItems(location: string): Promise<PosItemsResponse>;
   mapPosItem(location: string, body: PosMappingInput): Promise<PosItemsResponse>;
+  /** An article list from a till whose items PlateGuard cannot fetch (Mplus). */
+  importPosItems(location: string, body: PosItemsImportInput): Promise<PosItemsImportResponse>;
   /** Puts every published dish not yet linked into the test POS. */
   pushPosMenu(location: string): Promise<PosItemsResponse>;
   posTestOrder(location: string, body: PosTestOrderInput): Promise<PosSyncResult>;
@@ -330,6 +334,7 @@ export function createHttpClient(
       disconnectPos: (l) => call(adm(l, 'pos'), { method: 'DELETE' }),
       posItems: (l) => call(adm(l, 'pos/items')),
       mapPosItem: (l, body) => call(adm(l, 'pos/items'), { method: 'PUT', body }),
+      importPosItems: (l, body) => call(adm(l, 'pos/items/import'), { method: 'POST', body }),
       pushPosMenu: (l) => call(adm(l, 'pos/items/push'), { method: 'POST' }),
       posTestOrder: (l, body) => call(adm(l, 'pos/test-order'), { method: 'POST', body }),
       syncPos: (l) => call(adm(l, 'pos/sync'), { method: 'POST' }),

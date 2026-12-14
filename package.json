@@ -21,7 +21,8 @@
     "platform:admin": "pnpm build:packages && pnpm --filter @plateguard/api build && node --env-file-if-exists=.env apps/api/dist/platform-admin.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:db": "pnpm --filter @plateguard/db test"
+    "test:db": "pnpm --filter @plateguard/db test",
+    "mplus:sim": "node scripts/mplus-sim.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

@@ -13,11 +13,18 @@
  * shortcut: unverified against a live Mplus installation, and Mplus has no seats: a
  * preparation method "Stoel 2" gives the seat. Check both with the Tier 1 test account.
  *
+ * Blocking webhooks: on addSessionLine Mplus waits for the answer. A plate that is not safe
+ * gets a pop-up ("dialog") on the till; Mplus sends the event again with the picked option in
+ * dialog.selectedDialogOptionIds, which goes in the log. Every answer is signed like Mplus'
+ * own messages. Anything else, a slow or failed handling included, answers {}: the till goes on.
+ * shortcut: from the public pages only (influencing-user-flow-with-dialog-options); the exact
+ * timeout and whether the till checks our signature are unknown. See docs/mplus-addon.md.
+ *
  * Config: none needed. Secrets (encrypted): webhookSecret (Base64, as Mplus shows it), set
  * with the webhook in admin.
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import type { CanonicalMenuItem, CanonicalOrder } from '@plateguard/contracts';
+import type { CanonicalMenuItem, CanonicalOrder, PosOrderLog } from '@plateguard/contracts';
 import type {
   Capability,
   Connection,
@@ -26,6 +33,7 @@ import type {
   InboundEvent,
   PosAdapter,
   RawRequest,
+  WebhookReply,
 } from '../../core/ports.js';
 import { seatInText, tableInText } from '../../core/pos-text.js';
 
@@ -48,9 +56,29 @@ export interface MplusSession {
 
 export interface MplusEvent {
   session?: MplusSession;
+  /** Sent again after a pop-up, with what the waiter picked. */
+  dialog?: { selectedDialogOptionIds?: number[] };
+  /** kitchenStartCourse: the table and the course the waiter called. */
+  table?: { number?: number | string; tableName?: string };
+  course?: { courseNumber?: number | string };
+  /** Mplus sends our answer back when it found an error in it; nothing to handle then. */
+  original?: unknown;
   tableOrder?: { orderId?: string };
   order?: { orderId?: string };
 }
+
+/** Outcomes the waiter is warned about on the till. ADAPTABLE and better go to the kitchen. */
+const WARN: Record<string, string> = {
+  DO_NOT_SERVE: 'niet serveren',
+  UNKNOWN: 'niet te controleren, vraag de keuken',
+  CAUTION: 'let op, overleg met de keuken',
+};
+
+/** The pop-up's options. The ids come back in dialog.selectedDialogOptionIds. */
+export const DIALOG_OPTIONS = [
+  { optionId: 1, optionName: 'Regel verwijderen, ander gerecht kiezen' },
+  { optionId: 2, optionName: 'Gast is ingelicht, toch doorgeven' },
+] as const;
 
 /** Events that end or remove an order. */
 const CLOSING = new Set(['completeSession', 'cancelSession', 'creditSession']);
@@ -136,10 +164,63 @@ export class MplusAdapter implements PosAdapter {
     } catch {
       return [];
     }
+    if (e.original !== undefined) return [];
     const event = String(req.headers['x-plateguard-event'] ?? '');
+    const idem = () => createHash('sha256').update(event).update(req.body).digest('hex');
+    if (event === 'kitchenStartCourse') {
+      const table =
+        e.table?.number !== undefined ? String(e.table.number) : tableInText(e.table?.tableName);
+      const number = Number(e.course?.courseNumber);
+      if (!table || !(number > 0)) return [];
+      return [
+        {
+          idempotencyKey: idem(),
+          type: 'course.called',
+          course: { externalTableRef: table, number },
+        },
+      ];
+    }
     const order = toCanonicalOrder(e, event);
     if (!order) return [];
-    const idempotencyKey = createHash('sha256').update(event).update(req.body).digest('hex');
-    return [{ idempotencyKey, type: 'order.updated', order }];
+    const idempotencyKey = idem();
+    const picked = (e.dialog?.selectedDialogOptionIds ?? []).flatMap(
+      (id) => DIALOG_OPTIONS.find((o) => o.optionId === id)?.optionName ?? [],
+    );
+    return [
+      {
+        idempotencyKey,
+        type: 'order.updated',
+        order,
+        ...(picked.length > 0 ? { choice: picked.join(', ') } : {}),
+      },
+    ];
+  }
+
+  /** A pop-up for the new plates that are not safe; {} when there are none. */
+  replyToWebhook(conn: Connection, handled: PosOrderLog[]): WebhookReply {
+    const warnings = handled.flatMap((log) =>
+      log.lines.flatMap((l) => {
+        const what = l.verdict && WARN[l.verdict];
+        if (!what) return [];
+        return [`${l.name}${l.seat ? `, stoel ${l.seat}` : ''}: ${what}`];
+      }),
+    );
+    const body = JSON.stringify(
+      warnings.length === 0
+        ? {}
+        : {
+            dialog: {
+              required: true,
+              allowMultipleOptions: false,
+              dialogTitle: `Allergie! ${[...new Set(warnings)].join('; ')}`,
+              dialogOptions: DIALOG_OPTIONS,
+            },
+          },
+    );
+    const secret = conn.secrets.webhookSecret;
+    return {
+      headers: secret ? { 'X-Mplus-Signature': mplusSignature(secret, body) } : {},
+      body,
+    };
   }
 }

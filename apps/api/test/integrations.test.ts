@@ -66,6 +66,7 @@ describe('HooksService', () => {
     const dispatcher = new InboxDispatcher();
     dispatcher.handle(async (id) => {
       handled.push(id);
+      return new Map();
     });
     const service = new HooksService(
       new AdapterRegistry().register(new FakePosAdapter()),

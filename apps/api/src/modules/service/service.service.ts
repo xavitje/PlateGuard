@@ -13,6 +13,7 @@ import {
   type Choice,
   orderAlerts,
   type GuestAllergy,
+  type Outcome,
   type ResolvedDish,
 } from '@plateguard/domain';
 import type { TenantContext } from '../auth/permissions.js';
@@ -228,7 +229,7 @@ export class ServiceService {
     ref?: PosLineRef,
     note?: string,
     choices: Choice[] = [],
-  ): Promise<string | null> {
+  ): Promise<{ id: string; outcome: Outcome } | null> {
     const t = await this.requireTable(ctx, locationId, label);
     if (seat > t.seats) throw new BadRequestException({ code: 'SEAT_NOT_AT_TABLE' });
     const [dishRow, menu] = await Promise.all([
@@ -243,7 +244,7 @@ export class ServiceService {
     const result = assess(input);
     if (!ref && result.outcome === 'DO_NOT_SERVE' && !note?.trim())
       throw new BadRequestException({ code: 'NOTE_REQUIRED' });
-    return this.service.createOrder(
+    const id = await this.service.createOrder(
       ctx,
       locationId,
       t.id,
@@ -257,6 +258,7 @@ export class ServiceService {
       note?.trim(),
       choices,
     );
+    return id ? { id, outcome: result.outcome } : null;
   }
 
   async cancelOrder(
@@ -270,6 +272,33 @@ export class ServiceService {
     if (!onTable || !(await this.service.cancelOrder(ctx, locationId, plateId)))
       throw new NotFoundException({ code: 'ORDER_NOT_FOUND' });
     return this.table(ctx, locationId, label);
+  }
+
+  /**
+   * The till called a course for a table (Mplus kitchenStartCourse): its allergy plates of that
+   * course that wait move to IN_KITCHEN, so the kitchen sees they are being made now. Answers
+   * how many moved. shortcut: assumes the till's course number is PlateGuard's (1 starter, 2
+   * main, 3 dessert); a till that numbers otherwise needs a mapping in the connection's config.
+   */
+  async callCourse(
+    ctx: TenantContext,
+    locationId: string,
+    label: string,
+    course: number,
+  ): Promise<number> {
+    const t = await this.requireTable(ctx, locationId, label);
+    let moved = 0;
+    for (const s of t.bySeat)
+      for (const o of s.orders)
+        if (o.course === course && o.status === 'ASSESSED')
+          if (
+            await this.service.transition(ctx, locationId, o.id, ['ASSESSED'], 'IN_KITCHEN', {
+              type: 'plate.course_called',
+              payload: { course },
+            })
+          )
+            moved++;
+    return moved;
   }
 
   private async requireTable(ctx: TenantContext, locationId: string, label: string) {

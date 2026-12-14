@@ -377,6 +377,29 @@ export class ServiceRepository {
     );
   }
 
+  /**
+   * Till messages of the last two hours that PlateGuard could not handle (failed, or still
+   * waiting after two minutes): their plates may be missing from the kitchen screen.
+   */
+  posTrouble(ctx: TenantContext, locationId: string): Promise<number> {
+    const now = Date.now();
+    return this.prisma.forTenant(ctx, (tx) =>
+      tx.inboundEvent.count({
+        where: {
+          locationId,
+          receivedAt: { gt: new Date(now - 2 * 3600_000) },
+          OR: [
+            { status: 'FAILED' },
+            {
+              status: { in: ['PENDING', 'PROCESSING'] },
+              receivedAt: { lt: new Date(now - 2 * 60_000) },
+            },
+          ],
+        },
+      }),
+    );
+  }
+
   setPassCheck(ctx: TenantContext, locationId: string, passCheck: boolean): Promise<void> {
     return this.prisma.forTenant(ctx, async (tx) => {
       await tx.location.update({ where: { id: locationId }, data: { passCheck } });

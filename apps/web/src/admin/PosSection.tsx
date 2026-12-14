@@ -197,7 +197,7 @@ function Connected({ connection: c }: { connection: PosConnection }) {
           {t('admin:nav.webhooks')}
         </Link>
       </p>
-      <Items sandbox={c.provider === 'square'} />
+      <Items sandbox={c.provider === 'square'} canImport={c.provider === 'mplus'} />
       <AllergyButtons />
       {c.provider === 'square' && <TestOrder />}
     </div>
@@ -311,7 +311,7 @@ function usePosRead<T>(
   });
 }
 
-function Items({ sandbox }: { sandbox: boolean }) {
+function Items({ sandbox, canImport }: { sandbox: boolean; canImport: boolean }) {
   const { t } = useTranslation();
   const client = useClient();
   const items = usePosRead('posItems', (l) => client.admin.posItems(l));
@@ -321,6 +321,8 @@ function Items({ sandbox }: { sandbox: boolean }) {
     c.mapPosItem(l, { externalItemId, dishId }),
   );
   const list = items.data?.items;
+  const [text, setText] = useState('');
+  const imp = useAdminSave((c, l, body: string) => c.importPosItems(l, { text: body }));
   return (
     <div className={step}>
       <h3 className="font-semibold">{t('admin:pos.itemsTitle')}</h3>
@@ -337,7 +339,36 @@ function Items({ sandbox }: { sandbox: boolean }) {
           {push.isPending ? t('admin:pos.pushing') : t('admin:pos.push')}
         </button>
       </div>
-      <PosError error={push.error ?? map.error ?? items.error} />
+      {canImport && (
+        <form
+          className="grid gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            imp.mutate([text], { onSuccess: () => setText('') });
+          }}
+        >
+          <label className="grid gap-1 text-[14px]">
+            {t('admin:pos.importLabel')}
+            <textarea
+              className={`${input} min-h-24 font-mono text-[13px]`}
+              value={text}
+              placeholder={'1001;Broodsoep\n1002;Pasta pesto'}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="submit" className={button} disabled={imp.isPending || !text.trim()}>
+              {imp.isPending ? t('admin:pos.importing') : t('admin:pos.import')}
+            </button>
+            {imp.data && (
+              <span className="text-[14px] text-soft" role="status">
+                {t('admin:pos.imported', { imported: imp.data.imported, linked: imp.data.linked })}
+              </span>
+            )}
+          </div>
+        </form>
+      )}
+      <PosError error={imp.error ?? push.error ?? map.error ?? items.error} />
       {list === undefined ? (
         items.isLoading && <p className="text-soft">{t('common:loading')}</p>
       ) : list.length === 0 ? (
@@ -589,6 +620,8 @@ function EventRow({ event: e, time }: { event: PosEvent; time: string }) {
         </p>
       ) : o?.skipped ? (
         <p className="text-red">{t(`admin:pos.log.skip.${o.skipped}`)}</p>
+      ) : o?.course ? (
+        <p className="text-soft">{t('admin:pos.log.course', o.course)}</p>
       ) : o ? (
         o.lines.length === 0 ? (
           <p className="text-soft">{t('admin:pos.log.noLines')}</p>
@@ -627,6 +660,9 @@ function EventRow({ event: e, time }: { event: PosEvent; time: string }) {
         <p className={e.error ? 'text-red' : 'text-soft'}>
           {e.error ?? t(`admin:pos.state.${e.status}`)}
         </p>
+      )}
+      {o?.choice && (
+        <p className="font-medium text-ink">{t('admin:pos.log.choice', { choice: o.choice })}</p>
       )}
       {e.status === 'FAILED' && e.error && o && <p className="text-red">{e.error}</p>}
     </li>

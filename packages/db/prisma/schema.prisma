@@ -960,6 +960,8 @@ model PosItemMapping {
   connectionId   String    @map("connection_id") @db.Uuid
   locationId     String    @map("location_id") @db.Uuid
   externalItemId String    @map("external_item_id")
+  /// The item's name in the till, when the till's item list cannot be fetched.
+  externalName   String?   @map("external_name")
   dishId         String?   @map("dish_id") @db.Uuid
   confirmedById  String?   @map("confirmed_by_id") @db.Uuid
   confirmedAt    DateTime? @map("confirmed_at")

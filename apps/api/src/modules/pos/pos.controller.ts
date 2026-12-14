@@ -2,11 +2,13 @@ import { Body, Controller, Delete, Get, Post, Put, Param } from '@nestjs/common'
 import {
   PosAllergyButtonInputZ,
   PosConnectInputZ,
+  PosItemsImportInputZ,
   PosMappingInputZ,
   PosTestOrderInputZ,
   PosWebhookInputZ,
   type PosAllergyButtonInput,
   type PosConnectInput,
+  type PosItemsImportInput,
   type PosMappingInput,
   type PosTestOrderInput,
   type PosWebhookInput,
@@ -89,6 +91,16 @@ export class PosController {
     @Body(new ZodPipe(PosAllergyButtonInputZ)) body: PosAllergyButtonInput,
   ) {
     return this.pos.setAllergyButton(ctx, locationId, body);
+  }
+
+  @Post('items/import')
+  @RequirePermission('integrations.manage')
+  importItems(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Body(new ZodPipe(PosItemsImportInputZ)) body: PosItemsImportInput,
+  ) {
+    return this.pos.importItems(ctx, locationId, body);
   }
 
   @Post('items/push')

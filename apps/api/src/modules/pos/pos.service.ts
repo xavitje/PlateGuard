@@ -13,6 +13,8 @@ import type {
   PosAllergyButtonsResponse,
   PosConnectInput,
   PosEventsResponse,
+  PosItemsImportInput,
+  PosItemsImportResponse,
   PosItemsResponse,
   PosMappingInput,
   PosOrderLog,
@@ -24,7 +26,7 @@ import type {
 } from '@plateguard/contracts';
 import { allergiesFromText, DEFAULT_SEVERITY, type GuestAllergy } from '@plateguard/domain';
 import { ConnectionsRepository } from '../../integrations/core/connections.repository.js';
-import { InboxDispatcher } from '../../integrations/core/inbox-dispatcher.js';
+import { InboxDispatcher, type Handled } from '../../integrations/core/inbox-dispatcher.js';
 import { InboxRepository } from '../../integrations/core/inbox.repository.js';
 import {
   canVerifyWebhooks,
@@ -47,6 +49,7 @@ import {
   buttonKey,
   lineAllergies,
 } from './pos-allergies.js';
+import { parseArticleList } from './article-list.js';
 import { PosRepository, type PosRow } from './pos.repository.js';
 
 /** Pulling picks up the orders of the last hours: a service, not the whole day. */
@@ -97,7 +100,7 @@ export class PosService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.dispatcher.handle((id) => this.handleStored(id).then(() => undefined));
+    this.dispatcher.handle((id) => this.handleStored(id));
   }
 
   // ─── Admin ───────────────────────────────────────────────────────────────
@@ -195,18 +198,60 @@ export class PosService implements OnModuleInit {
     return this.status(ctx, locationId);
   }
 
+  /**
+   * The till's items with their links. A till whose list PlateGuard cannot fetch (Mplus) shows
+   * the items it learned from orders and imports instead.
+   */
   async items(ctx: TenantContext, locationId: string): Promise<PosItemsResponse> {
     const { row, conn } = await this.require(ctx, locationId);
-    const [items, mappings] = await Promise.all([
+    const [items, known] = await Promise.all([
       this.call(() => this.adapterFor(row.provider).listMenuItems(conn)),
+      this.repo.known(ctx, row.id),
+    ]);
+    const dishOf = new Map(known.map((k) => [k.externalItemId, k.dishId]));
+    const listed = new Set(items.map((i) => i.externalId));
+    return {
+      items: [
+        ...items.map((i) => ({
+          externalId: i.externalId,
+          name: i.name,
+          dishId: dishOf.get(i.externalId) ?? null,
+        })),
+        ...known
+          .filter((k) => k.name && !listed.has(k.externalItemId))
+          .map((k) => ({ externalId: k.externalItemId, name: k.name!, dishId: k.dishId })),
+      ],
+    };
+  }
+
+  /**
+   * Reads an article list exported from the till. Items not linked yet are linked to the dish
+   * of the published menu with the same name; the rest wait in the list to be linked by hand.
+   */
+  async importItems(
+    ctx: TenantContext,
+    locationId: string,
+    input: PosItemsImportInput,
+  ): Promise<PosItemsImportResponse> {
+    const { row } = await this.require(ctx, locationId);
+    const articles = parseArticleList(input.text);
+    if (articles.length === 0) throw new BadRequestException({ code: 'ARTICLE_LIST_EMPTY' });
+    const [menu, mappings] = await Promise.all([
+      this.menu.current(ctx, locationId, 'en'),
       this.repo.mappings(ctx, row.id),
     ]);
+    await this.repo.rememberItems(ctx, locationId, row.id, articles);
+    const key = (name: string) => name.trim().toLocaleLowerCase();
+    const byName = new Map(menu.dishes.map((d) => [key(d.name), d.id]));
+    const links = articles.flatMap((a) => {
+      const dishId = mappings.has(a.externalItemId) ? undefined : byName.get(key(a.name));
+      return dishId ? [{ externalItemId: a.externalItemId, dishId }] : [];
+    });
+    if (links.length > 0) await this.repo.setMappings(ctx, locationId, row.id, links);
     return {
-      items: items.map((i) => ({
-        externalId: i.externalId,
-        name: i.name,
-        dishId: mappings.get(i.externalId) ?? null,
-      })),
+      ...(await this.items(ctx, locationId)),
+      imported: articles.length,
+      linked: links.length,
     };
   }
 
@@ -352,11 +397,14 @@ export class PosService implements OnModuleInit {
 
   // ─── Orders coming in ────────────────────────────────────────────────────
 
-  /** Handles what a webhook stored. Runs without a signed-in user, as the connection. */
-  async handleStored(connectionId: string): Promise<PosSyncResult> {
+  /**
+   * Handles what a webhook stored. Runs without a signed-in user, as the connection. Answers
+   * each handled message's order log by its key, for a till that waits for a warning.
+   */
+  async handleStored(connectionId: string): Promise<Handled> {
     const record = await this.connections.findById(connectionId);
-    let total = empty();
-    if (!record?.active) return total;
+    const handled: Handled = new Map();
+    if (!record?.active) return handled;
     const conn = record.connection;
     const ctx = {
       organizationId: record.organizationId,
@@ -376,6 +424,15 @@ export class PosService implements OnModuleInit {
     for (const { id, payload } of await this.inbox.claimFor(connectionId)) {
       try {
         const event = payload as InboundEvent;
+        if (event.course) {
+          const log = await this.callCourse(ctx, event.course);
+          handled.set(event.idempotencyKey, log);
+          await this.inbox.finish(id, {
+            ok: true,
+            result: JSON.parse(JSON.stringify({ order: log })),
+          });
+          continue;
+        }
         const order =
           event.order ??
           (event.externalOrderId && adapter.getOrder
@@ -383,8 +440,12 @@ export class PosService implements OnModuleInit {
             : null);
         const { result, log } = order
           ? await this.ingest(ctx, row, order)
-          : { result: empty(), log: { table: null, skipped: 'NOT_FOUND' as const, lines: [] } };
-        total = add(total, result);
+          : {
+              result: empty(),
+              log: { table: null, skipped: 'NOT_FOUND', lines: [] } as PosOrderLog,
+            };
+        if (event.choice) log.choice = event.choice;
+        handled.set(event.idempotencyKey, log);
         await this.inbox.finish(id, {
           ok: true,
           result: JSON.parse(JSON.stringify({ ...result, order: log })),
@@ -396,7 +457,23 @@ export class PosService implements OnModuleInit {
         });
       }
     }
-    return total;
+    return handled;
+  }
+
+  /** A course called at the till: its allergy plates at that table go to IN_KITCHEN. */
+  private async callCourse(
+    ctx: TenantContext,
+    course: NonNullable<InboundEvent['course']>,
+  ): Promise<PosOrderLog> {
+    const log: PosOrderLog = { table: course.externalTableRef, skipped: null, lines: [] };
+    const plates = await this.service
+      .callCourse(ctx, ctx.locationIds[0]!, course.externalTableRef, course.number)
+      .catch((e: unknown) => {
+        if (codeOf(e) === 'TABLE_NOT_FOUND') return null;
+        throw e;
+      });
+    if (plates === null) return { ...log, skipped: 'TABLE_NOT_FOUND' };
+    return { ...log, course: { number: course.number, plates } };
   }
 
   /**
@@ -409,6 +486,10 @@ export class PosService implements OnModuleInit {
     order: CanonicalOrder,
   ): Promise<{ result: PosSyncResult; log: PosOrderLog }> {
     const r = { ...empty(), orders: 1 };
+    if (!order.externalTableRef) {
+      const table = await this.inbox.tableOf(ctx, row.id, order.externalOrderId);
+      if (table) order = { ...order, externalTableRef: table };
+    }
     const log: PosOrderLog = { table: order.externalTableRef ?? null, skipped: null, lines: [] };
     const skip = (why: NonNullable<PosOrderLog['skipped']>, extra: Partial<PosSyncResult> = {}) => {
       log.skipped = why;
@@ -468,6 +549,7 @@ export class PosService implements OnModuleInit {
         : [],
     );
     const mappings = await this.repo.mappings(ctx, row.id);
+    const unlinked = new Map<string, string>();
     for (const line of order.lines) {
       const tapped = fromPos.get(line);
       const entry = {
@@ -476,15 +558,18 @@ export class PosService implements OnModuleInit {
         quantity: line.quantity,
         ...(tapped ? { fromPos: tapped.map(allergyLabel) } : {}),
       };
+      // A line PlateGuard cannot judge at a table with an allergy: the till may warn on it.
+      const unchecked = allergic.size > 0 ? { verdict: 'UNKNOWN' as const } : {};
       const dishId = mappings.get(line.externalItemId);
       if (!dishId) {
+        unlinked.set(line.externalItemId, line.name);
         r.unmapped += line.quantity;
-        log.lines.push({ ...entry, outcome: 'UNMAPPED' });
+        log.lines.push({ ...entry, outcome: 'UNMAPPED', ...unchecked });
         continue;
       }
       if (!line.seat) {
         r.noSeat += line.quantity;
-        log.lines.push({ ...entry, outcome: 'NO_SEAT' });
+        log.lines.push({ ...entry, outcome: 'NO_SEAT', ...unchecked });
         continue;
       }
       for (let n = 0; n < line.quantity; n++) {
@@ -505,11 +590,11 @@ export class PosService implements OnModuleInit {
             log.lines.push({ ...one, outcome: 'DUPLICATE' });
           } else if (allergic.has(line.seat)) {
             r.plates++;
-            log.lines.push({ ...one, outcome: 'PLACED' });
+            log.lines.push({ ...one, outcome: 'PLACED', verdict: plate.outcome });
           } else {
             r.plates++;
             r.withoutAllergy++;
-            log.lines.push({ ...one, outcome: 'PLACED_NO_ALLERGY' });
+            log.lines.push({ ...one, outcome: 'PLACED_NO_ALLERGY', verdict: plate.outcome });
           }
         } catch (e) {
           const code = codeOf(e);
@@ -519,11 +604,19 @@ export class PosService implements OnModuleInit {
             log.lines.push({ ...one, outcome: 'DUPLICATE' });
           } else if (code) {
             r.failed++;
-            log.lines.push({ ...one, outcome: 'FAILED', reason: code });
+            log.lines.push({ ...one, outcome: 'FAILED', reason: code, ...unchecked });
           } else throw e;
         }
       }
     }
+    // Remembered with their name, so admin can link them (a till like Mplus has no item list).
+    if (unlinked.size > 0)
+      await this.repo.rememberItems(
+        ctx,
+        locationId,
+        row.id,
+        [...unlinked].map(([externalItemId, name]) => ({ externalItemId, name })),
+      );
     return { result: r, log };
   }
 

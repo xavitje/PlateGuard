@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Outcome } from '@plateguard/domain';
 import { AllergenCodeZ } from './common.js';
 
 /**
@@ -38,6 +39,19 @@ export const PosMappingInputZ = z.strictObject({
   dishId: z.uuid().nullable(),
 });
 export type PosMappingInput = z.infer<typeof PosMappingInputZ>;
+
+/**
+ * An article list pasted or exported from the till: one item per line, its number and name
+ * separated by a semicolon, comma or tab ("1001;Broodsoep"). A header line is skipped.
+ */
+export const PosItemsImportInputZ = z.strictObject({ text: z.string().min(1).max(200_000) });
+export type PosItemsImportInput = z.infer<typeof PosItemsImportInputZ>;
+
+/** What an import did: items read, and of those linked to a dish of the same name. */
+export interface PosItemsImportResponse extends PosItemsResponse {
+  imported: number;
+  linked: number;
+}
 
 /** A test order rung up in the Square sandbox the way a till would. */
 export const PosTestOrderInputZ = z.strictObject({
@@ -123,6 +137,11 @@ export interface PosLineLog {
   reason?: string;
   /** Allergies the till gave for this line (button or note), added to the seat: codes or text. */
   fromPos?: string[];
+  /**
+   * For a new plate: how it was judged. UNKNOWN also for a line that could not be checked
+   * (unlinked item, no seat) at a table with an allergy. A till that waits can warn on it.
+   */
+  verdict?: Outcome;
 }
 
 /** Why a whole order was left alone. */
@@ -133,6 +152,10 @@ export interface PosOrderLog {
   table: string | null;
   skipped: PosOrderSkip | null;
   lines: PosLineLog[];
+  /** What the waiter picked on the till's warning, as the option's text. */
+  choice?: string;
+  /** The till called this course for the table; plates: the allergy plates now in the kitchen. */
+  course?: { number: number; plates: number };
 }
 
 export interface PosEvent {

@@ -68,6 +68,7 @@
   "same": "{count, plural, one {Nog # gelijk bord voor deze stoel} other {Nog # gelijke borden voor deze stoel}}: controleer elk bord apart",
   "printList": "Bonnen printen",
   "printHeader": "Open allergiebonnen · geprint om {time}",
+  "posTrouble": "Kassabericht niet verwerkt: er kan een allergiebord ontbreken. Kijk op de kassabon en vraag de bediening.",
   "offline": {
     "title": "VERBINDING WEG",
     "body": "Dit scherm is niet actueel. Nieuwe borden en allergiewijzigingen komen niet binnen.",

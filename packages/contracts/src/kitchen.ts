@@ -35,6 +35,8 @@ export interface KitchenResponse {
   passCheck: boolean;
   /** Active kitchen printers: tickets print there, and the kitchen can print one again. */
   printers: number;
+  /** Till messages PlateGuard could not handle lately: plates may be missing, check the till's bon. */
+  posTrouble: number;
 }
 
 /** The cook confirms a plate with the checklist ids they ticked. All of them are needed. */

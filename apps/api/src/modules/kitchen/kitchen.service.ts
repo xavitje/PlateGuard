@@ -44,10 +44,11 @@ export class KitchenService {
   ) {}
 
   async tickets(ctx: TenantContext, locationId: string, locale: string): Promise<KitchenResponse> {
-    const [plates, passCheck, printers] = await Promise.all([
+    const [plates, passCheck, printers, posTrouble] = await Promise.all([
       this.plates(ctx, locationId),
       this.service.passCheck(ctx, locationId),
       this.service.printers(ctx, locationId),
+      this.service.posTrouble(ctx, locationId),
     ]);
     const judge = await this.judge(ctx, locationId, locale, plates);
     const byAge = (a: KitchenTicketResponse, b: KitchenTicketResponse) =>
@@ -61,6 +62,7 @@ export class KitchenService {
       ready: tickets.filter((t) => AT_PASS.includes(t.status)).sort(byAge),
       passCheck,
       printers,
+      posTrouble,
     };
   }
 

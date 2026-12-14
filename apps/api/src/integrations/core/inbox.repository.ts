@@ -133,6 +133,34 @@ export class InboxRepository {
   }
 
   /** The last messages of a connection, for admin to see what came in. */
+  /**
+   * The table an earlier message of the same order named. Mplus' addSessionLine may carry the
+   * session without its table; startSession or an earlier line had it.
+   */
+  async tableOf(
+    ctx: TenantContext,
+    connectionId: string,
+    externalOrderId: string,
+  ): Promise<string | null> {
+    const rows = await this.prisma.forTenant(ctx, (tx) =>
+      tx.inboundEvent.findMany({
+        where: {
+          connectionId,
+          payload: { path: ['order', 'externalOrderId'], equals: externalOrderId },
+        },
+        orderBy: { receivedAt: 'desc' },
+        take: 20,
+        select: { payload: true },
+      }),
+    );
+    for (const r of rows) {
+      const table = (r.payload as { order?: { externalTableRef?: unknown } }).order
+        ?.externalTableRef;
+      if (typeof table === 'string' && table) return table;
+    }
+    return null;
+  }
+
   recent(ctx: TenantContext, connectionId: string, take = 20) {
     return this.prisma.forTenant(ctx, (tx) =>
       tx.inboundEvent.findMany({

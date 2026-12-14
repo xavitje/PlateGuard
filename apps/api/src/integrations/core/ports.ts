@@ -3,7 +3,12 @@
  * of these for one brand. The core never asks "is this Lightspeed?", only
  * "which adapter of this location can order.read?".
  */
-import type { CanonicalMenuItem, CanonicalOrder, KitchenTicket } from '@plateguard/contracts';
+import type {
+  CanonicalMenuItem,
+  CanonicalOrder,
+  KitchenTicket,
+  PosOrderLog,
+} from '@plateguard/contracts';
 import type { TicketLine } from './ticket-document.js';
 
 export type Capability =
@@ -38,11 +43,21 @@ export interface RawRequest {
 export interface InboundEvent {
   /** External message id, or a hash of the body: duplicates are ignored. */
   idempotencyKey: string;
-  type: 'order.updated' | 'order.closed' | 'ticket.confirmed';
+  type: 'order.updated' | 'order.closed' | 'ticket.confirmed' | 'course.called';
   order?: CanonicalOrder;
   /** When the message names the order but does not carry it: fetched with getOrder. */
   externalOrderId?: string;
   ticket?: TicketConfirmed;
+  /** The till called a course for a table: that course is to be made now. */
+  course?: { externalTableRef: string; number: number };
+  /** What the waiter picked on a warning PlateGuard showed on the till, as the option's text. */
+  choice?: string;
+}
+
+/** The answer to a till that waits for one (Mplus' blocking webhooks): status, headers, body. */
+export interface WebhookReply {
+  headers: Record<string, string>;
+  body: string;
 }
 
 export interface TicketConfirmed {
@@ -94,6 +109,11 @@ export interface PosAdapter extends IntegrationAdapter {
   annotateOrder?(conn: Connection, ref: ExternalOrderRef, note: string): Promise<void>;
   /** The names of the till's buttons and modifiers, to say which ones mean an allergy. */
   listModifiers?(conn: Connection): Promise<string[]>;
+  /**
+   * The answer for a till that waits, built from how this message's orders were handled. Empty
+   * when PlateGuard was too slow or failed: the till then goes on as if all is well.
+   */
+  replyToWebhook?(conn: Connection, handled: PosOrderLog[]): WebhookReply;
 }
 
 export interface KdsAdapter extends IntegrationAdapter {

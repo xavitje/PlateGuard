@@ -3,7 +3,19 @@ import { AdapterRegistry } from './core/registry.js';
 import { ConnectionsRepository } from './core/connections.repository.js';
 import { InboxDispatcher } from './core/inbox-dispatcher.js';
 import { InboxRepository } from './core/inbox.repository.js';
-import { canVerifyWebhooks, type RawRequest } from './core/ports.js';
+import {
+  canVerifyWebhooks,
+  isPosAdapter,
+  type RawRequest,
+  type WebhookReply,
+} from './core/ports.js';
+
+/**
+ * How long a till that waits for an answer (Mplus' blocking webhook) is kept waiting before
+ * PlateGuard answers "all well" and goes on handling in the background.
+ * shortcut: Mplus does not publish its own timeout; 2.5 s is a guess, ask Mplus and set it below theirs.
+ */
+export const REPLY_BUDGET_MS = 2500;
 
 /**
  * Inbound webhook layer: verify, store raw, answer fast. Translation into domain events happens
@@ -22,7 +34,7 @@ export class HooksService {
     provider: string,
     connectionId: string,
     req: RawRequest,
-  ): Promise<{ stored: number; duplicates: number }> {
+  ): Promise<{ stored: number; duplicates: number; reply?: WebhookReply }> {
     const adapter = this.registry.get(provider);
     const record = await this.connections.findForWebhook(provider, connectionId);
     if (!adapter || !record || !record.active)
@@ -55,7 +67,16 @@ export class HooksService {
       );
       if (isNew) stored++;
     }
-    if (stored > 0) await this.dispatcher.dispatch(record.connection.id);
-    return { stored, duplicates: events.length - stored };
+    const replies = isPosAdapter(adapter) && adapter.replyToWebhook ? adapter : null;
+    if (!replies) {
+      if (stored > 0) await this.dispatcher.dispatch(record.connection.id);
+      return { stored, duplicates: events.length - stored };
+    }
+    // Fail-safe: slow, failed or a repeat, the till hears "all well" and the waiter goes on.
+    const handled =
+      stored > 0 ? await this.dispatcher.dispatch(record.connection.id, REPLY_BUDGET_MS) : null;
+    const logs = events.flatMap((e) => handled?.get(e.idempotencyKey) ?? []);
+    const reply = replies.replyToWebhook!(record.connection, logs);
+    return { stored, duplicates: events.length - stored, reply };
   }
 }

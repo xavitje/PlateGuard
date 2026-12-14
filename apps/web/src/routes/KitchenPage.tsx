@@ -210,6 +210,14 @@ export function KitchenPage() {
               aria-label={t('kitchen:title')}
               className="grid min-w-0 content-start gap-2 p-3 sm:p-5 md:border-r md:border-line"
             >
+              {data.posTrouble > 0 && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-[var(--pg-out-stop-bg)] px-3.5 py-3 text-[17px] font-semibold text-[var(--pg-out-stop)]"
+                >
+                  {t('kitchen:posTrouble')}
+                </p>
+              )}
               {data.queue.length === 0 && <p className="text-soft">{t('kitchen:empty')}</p>}
               {sample && (
                 <p className="rounded-xl bg-[#e3a83b]/15 px-3.5 py-2.5 text-[15px] shadow-[inset_0_0_0_1px_#e3a83b]">
