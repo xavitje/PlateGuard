@@ -3,6 +3,7 @@ import type {
   AlertResponse,
   KitchenTicketResponse,
   OrgLocation,
+  BarQueueItem,
   OrgLocationsResponse,
   PaymentInput,
   TillReportResponse,
@@ -107,6 +108,8 @@ export function createMemoryClient(
   const drinks: Record<string, { dishId: string; seat: number; quantity: number }[]> = {};
   const payments: Record<string, PaymentInput[]> = {};
   let receiptNo = 1;
+  // Drinks from tables still to pour, oldest first.
+  let toPour: BarQueueItem[] = [];
   // Paid bills since the last day close, and the closes, newest first.
   let paidToday: ReportBill[] = [];
   const closes: TillReportResponse[] = [];
@@ -486,12 +489,26 @@ export function createMemoryClient(
       const line = list.find((x) => x.dishId === dishId && x.seat === n);
       if (line) line.quantity++;
       else list.push({ dishId, seat: n, quantity: 1 });
+      const d = DEMO_DRINKS.find((x) => x.id === dishId)!;
+      toPour.push({
+        lineId: `line-${nextId++}`,
+        table: label,
+        seat: n,
+        name: d.name,
+        quantity: 1,
+        createdAt: new Date().toISOString(),
+      });
       return table(label);
     },
     correctBill: async (_, label, body) => {
       const line = drinks[label]?.find((x) => x.dishId === body.dishId && x.seat === body.seat);
       if (!line || line.quantity < 1) throw new ApiError(404, 'LINE_NOT_FOUND');
       line.quantity--;
+      const name = DEMO_DRINKS.find((x) => x.id === body.dishId)!.name;
+      const i = toPour.findLastIndex(
+        (x) => x.table === label && x.seat === body.seat && x.name === name,
+      );
+      if (i >= 0) toPour.splice(i, 1);
       return table(label);
     },
     pay: async (_, label, input) => {
@@ -510,6 +527,7 @@ export function createMemoryClient(
       });
       delete state[label];
       delete drinks[label];
+      toPour = toPour.filter((x) => x.table !== label);
       delete payments[label];
       const done = {
         ...after,
@@ -546,6 +564,12 @@ export function createMemoryClient(
         number: receiptNo++,
         closedAt: new Date().toISOString(),
       };
+    },
+    barQueue: async () => [...toPour],
+    pour: async (_, lineId) => {
+      if (!toPour.some((x) => x.lineId === lineId)) throw new ApiError(404, 'LINE_NOT_FOUND');
+      toPour = toPour.filter((x) => x.lineId !== lineId);
+      return [...toPour];
     },
     tillReport: async () => report(),
     closeDay: async (_, countedCashCents) => {

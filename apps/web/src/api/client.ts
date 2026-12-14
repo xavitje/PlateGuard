@@ -34,6 +34,7 @@ import type {
   SignInLocationResponse,
   Signup,
   AlertResponse,
+  BarQueueItem,
   BarSale,
   BillCorrection,
   BillResponse,
@@ -234,6 +235,10 @@ export interface ServiceClient {
   pay(location: string, label: string, body: PaymentInput): Promise<PaymentResponse>;
   /** Drinks sold at the bar, paid at once; the answer is the receipt. */
   sellAtBar(location: string, body: BarSale): Promise<BillResponse>;
+  /** Drinks rung up at tables that the bar still has to pour. */
+  barQueue(location: string): Promise<BarQueueItem[]>;
+  /** Marks a drink poured; the answer is what is left. */
+  pour(location: string, lineId: string): Promise<BarQueueItem[]>;
   /** The till since the last day close. */
   tillReport(location: string): Promise<TillReportResponse>;
   /** Closes the day with the cash counted. */
@@ -422,6 +427,8 @@ export function createHttpClient(
       call(`${tbl(l, label)}/bill/corrections`, { method: 'POST', body }),
     pay: (l, label, body) => call(`${tbl(l, label)}/bill/payments`, { method: 'POST', body }),
     sellAtBar: (l, body) => call(`${loc(l)}/bar/sales`, { method: 'POST', body }),
+    barQueue: (l) => call(`${loc(l)}/bar/queue`),
+    pour: (l, lineId) => call(`${loc(l)}/bar/queue/${lineId}/poured`, { method: 'POST' }),
     tillReport: (l) => call(`${loc(l)}/till/report`),
     closeDay: (l, countedCashCents) =>
       call(`${loc(l)}/till/close`, { method: 'POST', body: { countedCashCents } }),

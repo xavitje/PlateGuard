@@ -257,6 +257,32 @@ export function useBarSale() {
   });
 }
 
+/** Drinks from the tables for the bar; refreshes often, like the kitchen. */
+export function useBarQueue() {
+  const client = useClient();
+  const loc = useLocationId();
+  return useQuery({
+    queryKey: ['bar', loc, 'queue'],
+    queryFn: () => client.barQueue(loc!),
+    enabled: !!loc,
+    refetchInterval: 5_000,
+  });
+}
+
+export function usePour() {
+  const client = useClient();
+  const loc = useLocationId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (lineId: string) => {
+      if (!loc) throw new Error('No location');
+      return client.pour(loc, lineId);
+    },
+    onSuccess: (queue) => qc.setQueryData(['bar', loc, 'queue'], queue),
+    onError: () => void qc.invalidateQueries({ queryKey: ['bar', loc, 'queue'] }),
+  });
+}
+
 /** The till since the last day close. */
 export function useTillReport() {
   const client = useClient();

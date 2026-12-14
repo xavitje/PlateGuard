@@ -1174,3 +1174,13 @@ model TillClose {
   @@unique([locationId, seqFrom])
   @@map("till_close")
 }
+
+/// A drink from a table that the bar has poured; it leaves the bar's list. Append-only.
+model BarPour {
+  billLineId String   @id @map("bill_line_id") @db.Uuid
+  locationId String   @map("location_id") @db.Uuid
+  pouredById String   @map("poured_by_id") @db.Uuid
+  pouredAt   DateTime @default(now()) @map("poured_at")
+
+  @@map("bar_pour")
+}

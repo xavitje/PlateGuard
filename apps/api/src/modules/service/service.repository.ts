@@ -13,11 +13,13 @@ import { PrismaService } from '../../common/prisma.service.js';
 import { queueAllergyTicket } from '../print/print-queue.js';
 import {
   addLine,
+  barQueue,
   billOfVisit,
   billView,
   closeDay,
   correctLine,
   pay,
+  pour,
   sellAtBar,
   tillCloses,
   tillReport,
@@ -518,6 +520,14 @@ export class ServiceRepository {
       const r = await sellAtBar(tx, { locationId, ...sale, userId });
       return typeof r === 'string' ? r : (await billView(tx, { id: r.billId }))!;
     });
+  }
+
+  barQueue(ctx: TenantContext, locationId: string) {
+    return this.prisma.forTenant(ctx, (tx) => barQueue(tx, locationId));
+  }
+
+  pour(ctx: TenantContext, locationId: string, lineId: string, userId: string) {
+    return this.prisma.forTenant(ctx, (tx) => pour(tx, { locationId, lineId, userId }));
   }
 
   tillReport(ctx: TenantContext, locationId: string) {

@@ -143,7 +143,10 @@
     "tab": "Bar",
     "order": "This order",
     "less": "One {name} less",
-    "noDrinks": "No drinks yet. Add them in Recipes as a dish with Drink switched on, with a price."
+    "noDrinks": "No drinks yet. Add them in Recipes as a dish with Drink switched on, with a price.",
+    "fromTables": "From the tables",
+    "done": "Done",
+    "poured": "{name} for table {table} is poured"
   },
   "close": {
     "title": "Day close",

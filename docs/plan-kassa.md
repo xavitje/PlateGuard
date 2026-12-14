@@ -48,7 +48,9 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
    rekeningen worden genoemd en tellen op de dag dat ze afgerekend zijn. Afsluiten schrijft een
    CLOSE in het journaal en een vaste `till_close` (append-only, met het rapport); printen en
    CSV (puntkomma, komma-decimalen). Recht `till.close` voor manager en Kassa/bar.
-7. **Bar en keuken:** artikelen naar bar of keuken routeren; barscherm; gewone productiebonnen
-   naast de allergiebon.
+7. **Drankjes naar de bar:** wat de ober aan tafel aanslaat, verschijnt op het Bar-scherm onder
+   "Van de tafels" (tafel, stoel, drankje) tot de bar op Klaar tikt (`bar_pour`, append-only).
+   Een gecorrigeerd of afgerekend drankje verdwijnt vanzelf. Borden gaan al naar het
+   keukenscherm. Nog niet: eten dat aan de bar wordt gemaakt, en een productiebon op papier.
 8. Daarna: Auditfile Afrekensystemen-export, kassalade en lokaal printen, offline werken,
    omzetrapporten, boekhoudkoppeling, Mollie.

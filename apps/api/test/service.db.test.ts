@@ -272,6 +272,18 @@ describe.skipIf(!hasDb)('service flow', () => {
     ).rejects.toThrow();
   });
 
+  it('sends drinks from tables to the bar until they are poured', async () => {
+    // Two colas were rung up at seat 1 and one taken off: one is left to pour.
+    const queue = await service.barQueue(ctx, loc);
+    expect(queue).toMatchObject([{ table: '4', seat: 1, name: 'Cola', quantity: 1 }]);
+    expect(await service.pour(ctx, loc, queue[0]!.lineId, user)).toEqual([]);
+    // A second tap from another tablet changes nothing.
+    expect(await service.pour(ctx, loc, queue[0]!.lineId, user)).toEqual([]);
+    await expect(service.pour(ctx, loc, randomUUID(), user)).rejects.toThrow();
+    const other = { organizationId: otherOrg, locationIds: [otherLoc], userId: user };
+    await expect(service.pour(other, otherLoc, queue[0]!.lineId, user)).rejects.toThrow();
+  });
+
   it('takes part payments, closes the bill with a receipt number and frees the table', async () => {
     const before = (await service.table(ctx, loc, '4')).bill!;
     const due = before.totalCents - before.paidCents;

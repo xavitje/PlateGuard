@@ -157,6 +157,23 @@ export class ServiceController {
     return this.service.pay(ctx, locationId, label, body, user.userId);
   }
 
+  @Get('bar/queue')
+  @RequirePermission('bar.sell')
+  barQueue(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
+    return this.service.barQueue(ctx, locationId);
+  }
+
+  @Post('bar/queue/:lineId/poured')
+  @RequirePermission('bar.sell')
+  pour(
+    @Tenant() ctx: TenantContext,
+    @CurrentPrincipal() user: Principal,
+    @Param('locationId') locationId: string,
+    @Param('lineId', new ZodPipe(z.uuid())) lineId: string,
+  ) {
+    return this.service.pour(ctx, locationId, lineId, user.userId);
+  }
+
   @Get('till/report')
   @RequirePermission('till.close')
   tillReport(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
