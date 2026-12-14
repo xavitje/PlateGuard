@@ -149,7 +149,8 @@
     "delete": "Delete dish",
     "deleteConfirm": "Delete {name}?",
     "deleteExplain": "The dish leaves Recipes and the draft of every card. A card that is already published keeps it until you publish again. Earlier orders, visits and incidents still name the dish.",
-    "deleteYes": "Yes, delete"
+    "deleteYes": "Yes, delete",
+    "priceFormat": "An amount, for example 4.50"
   },
   "menu": {
     "intro": "Make cards such as breakfast, lunch and dinner. Pick each card's dishes and their order, and publish. Service and kitchen only see published cards.",
@@ -837,5 +838,10 @@
     "reset": "Restore defaults",
     "save": "Save",
     "saved": "Saved. The tables and the bar see it right away."
+  },
+  "nameSelect": {
+    "none": "None",
+    "new": "Add new…",
+    "newName": "New {label}"
   }
 }

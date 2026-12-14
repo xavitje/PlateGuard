@@ -15,7 +15,16 @@ import { PageHeader } from '../shell/TabsLayout';
 import { useAdmin, useAdminSave } from './hooks';
 import { toBase64 } from './MenuImport';
 import { DeleteDish, NameFields, useLocalNames, useNames } from './RecipesPage';
-import { button, Field, input, MasterDetail, primary, SaveError } from './ui';
+import {
+  button,
+  Field,
+  input,
+  MasterDetail,
+  NameSelect,
+  PRICE_PATTERN,
+  primary,
+  SaveError,
+} from './ui';
 
 const key = (s: string) => s.trim().toLocaleLowerCase();
 
@@ -146,24 +155,19 @@ function DrinkForm({
       </h2>
       <NameFields names={names} />
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={t('admin:dishes.category')}>
-          <input
-            className={input}
-            list="drink-categories"
-            placeholder={t('admin:drinks.categoryHint')}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          />
-          <datalist id="drink-categories">
-            {categories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Field>
+        <NameSelect
+          label={t('admin:dishes.category')}
+          placeholder={t('admin:drinks.categoryHint')}
+          options={categories}
+          value={category}
+          onChange={setCategory}
+        />
         <Field label={t('admin:dishes.price')}>
           <input
             className={input}
             inputMode="decimal"
+            pattern={PRICE_PATTERN}
+            title={t('admin:dishes.priceFormat')}
             value={price}
             onChange={(e) => setPrice(e.target.value)}
           />

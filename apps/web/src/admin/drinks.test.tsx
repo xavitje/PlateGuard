@@ -27,13 +27,21 @@ describe('Drinks admin', () => {
     fireEvent.click(await screen.findByRole('button', { name: '+ New drink' }));
     expect(screen.queryByLabelText('Course')).toBeNull();
     fireEvent.change(screen.getByLabelText(/Name in English/), { target: { value: 'Lager' } });
-    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Beer' } });
+    // A new category: picked from the list as "Add new", then typed.
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: '__new__' } });
+    fireEvent.change(screen.getByLabelText('New Category'), { target: { value: 'Beer' } });
     fireEvent.change(screen.getByLabelText(/Price/), { target: { value: '4,50' } });
     fireEvent.change(screen.getByLabelText(/VAT|Btw/), { target: { value: '21' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('button', { name: /Lager/ })).toBeTruthy();
     const saved = (await client.admin.dishes('demo')).find((d) => d.name === 'Lager');
-    expect(saved).toMatchObject({ drink: true, priceCents: 450, vatRate: 21, course: 0 });
+    expect(saved).toMatchObject({
+      drink: true,
+      category: 'Beer',
+      priceCents: 450,
+      vatRate: 21,
+      course: 0,
+    });
   });
 
   it('reads a drinks menu and adds the checked drinks once', async () => {
