@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { I18nProvider } from '../i18n';
 import { createMemoryClient } from '../api/memory-client';
 import { ServiceProvider } from '../service/ServiceProvider';
+import { DEMO_DRINKS } from '../demo';
 import { TableDetailPage } from './TableDetailPage';
 
 function renderTable(label: string, client = createMemoryClient()) {
@@ -81,13 +82,24 @@ describe('TableDetailPage', () => {
 
   it('rings up a drink on the bill and takes it off again', async () => {
     renderTable('5');
-    // Drinks are on the seat's card, after the food, without an allergy check.
+    // Drinks are on the seat's card, after the food.
     fireEvent.click(await screen.findByRole('button', { name: 'Order Beer' }));
     const bill = await screen.findByRole('region', { name: 'Bill' });
     expect(within(bill).getByText('Beer')).toBeTruthy();
     expect(within(bill).getByText('incl. 21% VAT')).toBeTruthy();
     fireEvent.click(within(bill).getByRole('button', { name: 'Take one Beer off the bill' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Bill' })).toBeNull());
+  });
+
+  it('refuses a beer for a guest with a gluten allergy, and rings up a gluten-free beer', async () => {
+    renderTable('12');
+    fireEvent.click(await screen.findByRole('tab', { name: /3/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Order Beer' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Not for this guest: Beer/);
+    fireEvent.click(screen.getByRole('button', { name: 'Order Gluten-free beer' }));
+    const bill = await screen.findByRole('region', { name: 'Bill' });
+    expect(within(bill).getByText('Gluten-free beer')).toBeTruthy();
+    expect(within(bill).queryByText('Beer')).toBeNull();
   });
 
   it('settles the bill in two equal parts, cash with change and card, and shows the receipt', async () => {
@@ -121,7 +133,8 @@ describe('TableDetailPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Tomato/ }));
     expect(await screen.findAllByRole('radiogroup')).toHaveLength(1);
     expect(await screen.findByText(/Checked against the recipes/)).toBeTruthy();
-    expect(screen.queryByText(/Check by hand: Tomato/)).toBeNull();
+    // Only drinks are checked by hand: they have no recipe to match an ingredient against.
+    expect(screen.queryAllByText(/Check by hand: Tomato/)).toHaveLength(DEMO_DRINKS.length);
     // Picked ingredients start as Severe: the kitchen still checks traces of it by hand.
     expect(screen.getAllByText(/Check for traces of Tomato by hand/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('radio', { name: /allergy/i }));

@@ -192,6 +192,9 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
         priceCents: 850,
         vatRate: 9,
         drink: false,
+        contains: [],
+        mayContain: [],
+        allergensChecked: false,
         componentIds: [soupC.id],
       })
     ).id;
@@ -311,6 +314,9 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       priceCents: null,
       vatRate: 9,
       drink: false,
+      contains: [],
+      mayContain: [],
+      allergensChecked: false,
       componentIds: [soupComponentId],
     });
     await expect(service.order(ctx, loc, '1', 2, offMenu.id, userId)).rejects.toThrow();
@@ -334,12 +340,42 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       priceCents: 300,
       vatRate: 9,
       drink: true,
+      contains: [],
+      mayContain: [],
+      allergensChecked: false,
       componentIds: [],
     });
     expect(tea).toMatchObject({ drink: true, course: 0 });
     const menu = await service.getMenu(ctx, loc, 'en');
     expect(menu.drinks.map((d) => d.name)).toContain('Tea');
     expect(menu.cards.flatMap((c) => c.dishIds)).not.toContain(tea.id);
+  });
+
+  it('a drink keeps its own allergens and label check; a dish keeps none', async () => {
+    const beer = {
+      name: 'Pils',
+      course: 0,
+      priceCents: 450,
+      vatRate: 21 as const,
+      drink: true,
+      contains: ['GLUTEN_BARLEY'],
+      mayContain: [],
+      allergensChecked: true,
+      componentIds: [],
+    };
+    const saved = (await recipes.saveDish(ctx, loc, null, beer))!;
+    expect(saved).toMatchObject({ contains: ['GLUTEN_BARLEY'], allergensChecked: true });
+    const row = await db.dish.findUniqueOrThrow({ where: { id: saved.id } });
+    // Saved again unchanged: the check keeps its time. Unticked: unchecked again.
+    await recipes.saveDish(ctx, loc, saved.id, beer);
+    expect(
+      (await db.dish.findUniqueOrThrow({ where: { id: saved.id } })).allergensCheckedAt,
+    ).toEqual(row.allergensCheckedAt);
+    expect(
+      await recipes.saveDish(ctx, loc, saved.id, { ...beer, allergensChecked: false }),
+    ).toMatchObject({ allergensChecked: false });
+    const drink = (await service.getMenu(ctx, loc, 'en')).drinks.find((d) => d.id === saved.id);
+    expect(drink).toMatchObject({ contains: ['GLUTEN_BARLEY'], checked: false });
   });
 
   it('a lunch card is published on its own; service sees both cards and orders from it', async () => {
@@ -349,6 +385,9 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       priceCents: null,
       vatRate: 9,
       drink: false,
+      contains: [],
+      mayContain: [],
+      allergensChecked: false,
       componentIds: [soupComponentId],
     });
     let cards = await recipes.createMenu(ctx, loc, {
@@ -433,6 +472,9 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
         priceCents: null,
         vatRate: 9,
         drink: false,
+        contains: [],
+        mayContain: [],
+        allergensChecked: false,
         componentIds,
       });
     const first = await part('Blondie base', []);
@@ -569,6 +611,9 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       priceCents: 500,
       vatRate: 21,
       drink: true,
+      contains: [],
+      mayContain: [],
+      allergensChecked: false,
       componentIds: [],
     });
     const menu = await service.getMenu(ctx, loc, 'en');
@@ -582,6 +627,9 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       priceCents: null,
       vatRate: 9,
       drink: false,
+      contains: [],
+      mayContain: [],
+      allergensChecked: false,
       componentIds: [soupComponentId],
     });
   });
@@ -608,6 +656,9 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
         priceCents: null,
         vatRate: 9,
         drink: false,
+        contains: [],
+        mayContain: [],
+        allergensChecked: false,
         componentIds: [],
       }),
     ).rejects.toMatchObject({ response: { code: 'DISH_NOT_FOUND' } });

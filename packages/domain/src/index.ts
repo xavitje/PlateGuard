@@ -13,3 +13,4 @@ export * from './allergy-options.js';
 export * from './ingredient-library.js';
 export * from './till.js';
 export * from './menu-days.js';
+export * from './drink.js';

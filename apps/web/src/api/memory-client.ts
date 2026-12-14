@@ -15,6 +15,7 @@ import type {
 } from '@plateguard/contracts';
 import {
   assess,
+  assessDrink,
   billTotals,
   revenueFigures,
   tillFigures,
@@ -493,8 +494,11 @@ export function createMemoryClient(
     },
     addDrink: async (_, label, n, dishId) => {
       table(label);
-      seat(label, n);
-      if (!DEMO_DRINKS.some((d) => d.id === dishId)) throw new ApiError(404, 'DISH_NOT_FOUND');
+      const s = seat(label, n);
+      const drink = DEMO_DRINKS.find((d) => d.id === dishId);
+      if (!drink) throw new ApiError(404, 'DISH_NOT_FOUND');
+      if (assessDrink(drink, s.allergies).outcome === 'DO_NOT_SERVE')
+        throw new ApiError(409, 'DRINK_NOT_SAFE');
       const list = (drinks[label] ??= []);
       const line = list.find((x) => x.dishId === dishId && x.seat === n);
       if (line) line.quantity++;

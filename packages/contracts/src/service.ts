@@ -2,6 +2,7 @@ import type {
   AlertKind,
   Assessment,
   Choice,
+  DrinkAllergens,
   GuestAllergy,
   Outcome,
   Permission,
@@ -228,6 +229,12 @@ export type MenuDish = ResolvedDish & {
   subcategory: string | null;
 };
 
+/** A drink on the till, with the allergens the owner set on it. */
+export interface MenuDrink extends DrinkAllergens {
+  category: string | null;
+  priceCents: number | null;
+}
+
 /** A published card such as "Ontbijt", "Lunch" or "Diner", with its dishes in order. */
 export interface MenuCard {
   id: string;
@@ -259,8 +266,8 @@ export interface MenuResponse {
   ingredients: SearchableIngredient[];
   /** The location's quick picks and its own additions to the allergy list. */
   allergyOptions: AllergyOptions;
-  /** Sold at the till without an allergy check. */
-  drinks: { id: string; name: string; category: string | null; priceCents: number | null }[];
+  /** The drinks card, on every card. Judged with assessDrink for a guest with allergies. */
+  drinks: MenuDrink[];
   /** How the owner groups and orders the categories; null: the defaults. */
   layout: MenuLayout | null;
 }

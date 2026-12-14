@@ -102,6 +102,9 @@ export function createMemoryAdmin(
         priceCents: null,
         vatRate: 9,
         drink: false,
+        contains: [],
+        mayContain: [],
+        allergensChecked: false,
         componentIds: d.components.map((c) => c.id),
       },
     ]),
@@ -298,6 +301,9 @@ export function createMemoryAdmin(
         priceCents: body.priceCents ?? null,
         vatRate: body.vatRate ?? 9,
         drink: body.drink ?? false,
+        contains: body.drink ? (body.contains ?? []) : [],
+        mayContain: body.drink ? (body.mayContain ?? []) : [],
+        allergensChecked: !!body.drink && !!body.allergensChecked,
         componentIds: body.componentIds,
       };
       dishRows.set(row.id, row);

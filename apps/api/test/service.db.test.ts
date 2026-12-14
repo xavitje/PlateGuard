@@ -240,7 +240,15 @@ describe.skipIf(!hasDb)('service flow', () => {
       data: { locationId: loc, name: 'Cola', kind: 'DRINK', priceCents: 350, vatRate: 9 },
     });
     expect((await service.getMenu(ctx, loc, 'en')).drinks).toEqual([
-      { id: cola.id, name: 'Cola', category: null, priceCents: 350 },
+      {
+        id: cola.id,
+        name: 'Cola',
+        category: null,
+        priceCents: 350,
+        contains: [],
+        mayContain: [],
+        checked: false,
+      },
     ]);
     const plates = await db.plateOrder.count({ where: { locationId: loc } });
     await service.addDrink(ctx, loc, '4', 1, cola.id, user);
@@ -475,5 +483,35 @@ describe.skipIf(!hasDb)('service flow', () => {
       bills: 0,
       products: [],
     });
+  });
+
+  it('refuses a beer for a coeliac guest, and takes a checked gluten-free beer', async () => {
+    const drink = (name: string, contains: string[]) =>
+      db.dish.create({
+        data: {
+          locationId: loc,
+          name,
+          kind: 'DRINK',
+          priceCents: 450,
+          vatRate: 21,
+          contains,
+          allergensCheckedAt: new Date(),
+        },
+      });
+    // A table of its own, so the bills of the tests above stay as they are.
+    const floor = await db.floor.findFirstOrThrow({ where: { locationId: loc } });
+    await db.servicePoint.create({
+      data: { locationId: loc, floorId: floor.id, label: '9', seats: 2, qrToken: `q9-${loc}` },
+    });
+    const allergies = [{ allergen: 'GLUTEN', severity: 'SEVERE' as const }];
+    await service.saveSeat(ctx, loc, '9', 1, { allergies, noAllergy: false }, user);
+    const beer = await drink('Pils', ['GLUTEN_BARLEY']);
+    const gfBeer = await drink('Glutenvrij bier', []);
+    await expect(service.addDrink(ctx, loc, '9', 1, beer.id, user)).rejects.toMatchObject({
+      response: { code: 'DRINK_NOT_SAFE' },
+    });
+    const table = await service.addDrink(ctx, loc, '9', 1, gfBeer.id, user);
+    expect(table.bill?.lines.some((l) => l.dishId === gfBeer.id && l.seat === 1)).toBe(true);
+    await service.addDrink(ctx, loc, '9', 2, beer.id, user);
   });
 });
