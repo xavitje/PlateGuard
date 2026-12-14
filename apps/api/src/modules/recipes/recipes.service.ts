@@ -146,6 +146,10 @@ export class RecipesService {
         code: 'LIBRARY_ALLERGEN_UNCONFIRMED',
         details: { allergens: unconfirmed },
       });
+    const alternatives = input.alternatives?.map((a) => a.replacementId) ?? [];
+    if (id && alternatives.includes(id))
+      throw new BadRequestException({ code: 'INGREDIENT_ALTERNATIVE_SELF' });
+    await this.requireAll(ctx, 'ingredient', alternatives);
     const absentConfirmed = input.verified
       ? input.absentConfirmed.filter((c) => expected.includes(c))
       : [];
@@ -207,6 +211,7 @@ export class RecipesService {
 
   async saveDish(ctx: TenantContext, locationId: string, id: string | null, input: DishInput) {
     await this.requireAll(ctx, 'component', input.componentIds);
+    await this.requireAll(ctx, 'ingredient', input.swapsOff ?? []);
     const saved = await this.repo.saveDish(ctx, locationId, id, input);
     if (!saved) throw new NotFoundException({ code: 'DISH_NOT_FOUND' });
     return saved;

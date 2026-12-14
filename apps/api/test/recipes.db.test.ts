@@ -615,4 +615,98 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       1,
     );
   });
+
+  it('offers an ingredient alternative in every dish with it, unless the dish turns it off', async () => {
+    const base = { synonyms: [], mayContain: [], verified: true };
+    const gf = await recipes.saveIngredient(ctx, chef, location, null, {
+      ...base,
+      name: 'Gluten-free couscous',
+      contains: [],
+      absentConfirmed: ['GLUTEN_WHEAT'],
+    });
+    const couscous = await recipes.saveIngredient(ctx, chef, location, null, {
+      ...base,
+      name: 'Couscous',
+      contains: ['GLUTEN_WHEAT'],
+      absentConfirmed: [],
+      alternatives: [{ replacementId: gf.id, suitableForSevere: false }],
+    });
+    expect(couscous.alternatives).toEqual([{ replacementId: gf.id, suitableForSevere: false }]);
+    // A save that leaves alternatives out keeps them.
+    const again = await recipes.saveIngredient(ctx, chef, location, couscous.id, {
+      ...base,
+      name: 'Couscous',
+      contains: ['GLUTEN_WHEAT'],
+      absentConfirmed: [],
+    });
+    expect(again.alternatives).toHaveLength(1);
+    await expect(
+      recipes.saveIngredient(ctx, chef, location, couscous.id, {
+        ...base,
+        name: 'Couscous',
+        contains: ['GLUTEN_WHEAT'],
+        absentConfirmed: [],
+        alternatives: [{ replacementId: couscous.id, suitableForSevere: false }],
+      }),
+    ).rejects.toMatchObject({ response: { code: 'INGREDIENT_ALTERNATIVE_SELF' } });
+
+    const salad = await recipes.saveComponent(ctx, null, {
+      name: 'Couscous salad',
+      omittable: false,
+      premixed: false,
+      suitableForSevere: false,
+      ingredientIds: [couscous.id],
+      equipmentIds: [],
+      childIds: [],
+      substitutions: [],
+    });
+    const dish = await recipes.saveDish(ctx, loc, null, {
+      name: 'Couscous salad',
+      course: 1,
+      priceCents: null,
+      vatRate: 9,
+      drink: false,
+      componentIds: [salad.id],
+    });
+    expect(dish.swapsOff).toEqual([]);
+    await recipes.setMenuItems(ctx, loc, [dish.id]);
+    await recipes.publish(ctx, loc, userId);
+    await service.saveSeat(
+      ctx,
+      loc,
+      '1',
+      2,
+      { allergies: [{ allergen: 'GLUTEN', severity: 'ALLERGY' }], noAllergy: false },
+      userId,
+    );
+    const ordered = await service.order(ctx, loc, '1', 2, dish.id, userId);
+    const plateId = ordered.bySeat.find((s) => s.seat === 2)!.orders.at(-1)!.id;
+    expect(await db.plateModification.findMany({ where: { plateId } })).toEqual([
+      expect.objectContaining({
+        componentId: salad.id,
+        action: 'SUBSTITUTE',
+        ingredientId: couscous.id,
+        substituteId: gf.id,
+      }),
+    ]);
+
+    // Turned off in this dish: the couscous stays, so the plate cannot go out.
+    await recipes.saveDish(ctx, loc, dish.id, {
+      name: 'Couscous salad',
+      course: 1,
+      priceCents: null,
+      vatRate: 9,
+      drink: false,
+      componentIds: [salad.id],
+      swapsOff: [couscous.id],
+    });
+    await recipes.publish(ctx, loc, userId);
+    const off = await service.order(ctx, loc, '1', 2, dish.id, userId, 'Checked with the chef');
+    const offId = off.bySeat.find((s) => s.seat === 2)!.orders.at(-1)!.id;
+    expect(offId).not.toBe(plateId);
+    expect(await db.plateModification.count({ where: { plateId: offId } })).toBe(0);
+    expect((await db.assessment.findUniqueOrThrow({ where: { plateId: offId } })).outcome).toBe(
+      'DO_NOT_SERVE',
+    );
+  });
 });

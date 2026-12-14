@@ -103,7 +103,7 @@
     "libraryConfirmNotAllowed": "Only a chef, manager or owner can confirm this.",
     "libraryTraces": "Also check the label for traces of: {allergens}",
     "libraryAddTraces": "Add to May contain",
-    "librarySubstitute": "Do you also have a version without {allergens}? Add it as its own ingredient and component, and set it on the component under ‘Can be replaced by’. Guests get the regular one by default; the kitchen is only offered the substitute when it passes the allergy check itself.",
+    "librarySubstitute": "Do you also have a version without {allergens}? Add it as an alternative.",
     "vagueBadge": "Unclear",
     "vagueHint": "“{name}” is a kind of food, not one ingredient. A concrete name is better, like cream cheese instead of dairy. Sure what is in it? Then you can check it yourself.",
     "vagueOverruled": "You checked “{name}” yourself. Your name and the time are recorded in the log.",
@@ -115,7 +115,16 @@
     "delete": "Delete ingredient",
     "deleteConfirm": "Delete this ingredient? This cannot be undone.",
     "deleteYes": "Yes, delete",
-    "deleteInUse": "{count, plural, one {You can delete it once no component uses it. Take it out of: {components}.} other {You can delete it once no component uses it. Take it out of these # components: {components}.}}"
+    "deleteInUse": "{count, plural, one {You can delete it once no component uses it. Take it out of: {components}.} other {You can delete it once no component uses it. Take it out of these # components: {components}.}}",
+    "alternatives": "Alternative in stock",
+    "alternativesHint": "For example gluten-free couscous. PlateGuard offers it in every dish with {name}, but only when the alternative passes the allergy check itself. Guests get the regular one by default. You can turn it off per dish.",
+    "alternativeAdd": "Add alternative",
+    "alternativeRemove": "Remove",
+    "alternativePlaceholder": "Pick an ingredient or type a new name",
+    "alternativeUnverified": "Label not checked yet: PlateGuard only offers it after the check.",
+    "alternativeOpen": "Open",
+    "alternativeSevere": "Prepared separately, without cross-contact",
+    "alternativeSevereHint": "Then it is also fine for a severe allergy."
   },
   "components": {
     "new": "New component",
@@ -130,7 +139,7 @@
     "substitutes": "Can be replaced by",
     "substituteSevere": "Safe for severe",
     "equipment": "Prepared with",
-    "substitutesHint": "For example gluten-free pasta. Guests get this component by default; a substitute is only offered when it passes the allergy check itself."
+    "substitutesHint": "For a whole part, such as a gluten-free jus. Just one product, like gluten-free couscous? Set it on the ingredient under ‘Alternative in stock’. Guests get this component by default; a substitute is only offered when it passes the allergy check itself."
   },
   "dishes": {
     "new": "New dish",
@@ -150,7 +159,10 @@
     "deleteConfirm": "Delete {name}?",
     "deleteExplain": "The dish leaves Recipes and the draft of every card. A card that is already published keeps it until you publish again. Earlier orders, visits and incidents still name the dish.",
     "deleteYes": "Yes, delete",
-    "priceFormat": "An amount, for example 4.50"
+    "priceFormat": "An amount, for example 4.50",
+    "alternatives": "Alternatives in this dish",
+    "alternativesHint": "On as soon as an ingredient has an alternative. Turn one off when it cannot be done here, for example because the couscous is already cooked in stock.",
+    "alternativeWhole": "Whole part: {from} → {to}"
   },
   "menu": {
     "intro": "Make cards such as breakfast, lunch and dinner. Pick each card's dishes and their order, and publish. Service and kitchen only see published cards.",

@@ -23,6 +23,15 @@ const ComponentZ: z.ZodType<Component> = z.lazy(() =>
     ingredients: z.array(IngredientZ),
     components: z.array(ComponentZ),
     substitutions: z.array(z.object({ replacement: ComponentZ, suitableForSevere: z.boolean() })),
+    ingredientSwaps: z
+      .array(
+        z.object({
+          ingredientId: z.string(),
+          replacement: IngredientZ,
+          suitableForSevere: z.boolean(),
+        }),
+      )
+      .optional(),
   }),
 );
 

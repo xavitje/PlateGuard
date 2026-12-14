@@ -62,7 +62,8 @@ export function kitchenChecklist(result: Assessment): ChecklistItem[] {
     items.push(
       m.action === 'SUBSTITUTE'
         ? {
-            id: `sub:${m.componentPath.join('/')}`,
+            // One line per swapped ingredient: two swaps in one component are two checks.
+            id: `sub:${m.componentPath.join('/')}${m.ingredientId ? `:${m.ingredientId}` : ''}`,
             kind: 'SUBSTITUTE',
             componentName: m.componentName,
             substituteName: m.substitute?.name ?? '',

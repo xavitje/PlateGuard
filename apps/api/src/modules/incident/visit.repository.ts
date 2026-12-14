@@ -133,7 +133,20 @@ export class VisitRepository {
       ]);
       const dishName = new Map(dishes.map((d) => [d.id, d.name]));
       const version = new Map(versions.map((m) => [m.id, m.version]));
-      const componentName = new Map(components.map((c) => [c.id, c.name]));
+      // An ingredient swap names ingredients: couscous → gluten-free couscous.
+      const swapped = await tx.ingredient.findMany({
+        where: {
+          id: {
+            in: v.plates.flatMap((p) =>
+              p.modifications.flatMap((m) =>
+                m.ingredientId ? [m.ingredientId, m.substituteId ?? m.ingredientId] : [],
+              ),
+            ),
+          },
+        },
+        select: { id: true, name: true },
+      });
+      const componentName = new Map([...components, ...swapped].map((c) => [c.id, c.name]));
       const eventsOf = (entityId: string): VisitEvent[] =>
         events
           .filter((e) => e.entityId === entityId)
@@ -174,7 +187,7 @@ export class VisitRepository {
           ),
           modifications: p.modifications.map((m) => ({
             action: m.action,
-            component: componentName.get(m.componentId) ?? m.componentId,
+            component: componentName.get(m.ingredientId ?? m.componentId) ?? m.componentId,
             substitute: m.substituteId
               ? (componentName.get(m.substituteId) ?? m.substituteId)
               : null,

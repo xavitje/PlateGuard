@@ -1,5 +1,5 @@
-import type { Component, ResolvedDish } from '@plateguard/domain';
-import type { Prisma } from '@prisma/client';
+import type { Component, Ingredient, ResolvedDish } from '@plateguard/domain';
+import type { Ingredient as IngredientRow, Prisma } from '@prisma/client';
 import type { TenantTx } from './tenant.js';
 
 /**
@@ -25,7 +25,11 @@ export async function loadDishes(
     }),
     tx.component.findMany({
       include: {
-        ingredients: { include: { ingredient: true } },
+        ingredients: {
+          include: {
+            ingredient: { include: { alternatives: { include: { replacement: true } } } },
+          },
+        },
         equipment: { include: { equipment: true } },
         children: true,
         substitutions: true,
@@ -34,6 +38,13 @@ export async function loadDishes(
     }),
   ]);
   const rows = new Map(components.map((c) => [c.id, c]));
+  const ingredient = (i: IngredientRow): Ingredient => ({
+    id: i.id,
+    name: (locale === 'nl' && i.nameNl) || i.name,
+    contains: i.contains,
+    mayContain: i.mayContain,
+    verified: i.verifiedAt !== null,
+  });
   const cache = new Map<string, Component>();
 
   const resolve = (id: string, path: Set<string>): Component | null => {
@@ -54,19 +65,22 @@ export async function loadDishes(
         name: e.equipment.name,
         allergens: e.equipment.allergens,
       })),
-      ingredients: c.ingredients.map((ci) => ({
-        id: ci.ingredient.id,
-        name: (locale === 'nl' && ci.ingredient.nameNl) || ci.ingredient.name,
-        contains: ci.ingredient.contains,
-        mayContain: ci.ingredient.mayContain,
-        verified: ci.ingredient.verifiedAt !== null,
-      })),
+      ingredients: c.ingredients.map((ci) => ingredient(ci.ingredient)),
       components: c.children.flatMap((ch) => resolve(ch.childId, next) ?? []),
       substitutions: c.substitutions.flatMap((s) => {
         const replacement = resolve(s.replacementId, next);
         return replacement ? [{ replacement, suitableForSevere: s.suitableForSevere }] : [];
       }),
     };
+    const swaps = c.ingredients.flatMap((ci) =>
+      ci.ingredient.alternatives.map((a) => ({
+        ingredientId: ci.ingredient.id,
+        replacement: ingredient(a.replacement),
+        suitableForSevere: a.suitableForSevere,
+      })),
+    );
+    // Only when there are any: the engine's input hash of older plates stays the same.
+    if (swaps.length > 0) resolved.ingredientSwaps = swaps;
     cache.set(id, resolved);
     return resolved;
   };
@@ -76,8 +90,23 @@ export async function loadDishes(
     kind: 'dish',
     id: d.id,
     name: d.translations[0]?.name ?? d.name,
-    components: d.components.flatMap((dc) => resolve(dc.componentId, new Set()) ?? []),
+    components: d.components.flatMap((dc) => {
+      const c = resolve(dc.componentId, new Set());
+      return c ? [withoutSwaps(c, new Set(d.swapsOff))] : [];
+    }),
   }));
+}
+
+/** The dish turned these ingredients' alternatives off. Copies only what changes: components are shared. */
+function withoutSwaps(c: Component, off: Set<string>): Component {
+  if (off.size === 0) return c;
+  const { ingredientSwaps, ...rest } = c;
+  const swaps = ingredientSwaps?.filter((s) => !off.has(s.ingredientId)) ?? [];
+  return {
+    ...rest,
+    ...(swaps.length > 0 ? { ingredientSwaps: swaps } : {}),
+    components: c.components.map((sub) => withoutSwaps(sub, off)),
+  };
 }
 
 /** Cards in the order of the day: by opening time (cards without one last), then as added. */
