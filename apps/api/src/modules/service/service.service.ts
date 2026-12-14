@@ -360,6 +360,14 @@ export class ServiceService {
   }
 
   /** A paid sale at the bar; the answer is its receipt. */
+  auditfile(
+    ctx: TenantContext,
+    locationId: string,
+    q: { from: string; to: string; vatNumber: string },
+  ): Promise<string> {
+    return this.service.auditfile(ctx, locationId, q);
+  }
+
   async sellAtBar(
     ctx: TenantContext,
     locationId: string,

@@ -245,6 +245,8 @@ export interface ServiceClient {
   closeDay(location: string, countedCashCents: number): Promise<TillReportResponse>;
   /** Earlier day closes, newest first. */
   tillCloses(location: string): Promise<TillReportResponse[]>;
+  /** The Auditfile Afrekensystemen (XML) of the days from..to. */
+  auditfile(location: string, q: { from: string; to: string; vatNumber: string }): Promise<Blob>;
   /** An incident at a table; the server freezes what is known about the seat and plate. */
   reportIncident(location: string, label: string, body: IncidentReport): Promise<{ id: string }>;
 }
@@ -433,6 +435,8 @@ export function createHttpClient(
     closeDay: (l, countedCashCents) =>
       call(`${loc(l)}/till/close`, { method: 'POST', body: { countedCashCents } }),
     tillCloses: (l) => call(`${loc(l)}/till/closes`),
+    auditfile: (l, q) =>
+      call(`${loc(l)}/till/auditfile?${new URLSearchParams(q).toString()}`, { blob: true }),
     reportIncident: (l, label, body) =>
       call(`${tbl(l, label)}/incidents`, { method: 'POST', body }),
   };

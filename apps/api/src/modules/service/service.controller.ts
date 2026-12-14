@@ -1,6 +1,17 @@
-import { Body, Controller, Delete, Get, Param, Put, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Put,
+  Post,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import {
   AlertsReadZ,
+  AuditfileQueryZ,
   BarSaleZ,
   BillCorrectionZ,
   DrinkAddZ,
@@ -10,6 +21,7 @@ import {
   SeatParamZ,
   SeatUpdateZ,
   type AlertsRead,
+  type AuditfileQuery,
   type BarSale,
   type BillCorrection,
   type DrinkAdd,
@@ -195,6 +207,21 @@ export class ServiceController {
   @RequirePermission('till.close')
   tillCloses(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
     return this.service.tillCloses(ctx, locationId);
+  }
+
+  /** The Auditfile Afrekensystemen (XAA 3.2) for the tax office or the accountant. */
+  @Get('till/auditfile')
+  @RequirePermission('org.export')
+  async auditfile(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Query(new ZodPipe(AuditfileQueryZ)) q: AuditfileQuery,
+  ) {
+    const xml = await this.service.auditfile(ctx, locationId, q);
+    return new StreamableFile(Buffer.from(xml), {
+      type: 'application/xml',
+      disposition: `attachment; filename="auditfile-${q.from}-${q.to}.xml"`,
+    });
   }
 
   @Post('bar/sales')

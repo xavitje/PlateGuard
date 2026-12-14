@@ -100,5 +100,7 @@ describe('BarPage', () => {
     await waitFor(() => expect(screen.queryByText(/not sent yet/)).toBeNull());
     expect(sent).toHaveLength(1);
     expect(sent[0]!.clientRef).toMatch(/^[0-9a-f-]{36}$/);
+    // The moment it was sold goes along, so the books keep it.
+    expect(sent[0]!.soldAt).toMatch(/^\d{4}-\d\d-\d\dT/);
   });
 });

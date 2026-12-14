@@ -177,5 +177,13 @@
       "net": "Excl. btw {rate}%"
     },
     "waiting": "Op dit apparaat {count, plural, one {staat nog # verkoop} other {staan nog # verkopen}} van zonder internet. Sluit de dag af als die verstuurd {count, plural, one {is} other {zijn}}."
+  },
+  "auditfile": {
+    "title": "Auditfile voor de Belastingdienst",
+    "hint": "Alle verkopen van een periode in het standaardformaat Auditfile Afrekensystemen (XAA 3.2), voor de Belastingdienst of je boekhouder.",
+    "from": "Van",
+    "to": "Tot en met",
+    "vatNumber": "Btw-nummer",
+    "download": "Auditfile downloaden"
   }
 }

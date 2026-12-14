@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 /**
  * The service flow against a migrated database: seats, orders with a stored assessment,
  * alerts only from orders, cancelling, and tenant isolation. Skipped without DATABASE_URL.
@@ -403,5 +407,54 @@ describe.skipIf(!hasDb)('service flow', () => {
     // Another restaurant sees none of it.
     const other = { organizationId: otherOrg, locationIds: [otherLoc], userId: user };
     expect(await service.tillCloses(other, otherLoc)).toEqual([]);
+  });
+
+  it('exports the auditfile: every paid bill, its lines, btw and payments, and the day close', async () => {
+    // A bar sale kept offline a minute ago keeps that moment as its sale time.
+    const soldAt = new Date(Date.now() - 60_000);
+    soldAt.setMilliseconds(0);
+    const cola = (await db.dish.findFirstOrThrow({ where: { locationId: loc, name: 'Cola' } })).id;
+    const offline = await service.sellAtBar(
+      ctx,
+      loc,
+      {
+        clientRef: '0b6f6b8e-8a7e-4f53-9c2e-2a3b4c5d6e7f',
+        soldAt: soldAt.toISOString(),
+        lines: [{ dishId: cola, quantity: 1 }],
+        payment: { method: 'CARD', amountCents: 350, tipCents: 0 },
+      },
+      user,
+    );
+    expect(offline.closedAt).toBe(soldAt.toISOString());
+
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(
+      new Date(),
+    );
+    const xml = await service.auditfile(ctx, loc, {
+      from: today,
+      to: today,
+      vatNumber: 'NL001234567B01',
+    });
+    expect(xml).toContain('<auditfile xmlns="http://www.auditfiles.nl/XAA/3.2">');
+    expect(xml).toContain('<taxRegIdent>NL001234567B01</taxRegIdent>');
+    expect(xml.match(/<cashtransaction>/g)).toHaveLength(3);
+    expect(xml).toContain('<eventType>Z</eventType>');
+    expect(xml).toContain('<paymentType>CASH</paymentType>');
+    expect(xml).toContain('<lineType>CORR</lineType>');
+    // Another restaurant's file is empty.
+    const other = { organizationId: otherOrg, locationIds: [otherLoc], userId: user };
+    const theirs = await service.auditfile(other, otherLoc, {
+      from: today,
+      to: today,
+      vatNumber: '',
+    });
+    expect(theirs).not.toContain('<cashtransaction>');
+    // Checked against the official XSD when it is at hand (XAA_XSD=path/to/XmlAuditfileAfrekensystemen3.2.xsd).
+    const xsd = process.env.XAA_XSD;
+    if (xsd) {
+      const file = join(tmpdir(), `xaa-${process.pid}.xml`);
+      writeFileSync(file, xml);
+      execFileSync('xmllint', ['--noout', '--schema', xsd, file], { stdio: 'pipe' });
+    }
   });
 });
