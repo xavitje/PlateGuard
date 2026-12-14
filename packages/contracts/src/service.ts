@@ -201,6 +201,17 @@ export interface TableResponse {
   /** Null until a waiter records something at this table. */
   visitId: string | null;
   bySeat: SeatResponse[];
+  /** What the table has ordered so far, with prices; null before the first priced order. */
+  bill: BillResponse | null;
+}
+
+/** A bill: equal lines added up, a line taken off is gone. Prices include btw. */
+export interface BillResponse {
+  id: string;
+  status: 'OPEN' | 'PAID';
+  lines: { name: string; quantity: number; unitCents: number; seat: number | null }[];
+  totalCents: number;
+  vat: { rate: number; grossCents: number; vatCents: number; netCents: number }[];
 }
 
 /** An ordered dish that needs attention. Never raised for the menu alone. */

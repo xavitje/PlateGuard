@@ -7,6 +7,7 @@ import { Upload } from '../components/icons';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { useAdmin, useAllergens } from './hooks';
 import { button, input, primary, SaveError, vague } from './ui';
+import { euro } from '../money';
 
 type File64 = MenuImportInput['files'][number];
 const key = (s: string) => s.trim().toLocaleLowerCase();
@@ -94,9 +95,6 @@ async function toBase64(file: File): Promise<File64> {
   const url = canvas.toDataURL('image/jpeg', 0.85);
   return { mediaType: 'image/jpeg', data: url.slice(url.indexOf(',') + 1) };
 }
-
-const euro = (cents: number) =>
-  (cents / 100).toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' });
 
 /** Beheer > Receptuur > Menu importeren: photo or PDF in, checked dishes out as a draft. */
 export function MenuImport({ onReview }: { onReview: () => void }) {

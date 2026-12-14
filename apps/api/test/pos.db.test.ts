@@ -173,8 +173,11 @@ describe.skipIf(!hasDb)('Square test link', () => {
       [1, 'Salad'],
       [2, 'Soup'],
     ]);
-    const seat2 = (await service.table(ctx, loc, '7')).bySeat.find((s) => s.seat === 2)!;
+    const table7 = await service.table(ctx, loc, '7');
+    const seat2 = table7.bySeat.find((s) => s.seat === 2)!;
     expect(seat2.orders[0]!.outcome).not.toBe('SAFE');
+    // The money stays in the linked POS: no bill of our own.
+    expect(table7.bill).toBeNull();
     // The test order shows in the log too, line by line.
     const { events } = await pos.events(ctx, loc);
     expect(events[0]!.order?.lines.map((l) => [l.seat, l.outcome])).toEqual([

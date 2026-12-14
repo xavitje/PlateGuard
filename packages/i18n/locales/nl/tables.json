@@ -99,5 +99,11 @@
     "askOwner": "Er zijn nog geen tafels. Vraag de eigenaar of manager om de plattegrond in te stellen.",
     "floor": "Nog geen tafels op deze verdieping.",
     "floorLink": "Tafels toevoegen"
+  },
+  "bill": {
+    "title": "Rekening",
+    "seat": "stoel {seat}",
+    "total": "Totaal",
+    "vat": "waarvan {rate}% btw"
   }
 }

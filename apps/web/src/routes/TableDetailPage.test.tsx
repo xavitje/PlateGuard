@@ -67,6 +67,18 @@ describe('TableDetailPage', () => {
     expect(await screen.findByText('Nothing ordered yet')).toBeTruthy();
   });
 
+  it('shows the bill with the total and the btw in it, and takes a removed dish off', async () => {
+    renderTable('5');
+    fireEvent.click(await screen.findByRole('button', { name: 'Order Tomato soup' }));
+    await screen.findByRole('button', { name: 'Remove Tomato soup from the order' });
+    const bill = await screen.findByRole('region', { name: 'Bill' });
+    expect(within(bill).getByText('Total')).toBeTruthy();
+    expect(within(bill).getAllByText('€ 7,50').length).toBe(2);
+    expect(within(bill).getByText('€ 0,62')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Tomato soup from the order' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Bill' })).toBeNull());
+  });
+
   it("suggests the restaurant's ingredients, synonyms included, and checks a pick against the recipes", async () => {
     renderTable('5');
     const input = await screen.findByPlaceholderText(/tomato/i);

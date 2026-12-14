@@ -113,6 +113,7 @@ export class ServiceService {
           ...(o.choices.length > 0 ? { choices: o.choices } : {}),
         })),
       })),
+      bill: t.visitId ? await this.service.bill(ctx, t.visitId) : null,
     };
   }
 
