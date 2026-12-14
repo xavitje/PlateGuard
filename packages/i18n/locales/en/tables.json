@@ -114,7 +114,8 @@
   },
   "drinks": {
     "add": "Add {name} for {price}",
-    "other": "Other"
+    "other": "Other",
+    "notSafe": "Not for this guest: {name} contains one of their allergies. Pick another drink, such as a gluten-free one."
   },
   "pay": {
     "title": "Settle",

@@ -9,6 +9,8 @@ import {
 } from '@plateguard/contracts';
 import {
   assess,
+  assessDrink,
+  drinkDish,
   normalizeLabel,
   type Assessment,
   type Choice,
@@ -54,14 +56,14 @@ interface Props {
   onOrder: (dish: MenuDish, note?: string, choices?: Choice[]) => void;
   /** Breakfast, lunch, dinner: with more than one, tabs, opening on the card that applies now. */
   cards?: MenuCard[];
-  /** The drinks card: on every card, as its own categories after the food. No allergy check. */
+  /** The drinks card: on every card, as its own categories after the food, judged like dishes. */
   drinks?: MenuResponse['drinks'];
   onDrink?: (drinkId: string) => void;
   /** How the owner groups and orders the categories (Admin › Menu › Layout). */
   layout?: MenuLayout | null;
 }
 
-/** Drinks sit after every course; a drink is shown like a dish but never judged. */
+/** Drinks sit after every course; a drink is shown and judged like a dish, but never adapted. */
 const DRINK_COURSE = 99;
 const isDrink = (d: MenuDish) => d.course === DRINK_COURSE;
 
@@ -115,19 +117,21 @@ export function DishPicker({
   const food = card ? card.dishIds.flatMap((id) => all.filter((d) => d.id === id)) : all;
   const dishes = [
     ...food,
-    // Shaped like a dish so both views list it; isDrink keeps it out of every allergy check.
+    // Shaped like a dish so both views list and judge it.
     ...drinks.map(
       (d) =>
         ({
-          id: d.id,
-          name: d.name,
-          components: [],
+          ...drinkDish(d),
           course: DRINK_COURSE,
           category: d.category,
           subcategory: null,
         }) as unknown as MenuDish,
     ),
   ];
+  // A drink is judged here: it is on no published card, so the page has no verdict for it.
+  const drinkVerdicts = new Map(drinks.map((d) => [d.id, assessDrink(d, guest)]));
+  const verdict = (id: string) => drinkVerdicts.get(id) ?? verdictOf(id);
+  const [blocked, setBlocked] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>(readMode);
   const [added, setAdded] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<{ dish: MenuDish; choices?: Choice[] } | null>(null);
@@ -151,6 +155,12 @@ export function DishPicker({
   };
   const order = (d: MenuDish, choices?: Choice[]) => {
     if (isDrink(d)) {
+      // No kitchen can adapt a drink: one with the guest's allergen is not rung up at all.
+      if (judged && verdict(d.id).outcome === 'DO_NOT_SERVE') {
+        setBlocked(d.name);
+        return;
+      }
+      setBlocked(null);
       onDrink?.(d.id);
       setAdded(d.name);
       return;
@@ -208,11 +218,16 @@ export function DishPicker({
       <p role="status" className="sr-only">
         {added ? t('tables:pick.added', { dish: added }) : ''}
       </p>
+      {blocked && (
+        <p role="alert" className="mx-1.5 mb-2 rounded-[12px] bg-red/10 p-3 text-[14px] text-red">
+          {t('tables:drinks.notSafe', { name: blocked })}
+        </p>
+      )}
       {mode === 'list' ? (
         <DishList
           dishes={dishes}
           judged={judged}
-          verdictOf={verdictOf}
+          verdictOf={verdict}
           groupOf={groupOf}
           arranged={arranged}
           onOrder={order}
@@ -223,7 +238,7 @@ export function DishPicker({
         <DishGrid
           dishes={dishes}
           judged={judged}
-          verdictOf={verdictOf}
+          verdictOf={verdict}
           groupOf={groupOf}
           arranged={arranged}
           onOrder={order}
@@ -511,7 +526,7 @@ function DishList({ dishes, judged, verdictOf, groupOf, arranged, onOrder, onAdj
           list.filter(
             (d) =>
               (!q || normalizeLabel(`${d.name} ${d.subcategory ?? ''}`).includes(q)) &&
-              (!hideStop || !judged || isDrink(d) || verdictOf(d.id).outcome !== 'DO_NOT_SERVE'),
+              (!hideStop || !judged || verdictOf(d.id).outcome !== 'DO_NOT_SERVE'),
           ),
         ] as const,
     )
@@ -568,8 +583,7 @@ function DishList({ dishes, judged, verdictOf, groupOf, arranged, onOrder, onAdj
           <div key={g}>
             <h3 className="pt-3 text-[13px] font-semibold tracking-normal text-soft">{g}</h3>
             {list.map((dish) => {
-              const judgedHere = judged && !isDrink(dish);
-              const result = judgedHere ? verdictOf(dish.id) : null;
+              const result = judged ? verdictOf(dish.id) : null;
               return (
                 <div
                   key={dish.id}
@@ -664,7 +678,7 @@ function DishGrid({
   );
 
   const dishTile = (d: MenuDish) => {
-    const result = judged && !isDrink(d) ? verdictOf(d.id) : null;
+    const result = judged ? verdictOf(d.id) : null;
     return (
       <button
         key={d.id}

@@ -518,6 +518,11 @@ model Dish {
   /// Btw percentage in the price: 9 for food and soft drinks, 21 for alcohol.
   vatRate     Int      @default(9) @map("vat_rate")
   kind        DishKind @default(MENU)
+  /// A drink's allergens, set on the drink itself: a drink has no recipe. Empty for a dish.
+  contains    String[] @default([])
+  mayContain  String[] @default([]) @map("may_contain")
+  /// When the owner checked a drink's label. Null: unchecked, UNKNOWN for an allergy guest.
+  allergensCheckedAt DateTime? @map("allergens_checked_at")
   /// Deleted from Receptuur. Kept so orders, visits and incidents still name it.
   deletedAt   DateTime? @map("deleted_at")
 

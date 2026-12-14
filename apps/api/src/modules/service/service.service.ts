@@ -21,6 +21,7 @@ import type {
 } from '@plateguard/contracts';
 import {
   assess,
+  assessDrink,
   isKnownAllergen,
   normalizeLabel,
   type Choice,
@@ -292,6 +293,12 @@ export class ServiceService {
   ): Promise<TableResponse> {
     const t = await this.requireTable(ctx, locationId, label);
     if (seat > t.seats) throw new BadRequestException({ code: 'SEAT_NOT_AT_TABLE' });
+    // A drink this guest must not have (beer for a coeliac) is refused: there is no kitchen
+    // to adapt it, so the waiter picks another drink, such as a gluten-free beer.
+    const drink = (await this.menu.drinks(ctx, locationId, 'en')).find((d) => d.id === dishId);
+    const guest = t.bySeat.find((s) => s.seat === seat)?.allergies ?? [];
+    if (drink && guest.length > 0 && assessDrink(drink, guest).outcome === 'DO_NOT_SERVE')
+      throw new ConflictException({ code: 'DRINK_NOT_SAFE' });
     if (!(await this.service.addDrink(ctx, locationId, t.id, seat, dishId, userId)))
       throw new NotFoundException({ code: 'DISH_NOT_FOUND' });
     return this.table(ctx, locationId, label);

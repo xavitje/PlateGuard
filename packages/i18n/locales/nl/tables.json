@@ -114,7 +114,8 @@
   },
   "drinks": {
     "add": "{name} toevoegen voor {price}",
-    "other": "Overig"
+    "other": "Overig",
+    "notSafe": "Niet voor deze gast: {name} bevat een van de allergieën. Kies een andere drank, bijvoorbeeld een glutenvrije."
   },
   "pay": {
     "title": "Afrekenen",
