@@ -467,7 +467,14 @@ export class ServiceRepository {
   /** Active kitchen printers of the location. */
   printers(ctx: TenantContext, locationId: string): Promise<number> {
     return this.prisma.forTenant(ctx, (tx) =>
-      tx.integrationConnection.count({ where: { locationId, kind: 'PRINTER', status: 'ACTIVE' } }),
+      tx.integrationConnection.count({
+        where: {
+          locationId,
+          kind: 'PRINTER',
+          status: 'ACTIVE',
+          capabilities: { has: 'print.ticket' },
+        },
+      }),
     );
   }
 

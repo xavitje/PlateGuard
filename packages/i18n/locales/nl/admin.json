@@ -268,8 +268,8 @@
   },
   "printers": {
     "intro": "Koppel PlateGuard aan de systemen in je restaurant: de keukenprinter en de kassa.",
-    "title": "Keukenprinter",
-    "how": "Bij elke allergiebestelling print de eigen keukenprinter een bon met de checklist, zodat de keuken zonder scherm kan werken. Werkt met Star-printers met CloudPRNT (TSP100IV, mC-Print3 en andere).",
+    "title": "Printers",
+    "how": "Bij elke allergiebestelling print de keukenprinter een bon met de checklist, zodat de keuken zonder scherm kan werken. Een bonprinter aan de kassa print bonnen voor gasten en opent de kassalade bij contant betalen. Werkt met Star-printers met CloudPRNT (TSP100IV, mC-Print3 en andere); de lade hangt aan de printer.",
     "none": "Nog geen printer. Allergiebonnen staan alleen op het keukenscherm.",
     "name": "Naam van de printer",
     "namePlaceholder": "Keuken, Grill…",
@@ -291,7 +291,10 @@
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
     "done": "Klaar",
-    "once": "Dit adres zie je maar één keer. Kwijt? Vraag een nieuw adres aan: het oude werkt dan niet meer."
+    "once": "Dit adres zie je maar één keer. Kwijt? Vraag een nieuw adres aan: het oude werkt dan niet meer.",
+    "receipt": "Bonprinter aan de kassa (bonnen en kassalade)",
+    "receiptTag": "Kassa: bonnen en lade",
+    "kitchenTag": "Keuken: allergiebonnen"
   },
   "pos": {
     "title": "Kassa",

@@ -1,9 +1,20 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Res } from '@nestjs/common';
-import { PrinterInputZ, type PrinterAddress, type PrinterInput } from '@plateguard/contracts';
+import {
+  PrinterInputZ,
+  type PrintedResponse,
+  type PrinterAddress,
+  type PrinterInput,
+} from '@plateguard/contracts';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { ZodPipe } from '../../common/zod.pipe.js';
-import { RequirePermission, Tenant, type TenantContext } from '../auth/permissions.js';
+import {
+  CurrentPrincipal,
+  RequirePermission,
+  Tenant,
+  type TenantContext,
+} from '../auth/permissions.js';
+import type { Principal } from '@plateguard/domain';
 import { PrintService } from './print.service.js';
 
 const IdPipe = new ZodPipe(z.uuid());
@@ -65,7 +76,7 @@ export class PrintController {
     @Param('locationId') locationId: string,
     @Body(new ZodPipe(PrinterInputZ)) body: PrinterInput,
   ): Promise<PrinterAddress> {
-    return this.print.add(ctx, locationId, body.name);
+    return this.print.add(ctx, locationId, body.name, body.receipt ?? false);
   }
 
   @Post('admin/printers/:printerId/key')
@@ -108,5 +119,27 @@ export class PrintController {
     @Param('plateId', IdPipe) plateId: string,
   ) {
     await this.print.reprint(ctx, locationId, plateId);
+  }
+
+  /** A paid bill's receipt on the receipt printer at the till. */
+  @Post('bills/:billId/receipt')
+  @RequirePermission('bill.pay')
+  receipt(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Param('billId', IdPipe) billId: string,
+  ): Promise<PrintedResponse> {
+    return this.print.receipt(ctx, locationId, billId);
+  }
+
+  /** Opens the cash drawer without a sale; the till journal records who did. */
+  @Post('till/drawer')
+  @RequirePermission('till.close')
+  drawer(
+    @Tenant() ctx: TenantContext,
+    @CurrentPrincipal() user: Principal,
+    @Param('locationId') locationId: string,
+  ): Promise<PrintedResponse> {
+    return this.print.drawer(ctx, locationId, user.userId);
   }
 }

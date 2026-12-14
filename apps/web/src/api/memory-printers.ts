@@ -30,6 +30,7 @@ export function createMemoryPrinters(): { printers: PrinterSummary[]; admin: Pri
         printers.push({
           id,
           name: body.name,
+          receipt: body.receipt ?? false,
           lastSeenAt: null,
           online: false,
           fault: false,

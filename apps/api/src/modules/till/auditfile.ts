@@ -47,7 +47,15 @@ export interface AuditData {
   vatNumber: string;
   location: { id: string; name: string; address: string | null };
   bills: AuditBill[];
-  closes: { seq: number; userId: string; at: Date; text: string }[];
+  /** Day closes (Z) and cash drawer openings (DRAWER), from the till journal. */
+  events: {
+    seq: number;
+    type: 'Z' | 'DRAWER';
+    userId: string;
+    billId: string | null;
+    at: Date;
+    text: string;
+  }[];
   users: Map<string, string>;
 }
 
@@ -97,6 +105,7 @@ const BASICS: [type: string, code: string, predefined: string | null, desc: stri
   ['17', 'CASH', '17001', 'Contant'],
   ['17', 'CARD', '17002', 'Pin of kaart (losse terminal)'],
   ['18', 'Z', '18008', 'Dagafsluiting (Z-rapport) met geteld kasgeld'],
+  ['18', 'DRAWER', '18003', 'Kassalade geopend (bij contante betaling of zonder verkoop)'],
 ];
 
 export function auditfileXml(d: AuditData): string {
@@ -113,7 +122,7 @@ export function auditfileXml(d: AuditData): string {
     }
     for (const p of b.payments) seen(p.createdById, p.createdAt);
   }
-  for (const c of d.closes) seen(c.userId, c.at);
+  for (const e of d.events) seen(e.userId, e.at);
   const articles = new Map<string, string>();
   for (const l of d.bills.flatMap((b) => b.lines)) if (l.dishId) articles.set(l.dishId, l.name);
 
@@ -279,13 +288,14 @@ export function auditfileXml(d: AuditData): string {
                 ['regDesc', `PlateGuard, ${d.location.name}`],
                 ['totTransAmntIn', money(total)],
                 ['totTransAmntEx', money(totalEx)],
-                ...d.closes.map((c): Node => {
+                ...d.events.map((c): Node => {
                   const at = local(c.at);
                   return [
                     'event',
                     [
                       ['eventID', c.seq],
-                      ['eventType', 'Z'],
+                      ['eventType', c.type],
+                      ['transID', c.billId && id(c.billId)],
                       ['empID', id(c.userId)],
                       ['eventDate', at.date],
                       ['eventTime', at.time],
@@ -335,7 +345,11 @@ export async function auditfileData(
       orderBy: { number: 'asc' },
     }),
     tx.tillJournal.findMany({
-      where: { locationId: q.locationId, kind: 'CLOSE', createdAt: { gte: start, lt: until } },
+      where: {
+        locationId: q.locationId,
+        kind: { in: ['CLOSE', 'DRAWER'] },
+        createdAt: { gte: start, lt: until },
+      },
       orderBy: { seq: 'asc' },
     }),
   ]);
@@ -359,13 +373,24 @@ export async function auditfileData(
     vatNumber: q.vatNumber,
     location: { id: location.id, name: location.name, address: location.address },
     bills: bills.map((b) => ({ ...b, number: b.number!, closedAt: b.closedAt! })),
-    closes: closes.map((c) => {
-      const p = c.payload as { countedCashCents?: number; expectedCashCents?: number };
+    events: closes.map((c) => {
+      const p = c.payload as {
+        countedCashCents?: number;
+        expectedCashCents?: number;
+        reason?: string;
+      };
       return {
         seq: c.seq,
+        type: c.kind === 'CLOSE' ? ('Z' as const) : ('DRAWER' as const),
         userId: c.userId,
+        billId: c.billId,
         at: c.createdAt,
-        text: `Geteld ${money(p.countedCashCents ?? 0)}, verwacht ${money(p.expectedCashCents ?? 0)}`,
+        text:
+          c.kind === 'CLOSE'
+            ? `Geteld ${money(p.countedCashCents ?? 0)}, verwacht ${money(p.expectedCashCents ?? 0)}`
+            : p.reason === 'NO_SALE'
+              ? 'Zonder verkoop'
+              : 'Contante betaling',
       };
     }),
     users: new Map(users.map((u) => [u.id, u.name])),

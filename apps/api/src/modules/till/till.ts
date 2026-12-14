@@ -1,5 +1,6 @@
 import type { Prisma, TenantTx } from '@plateguard/db';
 import { amountDue, billTotals, tillFigures } from '@plateguard/domain';
+import { openDrawer } from '../print/print-queue.js';
 import type {
   BarQueueItem,
   BillResponse,
@@ -171,7 +172,7 @@ export async function billView(
  */
 export async function pay(
   tx: TenantTx,
-  p: { billId: string; input: PaymentInput; userId: string },
+  p: { billId: string; input: PaymentInput; userId: string; drawer?: boolean },
 ): Promise<'NO_BILL' | 'TOO_MUCH' | 'PART' | 'PAID'> {
   // Two devices paying the same bill at once must not both see the old amount due.
   await tx.$executeRaw`SELECT 1 FROM bill WHERE id = ${p.billId}::uuid FOR UPDATE`;
@@ -210,6 +211,9 @@ export async function pay(
       tenderedCents: tenderedCents ?? null,
     },
   });
+  // Cash goes in the drawer: it opens on the receipt printer, if there is one.
+  if (method === 'CASH' && p.drawer !== false)
+    await openDrawer(tx, { locationId: bill.locationId, userId: p.userId, billId: bill.id });
   if (amountCents < due) return 'PART';
   const now = new Date();
   await tx.bill.update({
@@ -278,7 +282,14 @@ export async function sellAtBar(
       userId: s.userId,
     });
   }
-  const paid = await pay(tx, { billId: bill.id, input: s.payment, userId: s.userId });
+  // shortcut: a cash sale made offline does not open the drawer once it is sent (the money went
+  // in by hand meanwhile), so that opening is not on record; record it when the till has a bridge.
+  const paid = await pay(tx, {
+    billId: bill.id,
+    input: s.payment,
+    userId: s.userId,
+    drawer: !s.soldAt,
+  });
   if (paid !== 'PAID') throw new Error(`Bar sale not paid in full: ${paid}`);
   // A sale made offline keeps the moment it was made; the journal keeps when it was booked.
   const soldAt = s.soldAt ? new Date(s.soldAt) : null;

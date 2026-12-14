@@ -103,4 +103,33 @@ describe('BarPage', () => {
     // The moment it was sold goes along, so the books keep it.
     expect(sent[0]!.soldAt).toMatch(/^\d{4}-\d\d-\d\dT/);
   });
+
+  it('prints the receipt and opens the drawer on the receipt printer at the till', async () => {
+    const client = createMemoryClient();
+    const router = createMemoryRouter([{ path: '/bar', element: <BarPage /> }], {
+      initialEntries: ['/bar'],
+    });
+    render(
+      <I18nProvider locale="en">
+        <ServiceProvider client={client} signedIn>
+          <RouterProvider router={router} />
+        </ServiceProvider>
+      </I18nProvider>,
+    );
+    // No receipt printer yet: the drawer cannot open.
+    fireEvent.click(await screen.findByRole('button', { name: 'Open drawer' }));
+    expect(await screen.findByText(/^No receipt printer with a drawer/)).toBeTruthy();
+
+    await client.admin.addPrinter('loc', { name: 'Bar', receipt: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Open drawer' }));
+    expect(await screen.findByText(/^The drawer is opening/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Add Cola/ }));
+    const pay = screen.getByRole('region', { name: 'Settle' });
+    fireEvent.click(within(pay).getByRole('button', { name: /^Card / }));
+    const receipt = await screen.findByRole('region', { name: 'Receipt' });
+    fireEvent.click(within(receipt).getByRole('button', { name: 'Print' }));
+    expect(await within(receipt).findByText(/going to the receipt printer/)).toBeTruthy();
+    expect((await client.admin.printers('loc')).printers[0]!.waiting).toBe(2);
+  });
 });

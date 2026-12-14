@@ -354,7 +354,7 @@ export function createMemoryClient(
           queue: all.filter((t) => t.status === 'ASSESSED' || t.status === 'IN_KITCHEN'),
           ready: all.filter((t) => t.status === 'CHECKED' || t.status === 'PASS_CHECKED'),
           passCheck,
-          printers: printers.length,
+          printers: printers.filter((p) => !p.receipt).length,
           posTrouble: 0,
         };
       },
@@ -375,7 +375,7 @@ export function createMemoryClient(
         move(id, passCheck ? ['PASS_CHECKED'] : ['CHECKED', 'PASS_CHECKED'], 'SERVED'),
       reprint: async (_, id) => {
         ticket(id);
-        for (const p of printers) p.waiting++;
+        for (const p of printers) if (!p.receipt) p.waiting++;
       },
     },
     signInLocation: async () => ({ location: { id: LOCATION, name: 'Demo' }, hasStaff: true }),
@@ -586,6 +586,16 @@ export function createMemoryClient(
       return closed;
     },
     tillCloses: async () => [...closes],
+    printReceipt: async () => {
+      const till = printers.filter((p) => p.receipt);
+      for (const p of till) p.waiting++;
+      return { printers: till.length };
+    },
+    openDrawer: async () => {
+      const till = printers.filter((p) => p.receipt);
+      for (const p of till) p.waiting++;
+      return { printers: till.length };
+    },
     auditfile: async (_, q) =>
       new Blob([`<auditfile><startDate>${q.from}</startDate></auditfile>`], {
         type: 'application/xml',

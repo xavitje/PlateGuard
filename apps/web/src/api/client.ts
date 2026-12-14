@@ -41,6 +41,7 @@ import type {
   PaymentInput,
   PaymentResponse,
   TillReportResponse,
+  PrintedResponse,
   FloorResponse,
   MeResponse,
   Avatar,
@@ -245,6 +246,10 @@ export interface ServiceClient {
   closeDay(location: string, countedCashCents: number): Promise<TillReportResponse>;
   /** Earlier day closes, newest first. */
   tillCloses(location: string): Promise<TillReportResponse[]>;
+  /** A paid bill's receipt on the receipt printer at the till. */
+  printReceipt(location: string, billId: string): Promise<PrintedResponse>;
+  /** Opens the cash drawer without a sale. */
+  openDrawer(location: string): Promise<PrintedResponse>;
   /** The Auditfile Afrekensystemen (XML) of the days from..to. */
   auditfile(location: string, q: { from: string; to: string; vatNumber: string }): Promise<Blob>;
   /** An incident at a table; the server freezes what is known about the seat and plate. */
@@ -435,6 +440,8 @@ export function createHttpClient(
     closeDay: (l, countedCashCents) =>
       call(`${loc(l)}/till/close`, { method: 'POST', body: { countedCashCents } }),
     tillCloses: (l) => call(`${loc(l)}/till/closes`),
+    printReceipt: (l, id) => call(`${loc(l)}/bills/${id}/receipt`, { method: 'POST' }),
+    openDrawer: (l) => call(`${loc(l)}/till/drawer`, { method: 'POST' }),
     auditfile: (l, q) =>
       call(`${loc(l)}/till/auditfile?${new URLSearchParams(q).toString()}`, { blob: true }),
     reportIncident: (l, label, body) =>
