@@ -137,6 +137,10 @@ enum PrintJobKind {
   TICKET
   REPRINT
   TEST
+  /// A receipt of a paid bill, on a receipt printer.
+  RECEIPT
+  /// Opens the cash drawer attached to a receipt printer.
+  DRAWER
 }
 
 enum PrintJobStatus {
@@ -943,6 +947,7 @@ model PrintJob {
   locationId   String         @map("location_id") @db.Uuid
   connectionId String         @map("connection_id") @db.Uuid
   plateId      String?        @map("plate_id") @db.Uuid
+  billId       String?        @map("bill_id") @db.Uuid
   kind         PrintJobKind
   status       PrintJobStatus @default(PENDING)
   attempts     Int            @default(0)
@@ -953,6 +958,7 @@ model PrintJob {
 
   connection IntegrationConnection @relation(fields: [connectionId], references: [id])
   plate      PlateOrder?           @relation(fields: [plateId], references: [id], onDelete: SetNull)
+  bill       Bill?                 @relation(fields: [billId], references: [id], onDelete: SetNull)
 
   @@index([connectionId, status, createdAt])
   @@map("print_job")
@@ -1089,8 +1095,9 @@ model Bill {
   /// Set by the device for a sale made offline: sending it again finds this bill.
   clientRef   String?    @map("client_ref") @db.Uuid
 
-  lines    BillLine[]
-  payments Payment[]
+  lines     BillLine[]
+  payments  Payment[]
+  printJobs PrintJob[]
 
   @@unique([locationId, clientRef])
   @@index([locationId, status])

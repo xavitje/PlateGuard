@@ -1,6 +1,8 @@
 import type { BillResponse } from '@plateguard/contracts';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { euro } from '../money';
+import { useClient, useLocationId } from '../service/ServiceProvider';
 
 /** The receipt of a paid bill, on screen and on paper (only this prints). */
 export function Receipt({
@@ -16,6 +18,17 @@ export function Receipt({
   const { t } = useTranslation();
   const row = 'flex justify-between gap-3 tabular-nums';
   const tips = bill.payments.reduce((s, p) => s + p.tipCents, 0);
+  const client = useClient();
+  const loc = useLocationId();
+  const [sent, setSent] = useState(false);
+  // On the receipt printer at the till when there is one; otherwise the browser prints this.
+  const print = async () => {
+    if (loc && bill.number !== null) {
+      const r = await client.printReceipt(loc, bill.id).catch(() => null);
+      if (r && r.printers > 0) return setSent(true);
+    }
+    window.print();
+  };
   return (
     <section
       aria-label={t('tables:receipt.title')}
@@ -72,11 +85,16 @@ export function Receipt({
           </p>
         )}
       </div>
+      {sent && (
+        <p role="status" className="text-center text-[13px] text-soft print:hidden">
+          {t('tables:receipt.sent')}
+        </p>
+      )}
       <div className="mt-2 grid grid-cols-2 gap-2 print:hidden">
         <button
           type="button"
           className="min-h-11 rounded-[13px] bg-mist font-semibold"
-          onClick={() => window.print()}
+          onClick={() => void print()}
         >
           {t('tables:receipt.print')}
         </button>

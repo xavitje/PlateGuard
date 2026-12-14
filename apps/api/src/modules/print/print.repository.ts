@@ -4,6 +4,8 @@ import { audit } from '@plateguard/db';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { TenantContext } from '../auth/permissions.js';
+import { billView } from '../till/till.js';
+import { openDrawer, queueReceipt } from './print-queue.js';
 
 export const PROVIDER = 'star-cloudprnt';
 /** A job fetched but not reported back for this long is offered again. */
@@ -25,8 +27,9 @@ export interface Printer {
 
 export interface Job {
   id: string;
-  kind: 'TICKET' | 'REPRINT' | 'TEST';
+  kind: 'TICKET' | 'REPRINT' | 'TEST' | 'RECEIPT' | 'DRAWER';
   plateId: string | null;
+  billId: string | null;
 }
 
 /**
@@ -70,7 +73,7 @@ export class PrintRepository {
         ],
       },
       orderBy: { createdAt: 'asc' },
-      select: { id: true, kind: true, plateId: true },
+      select: { id: true, kind: true, plateId: true, billId: true },
     });
   }
 
@@ -78,7 +81,7 @@ export class PrintRepository {
     if (!UUID.test(jobId)) return null;
     return this.prisma.system().printJob.findFirst({
       where: { id: jobId, connectionId: printerId, status: { in: ['PENDING', 'SENT'] } },
-      select: { id: true, kind: true, plateId: true },
+      select: { id: true, kind: true, plateId: true, billId: true },
     });
   }
 
@@ -157,7 +160,7 @@ export class PrintRepository {
     return this.prisma.forTenant(ctx, (tx) =>
       tx.location.findUniqueOrThrow({
         where: { id: printer.locationId },
-        select: { name: true, kitchenLocale: true },
+        select: { name: true, address: true, kitchenLocale: true, defaultLocale: true },
       }),
     );
   }
@@ -189,6 +192,7 @@ export class PrintRepository {
         name: r.name ?? '',
         lastSeenAt: r.lastHealthAt?.toISOString() ?? null,
         online: !!r.lastHealthAt && Date.now() - r.lastHealthAt.getTime() < ONLINE_WITHIN_MS,
+        receipt: r.capabilities.includes('print.receipt'),
         fault: r.lastHealthOk === false,
         waiting: r._count.printJobs,
       }));
@@ -202,7 +206,12 @@ export class PrintRepository {
   }
 
   /** A new printer, with the key for its address. Only the hash of the key is stored. */
-  add(ctx: TenantContext, locationId: string, name: string): Promise<{ id: string; key: string }> {
+  add(
+    ctx: TenantContext,
+    locationId: string,
+    name: string,
+    receipt: boolean,
+  ): Promise<{ id: string; key: string }> {
     const key = randomBytes(18).toString('base64url');
     return this.prisma.forTenant(ctx, async (tx) => {
       const row = await tx.integrationConnection.create({
@@ -213,7 +222,7 @@ export class PrintRepository {
           name,
           kind: 'PRINTER',
           status: 'ACTIVE',
-          capabilities: ['print.ticket'],
+          capabilities: [receipt ? 'print.receipt' : 'print.ticket'],
           config: { keyHash: hash(key) },
         },
       });
@@ -222,7 +231,7 @@ export class PrintRepository {
         type: 'printer.added',
         entity: 'integration_connection',
         entityId: row.id,
-        payload: { name },
+        payload: { name, receipt },
       });
       return { id: row.id, key };
     });
@@ -280,7 +289,9 @@ export class PrintRepository {
           locationId,
           kind: 'PRINTER',
           status: 'ACTIVE',
-          ...(job.kind === 'TEST' ? { id: job.printerId } : {}),
+          ...(job.kind === 'TEST'
+            ? { id: job.printerId }
+            : { capabilities: { has: 'print.ticket' } }),
         },
         select: { id: true },
       });
@@ -309,6 +320,36 @@ export class PrintRepository {
           entityId: job.plateId,
         });
       return printers.length;
+    });
+  }
+
+  /** A paid bill's receipt on the receipt printers. */
+  receipt(ctx: TenantContext, locationId: string, billId: string): Promise<number> {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const bill = await tx.bill.findFirst({
+        where: { id: billId, locationId, status: 'PAID' },
+        select: { id: true },
+      });
+      if (!bill) throw new NotFoundException({ code: 'BILL_NOT_FOUND' });
+      return queueReceipt(tx, { locationId, billId });
+    });
+  }
+
+  /** Opens the drawer without a sale ("no sale"), on record in the till journal. */
+  drawer(ctx: TenantContext, locationId: string, userId: string): Promise<number> {
+    return this.prisma.forTenant(ctx, (tx) => openDrawer(tx, { locationId, userId, billId: null }));
+  }
+
+  /** A bill as its receipt, for the printer. */
+  bill(printer: Printer, billId: string) {
+    const ctx = { organizationId: printer.organizationId, locationIds: [printer.locationId] };
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const row = await tx.bill.findFirst({
+        where: { id: billId, locationId: printer.locationId },
+        select: { label: true },
+      });
+      const view = row && (await billView(tx, { id: billId }));
+      return view ? { ...view, label: row.label } : null;
     });
   }
 }

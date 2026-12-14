@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { toPlainText, toStarMarkup, wrap } from '../src/integrations/core/ticket-document.js';
+import {
+  columns,
+  toPlainText,
+  toStarMarkup,
+  wrap,
+} from '../src/integrations/core/ticket-document.js';
 
 describe('printed ticket', () => {
   it('wraps on spaces, and breaks a word longer than a line', () => {
@@ -24,5 +29,17 @@ describe('printed ticket', () => {
     expect(markup).toContain('[magnify: width 2; height 2][bold: on]ALLERGY TICKET');
     expect(markup).toContain('[bold: on]Note \\[cut] here[bold: off]');
     expect(markup.endsWith('[cut: feed; partial]')).toBe(true);
+  });
+
+  it('lines up amounts on the right and cuts a name that is too long', () => {
+    expect(columns('Beer', '€9.00', 12)).toBe('Beer   €9.00');
+    expect(columns('A very long drink', '€9.00', 12)).toBe('A very €9.00');
+  });
+
+  it('opens the drawer without feeding or cutting paper', () => {
+    expect(toStarMarkup([{ kind: 'drawer' }])).toBe('[drawer]');
+    expect(toStarMarkup([{ kind: 'text', text: 'Hi' }, { kind: 'drawer' }])).toContain(
+      '[drawer]\n[cut',
+    );
   });
 });

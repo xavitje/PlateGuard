@@ -89,7 +89,7 @@ describe.skipIf(!hasDb)('kitchen printer', () => {
   afterAll(() => prisma.onModuleDestroy());
 
   it('only answers on the address with the right key', async () => {
-    ({ id: printer, key } = await printRepo.add(ctx, loc, 'Keuken'));
+    ({ id: printer, key } = await printRepo.add(ctx, loc, 'Keuken', false));
     expect(await print.poll(printer, key, { statusCode: '200 OK' })).toEqual({ jobReady: false });
     expect(await code(print.poll(printer, 'wrong-key', {}))).toBe(404);
     expect(await code(print.poll('not-a-printer', key, {}))).toBe(404);
@@ -170,5 +170,60 @@ describe.skipIf(!hasDb)('kitchen printer', () => {
     expect(await db.printJob.count({ where: { connectionId: printer, status: 'PENDING' } })).toBe(
       0,
     );
+  });
+
+  it('a receipt printer at the till opens the drawer for cash and prints receipts, no tickets', async () => {
+    const till = await printRepo.add(ctx, loc, 'Bar', true);
+    expect((await printRepo.printers(ctx, loc))[0]).toMatchObject({ name: 'Bar', receipt: true });
+    // Allergy tickets stay in the kitchen.
+    const plate = await db.plateOrder.findFirstOrThrow({
+      where: { locationId: loc, guest: { seat: 1 } },
+    });
+    expect(await printRepo.queue(ctx, loc, { kind: 'REPRINT', plateId: plate.id })).toBe(0);
+
+    const beer = await db.dish.create({
+      data: { locationId: loc, name: 'Beer', kind: 'DRINK', priceCents: 450, vatRate: 21 },
+    });
+    const sale = await service.sellAtBar(
+      ctx,
+      loc,
+      {
+        lines: [{ dishId: beer.id, quantity: 2 }],
+        payment: { method: 'CASH', amountCents: 900, tipCents: 0, tenderedCents: 1000 },
+      },
+      user,
+    );
+    // Cash: the drawer opens, and that is on record.
+    const open = await print.poll(till.id, till.key, {});
+    const kick = await print.fetch(till.id, till.key, 'text/vnd.star.markup', open.jobToken);
+    expect(kick.body).toBe('[drawer]');
+    await print.confirm(till.id, till.key, '200 OK', open.jobToken);
+    const drawerEntries = () =>
+      db.tillJournal.findMany({
+        where: { locationId: loc, kind: 'DRAWER' },
+        orderBy: { seq: 'asc' },
+      });
+    expect((await drawerEntries()).map((e) => e.billId)).toEqual([sale.id]);
+
+    expect(await print.receipt(ctx, loc, sale.id)).toEqual({ printers: 1 });
+    const r = await print.poll(till.id, till.key, {});
+    const paper = await print.fetch(till.id, till.key, 'text/plain', r.jobToken);
+    expect(paper.body).toContain('HAVEN');
+    expect(paper.body).toMatch(/2x Beer {30}€9\.00\n/);
+    expect(paper.body).toMatch(/Received €10\.00, change +€1\.00/);
+
+    // "No sale": the drawer opens without a bill, also on record.
+    expect(await print.drawer(ctx, loc, user)).toEqual({ printers: 1 });
+    expect((await drawerEntries()).map((e) => e.payload)).toEqual([
+      { reason: 'CASH_PAYMENT' },
+      { reason: 'NO_SALE' },
+    ]);
+    await expect(print.receipt(ctx, loc, randomUUID())).rejects.toThrow();
+    // Both openings are events in the auditfile.
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(
+      new Date(),
+    );
+    const xml = await service.auditfile(ctx, loc, { from: today, to: today, vatNumber: '' });
+    expect(xml.match(/<eventType>DRAWER<\/eventType>/g)).toHaveLength(2);
   });
 });

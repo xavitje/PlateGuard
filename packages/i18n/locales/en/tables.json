@@ -137,7 +137,8 @@
     "tips": "Of which tip",
     "print": "Print",
     "done": "Done",
-    "offline": "Receipt (offline, number follows)"
+    "offline": "Receipt (offline, number follows)",
+    "sent": "The receipt is going to the receipt printer."
   },
   "bar": {
     "title": "Bar",
@@ -149,7 +150,11 @@
     "done": "Done",
     "poured": "{name} for table {table} is poured",
     "waiting": "{count, plural, one {# sale} other {# sales}} made without internet not sent yet. This happens by itself once connected.",
-    "refused": "{count, plural, one {# offline sale was} other {# offline sales were}} refused (for example a price that changed meanwhile). Ask a manager to look at it."
+    "refused": "{count, plural, one {# offline sale was} other {# offline sales were}} refused (for example a price that changed meanwhile). Ask a manager to look at it.",
+    "drawer": "Open drawer",
+    "drawer_open": "The drawer is opening. This is in the till journal.",
+    "drawer_none": "No receipt printer with a drawer connected. Add one under Admin > Integrations.",
+    "drawer_error": "The drawer did not open. Check the connection."
   },
   "close": {
     "title": "Day close",

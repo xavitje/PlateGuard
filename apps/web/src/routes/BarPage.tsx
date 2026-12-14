@@ -7,6 +7,7 @@ import { euro } from '../money';
 import {
   useBarQueue,
   useBarSale,
+  useClient,
   useLocationId,
   useMenu,
   useOutboxSync,
@@ -29,7 +30,15 @@ export function BarPage() {
   const queue = useBarQueue();
   const pour = usePour();
   useOutboxSync();
-  const waiting = useOutbox(useLocationId());
+  const loc = useLocationId();
+  const client = useClient();
+  const waiting = useOutbox(loc);
+  const [drawer, setDrawer] = useState<'open' | 'none' | 'error' | null>(null);
+  const openDrawer = async () => {
+    if (!loc) return;
+    const r = await client.openDrawer(loc).catch(() => null);
+    setDrawer(r === null ? 'error' : r.printers > 0 ? 'open' : 'none');
+  };
   const refused = waiting.filter((q) => q.error).length;
   const [cart, setCart] = useState<Record<string, number>>({});
   const [receipt, setReceipt] = useState<BillResponse | null>(null);
@@ -62,12 +71,26 @@ export function BarPage() {
     <>
       <PageTitle>{t('tables:bar.title')}</PageTitle>
       {can('till.close') && (
-        <Link
-          to="/bar/close"
-          className="mx-1.5 mb-3 inline-flex min-h-10 items-center font-medium text-brand-ink no-underline"
-        >
-          {t('tables:close.title')} ›
-        </Link>
+        <div className="mx-1.5 mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Link
+            to="/bar/close"
+            className="inline-flex min-h-10 items-center font-medium text-brand-ink no-underline"
+          >
+            {t('tables:close.title')} ›
+          </Link>
+          <button
+            type="button"
+            onClick={() => void openDrawer()}
+            className="min-h-10 font-medium text-brand-ink"
+          >
+            {t('tables:bar.drawer')}
+          </button>
+          {drawer && (
+            <span role="status" className="text-[13.5px] text-soft">
+              {t(`tables:bar.drawer_${drawer}`)}
+            </span>
+          )}
+        </div>
       )}
       {waiting.length > refused && (
         <p role="status" className="mx-1.5 mb-3 text-[14px] text-soft">

@@ -20,7 +20,8 @@ export type Capability =
   | 'order.annotate' // write a note or modifier back ("SEE ALLERGY TICKET")
   | 'kds.ticket' // put a block on the kitchen display
   | 'kds.confirm' // "ready" on the KDS reported back (enforcement)
-  | 'print.ticket'; // print the allergy ticket
+  | 'print.ticket' // print the allergy ticket
+  | 'print.receipt'; // print receipts and open the cash drawer (a printer at the till)
 
 export type AdapterKind = 'POS' | 'KDS' | 'PRINTER';
 

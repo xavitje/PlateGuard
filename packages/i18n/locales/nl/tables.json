@@ -137,7 +137,8 @@
     "tips": "Waarvan fooi",
     "print": "Afdrukken",
     "done": "Klaar",
-    "offline": "Bon (offline, nummer volgt)"
+    "offline": "Bon (offline, nummer volgt)",
+    "sent": "De bon gaat naar de bonprinter."
   },
   "bar": {
     "title": "Bar",
@@ -149,7 +150,11 @@
     "done": "Klaar",
     "poured": "{name} voor tafel {table} is ingeschonken",
     "waiting": "{count, plural, one {# verkoop} other {# verkopen}} van zonder internet nog niet verstuurd. Dat gebeurt vanzelf zodra er verbinding is.",
-    "refused": "{count, plural, one {# offline verkoop is} other {# offline verkopen zijn}} geweigerd (bijvoorbeeld een prijs die intussen veranderde). Vraag een manager dit na te kijken."
+    "refused": "{count, plural, one {# offline verkoop is} other {# offline verkopen zijn}} geweigerd (bijvoorbeeld een prijs die intussen veranderde). Vraag een manager dit na te kijken.",
+    "drawer": "Lade openen",
+    "drawer_open": "De lade gaat open. Dit staat in het kassajournaal.",
+    "drawer_none": "Geen bonprinter met lade gekoppeld. Voeg er een toe bij Beheer > Koppelingen.",
+    "drawer_error": "De lade ging niet open. Controleer de verbinding."
   },
   "close": {
     "title": "Dagafsluiting",

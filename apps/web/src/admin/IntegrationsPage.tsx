@@ -14,8 +14,11 @@ export function IntegrationsPage() {
   const { t } = useTranslation();
   const printers = useAdmin('printers').data?.printers;
   const [name, setName] = useState('');
+  const [receipt, setReceipt] = useState(false);
   const [address, setAddress] = useState<PrinterAddress | null>(null);
-  const add = useAdminSave((c, l, body: { name: string }) => c.addPrinter(l, body));
+  const add = useAdminSave((c, l, body: { name: string; receipt: boolean }) =>
+    c.addPrinter(l, body),
+  );
   return (
     <div className="grid max-w-3xl gap-5">
       <PageHeader title={t('admin:nav.integrations')} description={t('admin:printers.intro')} />
@@ -46,10 +49,11 @@ export function IntegrationsPage() {
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            add.mutate([{ name }], {
+            add.mutate([{ name, receipt }], {
               onSuccess: (a) => {
                 setAddress(a);
                 setName('');
+                setReceipt(false);
               },
             });
           }}
@@ -64,6 +68,14 @@ export function IntegrationsPage() {
               onChange={(e) => setName(e.target.value)}
             />
           </Field>
+          <label className="flex min-h-11 items-center gap-2 text-[14.5px]">
+            <input
+              type="checkbox"
+              checked={receipt}
+              onChange={(e) => setReceipt(e.target.checked)}
+            />
+            {t('admin:printers.receipt')}
+          </label>
           <button className={primary} disabled={add.isPending}>
             {t('admin:printers.add')}
           </button>
@@ -107,7 +119,13 @@ function PrinterRow({
     <li className="grid gap-2 rounded-[12px] border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-semibold">{p.name}</p>
+          <p className="font-semibold">
+            {p.name}
+            <span className="text-[13px] font-normal text-soft">
+              {' · '}
+              {t(p.receipt ? 'admin:printers.receiptTag' : 'admin:printers.kitchenTag')}
+            </span>
+          </p>
           <p className="flex items-center gap-1.5 text-[13.5px] text-soft">
             <i
               aria-hidden

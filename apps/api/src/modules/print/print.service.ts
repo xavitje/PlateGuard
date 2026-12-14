@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { PrinterAddress, PrintersResponse } from '@plateguard/contracts';
+import type { PrintedResponse, PrinterAddress, PrintersResponse } from '@plateguard/contracts';
 import { createI18n, resolveLocale, type Locale } from '@plateguard/i18n';
 import { isTicketPrinter, type TicketPrinter } from '../../integrations/core/ports.js';
 import { AdapterRegistry } from '../../integrations/core/registry.js';
@@ -8,6 +8,7 @@ import type { TenantContext } from '../auth/permissions.js';
 import { KitchenService } from '../kitchen/kitchen.service.js';
 import { PROVIDER, PrintRepository, type Job, type Printer } from './print.repository.js';
 import { KITCHEN_TIME_ZONE, ticketLines } from './ticket-lines.js';
+import { receiptLines } from './receipt-lines.js';
 
 /** The printer's poll: what CloudPRNT expects back. */
 export interface PollReply {
@@ -45,8 +46,13 @@ export class PrintService {
     return { printers: await this.repo.printers(ctx, locationId) };
   }
 
-  async add(ctx: TenantContext, locationId: string, name: string): Promise<PrinterAddress> {
-    const { id, key } = await this.repo.add(ctx, locationId, name);
+  async add(
+    ctx: TenantContext,
+    locationId: string,
+    name: string,
+    receipt: boolean,
+  ): Promise<PrinterAddress> {
+    const { id, key } = await this.repo.add(ctx, locationId, name, receipt);
     return this.address(ctx, locationId, id, key);
   }
 
@@ -66,6 +72,14 @@ export class PrintService {
 
   async reprint(ctx: TenantContext, locationId: string, plateId: string): Promise<void> {
     await this.repo.queue(ctx, locationId, { kind: 'REPRINT', plateId });
+  }
+
+  async receipt(ctx: TenantContext, locationId: string, billId: string): Promise<PrintedResponse> {
+    return { printers: await this.repo.receipt(ctx, locationId, billId) };
+  }
+
+  async drawer(ctx: TenantContext, locationId: string, userId: string): Promise<PrintedResponse> {
+    return { printers: await this.repo.drawer(ctx, locationId, userId) };
   }
 
   private async address(
@@ -120,8 +134,12 @@ export class PrintService {
   }
 
   private async lines(printer: Printer, job: Job): Promise<TicketLine[] | null> {
+    if (job.kind === 'DRAWER') return [{ kind: 'drawer' }];
     const location = await this.repo.location(printer);
-    const locale = resolveLocale(location.kitchenLocale);
+    // Receipts are for guests: the location's own language; tickets in the kitchen's.
+    const locale = resolveLocale(
+      job.kind === 'RECEIPT' ? location.defaultLocale : location.kitchenLocale,
+    );
     let tr = this.translators.get(locale);
     if (!tr) this.translators.set(locale, (tr = createI18n(locale)));
     const { t } = await tr;
@@ -138,6 +156,10 @@ export class PrintService {
           }).format(new Date()),
         },
       ];
+    if (job.kind === 'RECEIPT') {
+      const bill = job.billId && (await this.repo.bill(printer, job.billId));
+      return bill ? receiptLines(bill, location, { t: (k, v) => t(k, v ?? {}), locale }) : null;
+    }
     if (!job.plateId) return null;
     const ctx = { organizationId: printer.organizationId, locationIds: [printer.locationId] };
     const [ticket, names] = await Promise.all([

@@ -63,5 +63,10 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
    btw en betalingen, en elke dagafsluiting als Z-event. Gecontroleerd tegen het officiële XSD
    (`XAA_XSD=… pnpm test`). Een offline verkoop houdt zijn verkoopmoment (`soldAt`); de boeking
    staat als bookDate. Het btw-nummer vul je bij het downloaden in.
-10. Daarna (keuze rafi, in deze volgorde): kassalade met bonprinter, omzetrapporten. Later:
-    boekhoudkoppeling, Mollie.
+10. **Bonprinter en kassalade:** een Star CloudPRNT-printer kan bij Koppelingen als bonprinter
+    aan de kassa worden toegevoegd (capability `print.receipt`; keukenprinters houden
+    `print.ticket`, allergiebonnen gaan alleen daarheen). Bij elke contante betaling gaat de lade
+    open (`[drawer]`, job DRAWER) en dat staat in het journaal (DRAWER), ook "Lade openen" zonder
+    verkoop. Afdrukken op de bon gaat naar de bonprinter, zonder printer naar de browser. De
+    Auditfile toont elke opening als event 18003.
+11. Daarna: omzetrapporten. Later: boekhoudkoppeling, Mollie.
