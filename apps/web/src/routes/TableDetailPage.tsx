@@ -499,6 +499,7 @@ export function TableDetailPage() {
               }
               drinks={drinks}
               onDrink={(dishId) => write.mutate({ kind: 'drink', seat, dishId })}
+              layout={menu.data.layout}
             />
           </div>
           <p className="mx-1.5 mt-2 text-[12.5px] text-soft">{t('tables:menuGuidance')}</p>

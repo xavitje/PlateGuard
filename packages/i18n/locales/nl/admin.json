@@ -14,7 +14,8 @@
     "visits": "Bezoeken",
     "allergies": "Allergieën",
     "revenue": "Omzet",
-    "drinks": "Dranken"
+    "drinks": "Dranken",
+    "layout": "Indeling"
   },
   "comingSoon": "Dit onderdeel komt in een latere fase.",
   "filter": "Filteren",
@@ -807,5 +808,34 @@
     "known": "staat er al",
     "save": "{count, plural, one {# drank toevoegen} other {# dranken toevoegen}}",
     "added": "{count, plural, =0 {Niets toegevoegd: alles stond er al.} one {# drank toegevoegd.} other {# dranken toegevoegd.}}"
+  },
+  "layout": {
+    "intro": "Bepaal hoe de kaart er bij de tafels en aan de bar uitziet: maak groepen (zoals Eten, Dranken of Cocktails), geef ze een kleur en zet de categorieën in de volgorde die je personeel moet zien. Categorieën en onderverdelingen stel je in bij het gerecht of drankje zelf.",
+    "group": "Groep {n}",
+    "name": "Naam van de groep",
+    "color": "Kleur",
+    "colors": {
+      "brand": "Groen",
+      "blue": "Blauw",
+      "amber": "Geel",
+      "rose": "Rood",
+      "violet": "Paars",
+      "slate": "Grijs"
+    },
+    "groupUp": "{name} omhoog",
+    "groupDown": "{name} omlaag",
+    "up": "{name} omhoog",
+    "down": "{name} omlaag",
+    "remove": "Verwijderen",
+    "empty": "Nog geen categorieën. Verplaats er een naar deze groep.",
+    "moveTo": "Groep van {name}",
+    "pick": "Kies een groep",
+    "loose": "Niet ingedeeld",
+    "looseHint": "Deze categorieën staan nu achteraan onder “Overig”. Zet ze in een groep.",
+    "newGroup": "Nieuwe groep",
+    "add": "+ Groep",
+    "reset": "Standaard herstellen",
+    "save": "Opslaan",
+    "saved": "Opgeslagen. De tafels en de bar zien het meteen."
   }
 }

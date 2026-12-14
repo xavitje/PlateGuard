@@ -69,6 +69,7 @@ export class LocationsRepository {
         address: _a,
         photo: _p,
         allergyOptions,
+        menuLayout,
         ...settings
       } = await tx.location.findUniqueOrThrow({ where: { id: input.settingsFrom } });
       await tx.location.create({
@@ -76,6 +77,8 @@ export class LocationsRepository {
           ...settings,
           // The new location starts with the same allergy list for its waiters.
           allergyOptions: allergyOptions ?? Prisma.DbNull,
+          // And the same order screens.
+          menuLayout: menuLayout ?? Prisma.DbNull,
           id: input.id,
           slug: input.slug,
           name: input.profile.name,

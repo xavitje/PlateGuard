@@ -60,11 +60,12 @@ export class ServiceService {
   ) {}
 
   async getMenu(ctx: TenantContext, locationId: string, locale: string): Promise<MenuResponse> {
-    const [{ dishes, cards }, ingredients, allergyOptions, drinks] = await Promise.all([
+    const [{ dishes, cards }, ingredients, allergyOptions, drinks, layout] = await Promise.all([
       this.menu.current(ctx, locationId, locale),
       this.menu.ingredients(ctx, locale),
       this.menu.allergyOptions(ctx, locationId),
       this.menu.drinks(ctx, locationId, locale),
+      this.menu.layout(ctx, locationId),
     ]);
     const placement = await this.menu.placement(
       ctx,
@@ -81,6 +82,7 @@ export class ServiceService {
       ingredients,
       allergyOptions,
       drinks,
+      layout,
     };
   }
 

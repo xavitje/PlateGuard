@@ -316,6 +316,17 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
     await expect(service.order(ctx, loc, '1', 2, offMenu.id, userId)).rejects.toThrow();
   });
 
+  it('keeps the layout the owner made for the order screens, and forgets it when emptied', async () => {
+    expect((await service.getMenu(ctx, loc, 'en')).layout).toBeNull();
+    const layout = {
+      groups: [{ name: 'Drinks', color: 'amber' as const, categories: ['Wines', 'Coffee'] }],
+    };
+    await recipes.saveMenuLayout(ctx, loc, layout);
+    expect((await service.getMenu(ctx, loc, 'en')).layout).toEqual(layout);
+    await recipes.saveMenuLayout(ctx, loc, { groups: [] });
+    expect((await service.getMenu(ctx, loc, 'en')).layout).toBeNull();
+  });
+
   it('a drink has no course and is offered without any card', async () => {
     const tea = await recipes.saveDish(ctx, loc, null, {
       name: 'Tea',

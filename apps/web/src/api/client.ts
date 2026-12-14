@@ -47,6 +47,7 @@ import type {
   FloorResponse,
   MeResponse,
   Avatar,
+  MenuLayout,
   MenuResponse,
   IncidentDetail,
   IncidentFollowUp,
@@ -137,6 +138,8 @@ export interface AdminClient {
   /** The waiters' allergy list: quick picks and the restaurant's own additions. */
   allergyOptions(location: string): Promise<AllergyOptions>;
   saveAllergyOptions(location: string, body: AllergyOptions): Promise<AllergyOptions>;
+  /** The groups and order of the categories on the order screens; no groups: the defaults. */
+  saveMenuLayout(location: string, body: MenuLayout): Promise<MenuLayout | null>;
   /** The restaurant's name, address and photo. Owner only. */
   profile(location: string): Promise<LocationProfile>;
   saveProfile(location: string, body: LocationProfile): Promise<LocationProfile>;
@@ -358,6 +361,7 @@ export function createHttpClient(
       saveSettings: (l, body) => call(adm(l, 'settings'), { method: 'PUT', body }),
       allergyOptions: (l) => call(adm(l, 'allergy-options')),
       saveAllergyOptions: (l, body) => call(adm(l, 'allergy-options'), { method: 'PUT', body }),
+      saveMenuLayout: (l, body) => call(adm(l, 'menu-layout'), { method: 'PUT', body }),
       profile: (l) => call(adm(l, 'profile')),
       saveProfile: (l, body) => call(adm(l, 'profile'), { method: 'PUT', body }),
       locations: (l) => call(adm(l, 'locations')),

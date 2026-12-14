@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type {
   AllergyOptions,
+  MenuLayout,
   ComponentInput,
   DishInput,
   IngredientInput,
@@ -97,7 +98,13 @@ export class RecipesService {
     return this.repo.allergyOptions(ctx, locationId);
   }
 
+  /** No groups means no layout of the owner's own: the screens use the defaults again. */
+  saveMenuLayout(ctx: TenantContext, locationId: string, layout: MenuLayout) {
+    return this.repo.saveMenuLayout(ctx, locationId, layout.groups.length ? layout : null);
+  }
+
   /** Own options must point at an allergen the engine matches, or at none (checked by hand). */
+
   async saveAllergyOptions(ctx: TenantContext, locationId: string, input: AllergyOptions) {
     const own = input.own.map((o) => ({ ...o, name: o.name.trim() }));
     if (own.some((o) => o.allergen !== null && !isKnownAllergen(o.allergen)))

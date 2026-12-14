@@ -6,13 +6,13 @@ import { createMemoryClient } from '../api/memory-client';
 import { ServiceProvider } from '../service/ServiceProvider';
 import { TableDetailPage } from './TableDetailPage';
 
-function renderTable(label: string) {
+function renderTable(label: string, client = createMemoryClient()) {
   const router = createMemoryRouter([{ path: '/tables/:label', element: <TableDetailPage /> }], {
     initialEntries: [`/tables/${label}`],
   });
   return render(
     <I18nProvider locale="en">
-      <ServiceProvider client={createMemoryClient()} signedIn>
+      <ServiceProvider client={client} signedIn>
         <RouterProvider router={router} />
       </ServiceProvider>
     </I18nProvider>,
@@ -172,6 +172,22 @@ describe('TableDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Order Special: sea bass' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Mains' }));
     expect(screen.getByRole('button', { name: /^Meat/ })).toBeTruthy();
+    localStorage.removeItem('pg.dishPicker');
+  });
+
+  it('shows the groups the owner made, in their order, and the rest under Other', async () => {
+    const client = createMemoryClient();
+    await client.admin.saveMenuLayout('demo', {
+      groups: [{ name: 'Bar', color: 'amber', categories: ['Soft drinks', 'Beer'] }],
+    });
+    renderTable('5', client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Grid' }));
+    const tiles = screen.getAllByRole('button', { name: /^(Bar|Other|Food|Drinks)/ });
+    expect(tiles.map((b) => b.textContent?.split(/\d/)[0])).toEqual(['Bar', 'Other']);
+    fireEvent.click(screen.getByRole('button', { name: /^Bar/ }));
+    expect(
+      screen.getAllByRole('button', { name: /^(Soft drinks|Beer)/ }).map((b) => b.textContent),
+    ).toEqual([expect.stringMatching(/^Soft drinks/), expect.stringMatching(/^Beer/)]);
     localStorage.removeItem('pg.dishPicker');
   });
 });

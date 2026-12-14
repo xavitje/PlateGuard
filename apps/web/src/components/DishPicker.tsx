@@ -1,4 +1,12 @@
-import { cardAt, type MenuCard, type MenuDish, type MenuResponse } from '@plateguard/contracts';
+import {
+  arrangeCategories,
+  cardAt,
+  type LayoutGroup,
+  type MenuCard,
+  type MenuDish,
+  type MenuLayout,
+  type MenuResponse,
+} from '@plateguard/contracts';
 import {
   assess,
   normalizeLabel,
@@ -7,12 +15,14 @@ import {
   type Component,
   type GuestAllergy,
 } from '@plateguard/domain';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { AssessmentDetails } from './AssessmentDetails';
 import { ChevronLeft, Plus } from './icons';
 import { OutcomeBadge } from './OutcomeBadge';
 import { segmentItem, segmentTrack } from './segment';
+import { tileStyle } from './tileColor';
 
 type Mode = 'grid' | 'list';
 const MODE_KEY = 'pg.dishPicker';
@@ -47,11 +57,29 @@ interface Props {
   /** The drinks card: on every card, as its own categories after the food. No allergy check. */
   drinks?: MenuResponse['drinks'];
   onDrink?: (drinkId: string) => void;
+  /** How the owner groups and orders the categories (Admin › Menu › Layout). */
+  layout?: MenuLayout | null;
 }
 
 /** Drinks sit after every course; a drink is shown like a dish but never judged. */
 const DRINK_COURSE = 99;
 const isDrink = (d: MenuDish) => d.course === DRINK_COURSE;
+
+/** The category a dish is listed under: its own, else its course; a drink without one: "Other". */
+export function categoryOf(
+  t: TFunction,
+  d: { category: string | null; course: number },
+  drink: boolean,
+) {
+  return (
+    d.category ??
+    (drink
+      ? t('tables:drinks.other')
+      : d.course >= 1 && d.course <= 3
+        ? t(`tables:pick.course.${d.course}`)
+        : t('tables:pick.course.other', { course: d.course }))
+  );
+}
 
 /** The parts of a dish the waiter can leave off or swap, as set in Recipes. */
 export function adjustable(dish: MenuDish): Component[] {
@@ -77,6 +105,7 @@ export function DishPicker({
   cards = [],
   drinks = [],
   onDrink,
+  layout = null,
 }: Props) {
   const { t } = useTranslation();
   const [cardId, setCardId] = useState(
@@ -103,13 +132,19 @@ export function DishPicker({
   const [added, setAdded] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<{ dish: MenuDish; choices?: Choice[] } | null>(null);
   const [adjusting, setAdjusting] = useState<MenuDish | null>(null);
-  const groupOf = (d: MenuDish) =>
-    d.category ??
-    (isDrink(d)
-      ? t('tables:drinks.other')
-      : d.course >= 1 && d.course <= 3
-        ? t(`tables:pick.course.${d.course}`)
-        : t('tables:pick.course.other', { course: d.course }));
+  const groupOf = (d: MenuDish) => categoryOf(t, d, isDrink(d));
+  // Food in course order, then drinks; the owner's layout reorders and regroups them.
+  const arranged = arrangeCategories(
+    layout,
+    [...dishes]
+      .sort((a, b) => a.course - b.course)
+      .map((d) => ({ name: groupOf(d), drink: isDrink(d) })),
+    {
+      food: t('tables:pick.food'),
+      drinks: t('tables:pick.drinks'),
+      other: t('tables:pick.otherGroup'),
+    },
+  );
   const place = (d: MenuDish, note?: string, choices?: Choice[]) => {
     onOrder(d, note, choices?.length ? choices : undefined);
     setAdded(d.name);
@@ -179,6 +214,7 @@ export function DishPicker({
           judged={judged}
           verdictOf={verdictOf}
           groupOf={groupOf}
+          arranged={arranged}
           onOrder={order}
           // Only for a guest with allergies: the change goes to the kitchen on the allergy ticket.
           onAdjust={judged ? setAdjusting : undefined}
@@ -189,6 +225,7 @@ export function DishPicker({
           judged={judged}
           verdictOf={verdictOf}
           groupOf={groupOf}
+          arranged={arranged}
           onOrder={order}
           added={added}
         />
@@ -443,28 +480,27 @@ function AdjustDish({
   );
 }
 
-type Inner = Omit<Props, 'title' | 'guest' | 'onOrder'> & {
+type Inner = Omit<Props, 'title' | 'guest' | 'onOrder' | 'layout'> & {
   groupOf: (d: MenuDish) => string;
+  arranged: LayoutGroup[];
   onOrder: (dish: MenuDish) => void;
   onAdjust?: (dish: MenuDish) => void;
 };
 
-/** Groups in menu order: by course first, then as the dishes come. */
-function groups(dishes: MenuDish[], groupOf: (d: MenuDish) => string) {
-  const map = new Map<string, MenuDish[]>();
-  for (const d of [...dishes].sort((a, b) => a.course - b.course)) {
-    const g = groupOf(d);
-    map.set(g, [...(map.get(g) ?? []), d]);
-  }
-  return [...map.entries()];
+/** The dishes per category, in the order of the arranged groups. */
+function groups(dishes: MenuDish[], groupOf: (d: MenuDish) => string, arranged: LayoutGroup[]) {
+  return arranged
+    .flatMap((g) => g.categories)
+    .map((c) => [c, dishes.filter((d) => groupOf(d) === c)] as const)
+    .filter(([, list]) => list.length > 0);
 }
 
-function DishList({ dishes, judged, verdictOf, groupOf, onOrder, onAdjust }: Inner) {
+function DishList({ dishes, judged, verdictOf, groupOf, arranged, onOrder, onAdjust }: Inner) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<string | null>(null);
   const [hideStop, setHideStop] = useState(false);
-  const all = useMemo(() => groups(dishes, groupOf), [dishes, groupOf]);
+  const all = groups(dishes, groupOf, arranged);
   const q = normalizeLabel(query);
   const shown = all
     .filter(([g]) => !group || g === group)
@@ -592,19 +628,18 @@ function DishGrid({
   judged,
   verdictOf,
   groupOf,
+  arranged,
   onOrder,
   added,
 }: Inner & { added: string | null }) {
   const { t } = useTranslation();
   const [path, setPath] = useState<[string?, string?]>([]);
-  // With food and drinks, the grid opens on two tiles: Food and Drinks, then their categories.
-  const both = dishes.some(isDrink) && dishes.some((d) => !isDrink(d));
-  const [section, setSection] = useState<'food' | 'drinks' | null>(null);
-  const shown =
-    both && section ? dishes.filter((d) => isDrink(d) === (section === 'drinks')) : dishes;
-  const all = useMemo(() => groups(shown, groupOf), [shown, groupOf]);
+  // With more than one group (Food, Drinks, or the owner's own), the grid opens on the groups.
+  const [sectionName, setSection] = useState<string | null>(null);
+  const top = arranged.length > 1;
+  const section = top ? arranged.find((g) => g.name === sectionName) : arranged[0];
+  const all = groups(dishes, groupOf, section ? [section] : []);
   const [group, sub] = path;
-  const sectionName = section ? t(`tables:pick.${section}`) : null;
   const inGroup = all.find(([g]) => g === group)?.[1] ?? [];
   const subs = [...new Set(inGroup.flatMap((d) => (d.subcategory ? [d.subcategory] : [])))];
   const tile =
@@ -612,22 +647,18 @@ function DishGrid({
 
   const crumbs = (
     <nav aria-label={t('tables:pick.path')} className="mb-2 flex flex-wrap items-center gap-1">
-      {(group || section) && (
+      {(group || (top && section)) && (
         <button
           type="button"
           onClick={() => (group ? setPath(sub ? [group] : []) : setSection(null))}
           className="inline-flex min-h-9 items-center gap-0.5 pr-2 text-[14px] font-semibold text-brand-ink"
         >
           <ChevronLeft width={18} height={18} />
-          {sub
-            ? group
-            : group
-              ? (sectionName ?? t('tables:pick.categories'))
-              : t('tables:pick.categories')}
+          {sub ? group : group && top && section ? section.name : t('tables:pick.categories')}
         </button>
       )}
       <span className="text-[14px] font-semibold">
-        {sub ?? group ?? sectionName ?? t('tables:pick.categories')}
+        {sub ?? group ?? (top && section?.name) ?? t('tables:pick.categories')}
       </span>
     </nav>
   );
@@ -649,39 +680,46 @@ function DishGrid({
   };
   const folder = (
     name: string,
-    count: number,
+    list: MenuDish[],
     onClick: () => void,
-    drink = section === 'drinks',
+    color = section?.color ?? 'brand',
   ) => (
     <button
       key={name}
       type="button"
       onClick={onClick}
-      className={`${tile} border-transparent bg-brand-soft`}
+      style={tileStyle(color)}
+      className={`${tile} border-transparent`}
     >
       <b className="text-[16px] leading-snug font-semibold text-brand-ink">{name}</b>
       <span className="text-[12.5px] text-soft">
-        {t(drink ? 'tables:pick.drinkCount' : 'tables:pick.dishCount', { count })}
+        {t(list.every(isDrink) ? 'tables:pick.drinkCount' : 'tables:pick.dishCount', {
+          count: list.length,
+        })}
       </span>
     </button>
   );
 
   let body;
-  if (both && !section) {
-    body = (['food', 'drinks'] as const).map((k) =>
+  if (!section) {
+    body = arranged.map((g) =>
       folder(
-        t(`tables:pick.${k}`),
-        dishes.filter((d) => isDrink(d) === (k === 'drinks')).length,
-        () => setSection(k),
-        k === 'drinks',
+        g.name,
+        groups(dishes, groupOf, [g]).flatMap(([, list]) => list),
+        () => setSection(g.name),
+        g.color,
       ),
     );
   } else if (!group) {
-    body = all.map(([g, list]) => folder(g, list.length, () => setPath([g]), list.every(isDrink)));
+    body = all.map(([g, list]) => folder(g, list, () => setPath([g])));
   } else if (!sub && subs.length > 0) {
     body = [
       ...subs.map((s) =>
-        folder(s, inGroup.filter((d) => d.subcategory === s).length, () => setPath([group, s])),
+        folder(
+          s,
+          inGroup.filter((d) => d.subcategory === s),
+          () => setPath([group, s]),
+        ),
       ),
       ...inGroup.filter((d) => !d.subcategory).map(dishTile),
     ];

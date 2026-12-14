@@ -21,6 +21,7 @@ export const ADMIN_SECTIONS: AdminSectionDef[] = [
   { slug: 'recipes', key: 'admin:nav.recipes', group: 'menu', permission: 'menu.edit' },
   { slug: 'menus', key: 'admin:nav.menus', group: 'menu', permission: 'menu.edit' },
   { slug: 'drinks', key: 'admin:nav.drinks', group: 'menu', permission: 'menu.edit' },
+  { slug: 'layout', key: 'admin:nav.layout', group: 'menu', permission: 'menu.edit' },
   { slug: 'allergies', key: 'admin:nav.allergies', group: 'menu', permission: 'menu.edit' },
   {
     slug: 'restaurant',

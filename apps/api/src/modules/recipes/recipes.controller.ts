@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   AllergyOptionsZ,
+  MenuLayoutZ,
   ComponentInputZ,
   DishInputZ,
   EquipmentInputZ,
@@ -20,6 +21,7 @@ import {
   MenuCardInputZ,
   MenuItemsZ,
   type AllergyOptions,
+  type MenuLayout,
   type ComponentInput,
   type DishInput,
   type EquipmentInput,
@@ -246,6 +248,16 @@ export class RecipesController {
     @Query('menuId', OptionalIdPipe) menuId?: string,
   ) {
     return this.recipes.setMenuItems(ctx, locationId, body.dishIds, menuId);
+  }
+
+  /** How the order screens group and order the categories; no groups: the defaults again. */
+  @Put('menu-layout')
+  saveMenuLayout(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Body(new ZodPipe(MenuLayoutZ)) body: MenuLayout,
+  ) {
+    return this.recipes.saveMenuLayout(ctx, locationId, body);
   }
 
   /** Reads dishes from photos or a PDF of a menu. Saves nothing: the owner checks and imports. */

@@ -10,12 +10,12 @@ import type {
   IngredientResponse,
   MenuCardInput,
 } from '@plateguard/contracts';
-import { readAllergyOptions, type AllergyOptions } from '@plateguard/contracts';
+import { readAllergyOptions, type AllergyOptions, type MenuLayout } from '@plateguard/contracts';
 import {
   audit,
   loadDishes,
   MENU_ORDER,
-  type Prisma,
+  Prisma,
   type TenantContext,
   type TenantTx,
 } from '@plateguard/db';
@@ -76,6 +76,16 @@ export class RecipesRepository {
         ).allergyOptions,
       ),
     );
+  }
+
+  async saveMenuLayout(ctx: TenantContext, locationId: string, layout: MenuLayout | null) {
+    await this.tx(ctx, (tx) =>
+      tx.location.update({
+        where: { id: locationId },
+        data: { menuLayout: layout ?? Prisma.DbNull },
+      }),
+    );
+    return layout;
   }
 
   saveAllergyOptions(

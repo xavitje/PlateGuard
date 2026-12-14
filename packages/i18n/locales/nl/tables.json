@@ -56,7 +56,8 @@
     "cards": "Kaart",
     "food": "Eten",
     "drinks": "Dranken",
-    "drinkCount": "{count, plural, one {# drankje} other {# drankjes}}"
+    "drinkCount": "{count, plural, one {# drankje} other {# drankjes}}",
+    "otherGroup": "Overig"
   },
   "confirmStop": {
     "title": "{dish} toch bestellen?",

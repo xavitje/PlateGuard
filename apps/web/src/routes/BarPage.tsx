@@ -149,7 +149,9 @@ export function BarPage() {
       {menu.data && drinks.length === 0 && (
         <p className="mx-1.5 text-sm text-soft">{t('tables:bar.noDrinks')}</p>
       )}
-      {drinks.length > 0 && <DrinkMenu drinks={drinks} onAdd={(d) => add(d.id, 1)} />}
+      {drinks.length > 0 && (
+        <DrinkMenu drinks={drinks} layout={menu.data?.layout} onAdd={(d) => add(d.id, 1)} />
+      )}
       {lines.length > 0 && (
         <>
           <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">

@@ -205,6 +205,8 @@ model Location {
   /// The waiters' allergy list: quick picks and the restaurant's own additions (AllergyOptionsZ).
   /// Null means the app's defaults.
   allergyOptions Json?        @map("allergy_options")
+  /// How the order screens group and order the categories (MenuLayoutZ). Null means the defaults.
+  menuLayout     Json?        @map("menu_layout")
   createdAt      DateTime     @default(now()) @map("created_at")
 
   organization  Organization     @relation(fields: [organizationId], references: [id])
