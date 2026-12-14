@@ -149,7 +149,8 @@
     "delete": "Gerecht verwijderen",
     "deleteConfirm": "{name} verwijderen?",
     "deleteExplain": "Het gerecht verdwijnt uit Receptuur en uit het concept van elke kaart. Een kaart die al gepubliceerd is, houdt het tot je opnieuw publiceert. Eerdere bestellingen, bezoeken en incidenten blijven het gerecht noemen.",
-    "deleteYes": "Ja, verwijderen"
+    "deleteYes": "Ja, verwijderen",
+    "priceFormat": "Een bedrag, bijvoorbeeld 4,50"
   },
   "menu": {
     "intro": "Maak kaarten zoals ontbijt, lunch en diner. Kies per kaart de gerechten en hun volgorde, en publiceer. Bediening en keuken zien alleen gepubliceerde kaarten.",
@@ -837,5 +838,10 @@
     "reset": "Standaard herstellen",
     "save": "Opslaan",
     "saved": "Opgeslagen. De tafels en de bar zien het meteen."
+  },
+  "nameSelect": {
+    "none": "Geen",
+    "new": "Nieuwe toevoegen…",
+    "newName": "Nieuwe {label}"
   }
 }

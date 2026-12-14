@@ -19,6 +19,8 @@ import {
   Field,
   input,
   MasterDetail,
+  NameSelect,
+  PRICE_PATTERN,
   primary,
   SaveError,
   mix,
@@ -664,7 +666,9 @@ function DishForm({
   const [subcategory, setSubcategory] = useState(row?.subcategory ?? '');
   // Earlier choices, so the same category is not typed two ways.
   const known = useAdmin('dishes').data ?? [];
-  const categories = [...new Set(known.flatMap((d) => (d.category ? [d.category] : [])))];
+  const categories = [
+    ...new Set(known.flatMap((d) => (!d.drink && d.category ? [d.category] : []))),
+  ];
   const subcategories = [
     ...new Set(
       known.flatMap((d) => (d.category === category && d.subcategory ? [d.subcategory] : [])),
@@ -724,39 +728,29 @@ function DishForm({
             onChange={(e) => setCourse(Number(e.target.value))}
           />
         </Field>
-        <Field label={t('admin:dishes.category')}>
-          <input
-            className={input}
-            list="dish-categories"
-            placeholder={t('admin:dishes.categoryHint')}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          />
-          <datalist id="dish-categories">
-            {categories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Field>
-        <Field label={t('admin:dishes.subcategory')}>
-          <input
-            className={input}
-            list="dish-subcategories"
-            placeholder={t('admin:dishes.subcategoryHint')}
-            disabled={!category.trim()}
-            value={subcategory}
-            onChange={(e) => setSubcategory(e.target.value)}
-          />
-          <datalist id="dish-subcategories">
-            {subcategories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Field>
+        <NameSelect
+          label={t('admin:dishes.category')}
+          placeholder={t('admin:dishes.categoryHint')}
+          options={categories}
+          value={category}
+          onChange={setCategory}
+        />
+        <NameSelect
+          // A new category starts without subcategories.
+          key={category}
+          label={t('admin:dishes.subcategory')}
+          placeholder={t('admin:dishes.subcategoryHint')}
+          disabled={!category.trim()}
+          options={subcategories}
+          value={subcategory}
+          onChange={setSubcategory}
+        />
         <Field label={t('admin:dishes.price')}>
           <input
             className={input}
             inputMode="decimal"
+            pattern={PRICE_PATTERN}
+            title={t('admin:dishes.priceFormat')}
             value={price}
             onChange={(e) => setPrice(e.target.value)}
           />

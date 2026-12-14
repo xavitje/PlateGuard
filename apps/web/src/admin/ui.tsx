@@ -341,3 +341,67 @@ export function SaveError({ error }: { error: unknown }) {
     </p>
   );
 }
+
+/** A price in euros as typed: 4,50 or 4.50. The browser refuses anything else before saving. */
+export const PRICE_PATTERN = '\\d+([.,]\\d{1,2})?';
+
+/** The select's value for "New...": no real name can be this. */
+const NEW = '__new__';
+
+/**
+ * Pick one of the names already used (a category, a subcategory), or add a new one. A select, so
+ * the same category is never typed two ways; "New..." opens a field for the new name.
+ */
+export function NameSelect({
+  label,
+  value,
+  options,
+  onChange,
+  placeholder,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  options: string[];
+  onChange: (v: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [adding, setAdding] = useState(() => !!value && !options.includes(value));
+  return (
+    <div className="grid content-start gap-1.5">
+      <Field label={label}>
+        <select
+          className={input}
+          disabled={disabled}
+          value={adding ? NEW : value}
+          onChange={(e) => {
+            const v = e.target.value;
+            setAdding(v === NEW);
+            onChange(v === NEW ? '' : v);
+          }}
+        >
+          <option value="">{t('admin:nameSelect.none')}</option>
+          {options.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+          <option value={NEW}>{t('admin:nameSelect.new')}</option>
+        </select>
+      </Field>
+      {adding && (
+        <input
+          className={input}
+          autoFocus
+          aria-label={t('admin:nameSelect.newName', { label })}
+          placeholder={placeholder}
+          maxLength={120}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </div>
+  );
+}
