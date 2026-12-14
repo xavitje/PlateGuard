@@ -74,8 +74,13 @@ export const PaymentInputZ = z
   );
 export type PaymentInput = z.infer<typeof PaymentInputZ>;
 
-/** POST /locations/:id/bar/sales: drinks sold at the bar, paid at once for the exact total. */
+/**
+ * POST /locations/:id/bar/sales: drinks sold at the bar, paid at once for the exact total.
+ * clientRef: the device's own id for the sale, so a sale sent again after being offline is
+ * booked once.
+ */
 export const BarSaleZ = z.strictObject({
+  clientRef: z.uuid().optional(),
   lines: z
     .array(z.strictObject({ dishId: IdZ, quantity: z.number().int().min(1).max(99) }))
     .min(1)

@@ -52,5 +52,11 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
    "Van de tafels" (tafel, stoel, drankje) tot de bar op Klaar tikt (`bar_pour`, append-only).
    Een gecorrigeerd of afgerekend drankje verdwijnt vanzelf. Borden gaan al naar het
    keukenscherm. Nog niet: eten dat aan de bar wordt gemaakt, en een productiebon op papier.
-8. Daarna: Auditfile Afrekensystemen-export, kassalade en lokaal printen, offline werken,
-   omzetrapporten, boekhoudkoppeling, Mollie.
+8. **Offline werken:** zonder internet verkoopt de bar door. De verkoop blijft op het apparaat
+   (`pg.outbox`) met een eigen id (`bill.client_ref`) en gaat mee zodra er verbinding is; de
+   server boekt hem één keer. De bon zegt "offline, nummer volgt". Kaart en profiel blijven op
+   het apparaat, zodat de app offline opent. Bestellingen naar de keuken en afrekenen aan tafel
+   blijven online, zodat geen allergiecheck wordt overgeslagen. Dagafsluiting kan pas als het
+   apparaat niets meer te versturen heeft.
+9. Daarna (keuze rafi, in deze volgorde): Auditfile Afrekensystemen-export, kassalade met
+   bonprinter, omzetrapporten. Later: boekhoudkoppeling, Mollie.

@@ -1086,10 +1086,13 @@ model Bill {
   openedById  String     @map("opened_by_id") @db.Uuid
   openedAt    DateTime   @default(now()) @map("opened_at")
   closedAt    DateTime?  @map("closed_at")
+  /// Set by the device for a sale made offline: sending it again finds this bill.
+  clientRef   String?    @map("client_ref") @db.Uuid
 
   lines    BillLine[]
   payments Payment[]
 
+  @@unique([locationId, clientRef])
   @@index([locationId, status])
   @@map("bill")
 }

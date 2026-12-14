@@ -4,7 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { PayPanel } from '../components/PayPanel';
 import { Receipt } from '../components/Receipt';
 import { euro } from '../money';
-import { useBarQueue, useBarSale, useMenu, usePour } from '../service/ServiceProvider';
+import {
+  useBarQueue,
+  useBarSale,
+  useLocationId,
+  useMenu,
+  useOutboxSync,
+  usePour,
+} from '../service/ServiceProvider';
+import { useOutbox } from '../offline';
 import { PageTitle } from '../shell/TabsLayout';
 import { Link } from 'react-router';
 import { useCan } from '../admin/hooks';
@@ -20,6 +28,9 @@ export function BarPage() {
   const can = useCan();
   const queue = useBarQueue();
   const pour = usePour();
+  useOutboxSync();
+  const waiting = useOutbox(useLocationId());
+  const refused = waiting.filter((q) => q.error).length;
   const [cart, setCart] = useState<Record<string, number>>({});
   const [receipt, setReceipt] = useState<BillResponse | null>(null);
   const drinks = (menu.data?.drinks ?? []).filter((d) => d.priceCents !== null);
@@ -57,6 +68,16 @@ export function BarPage() {
         >
           {t('tables:close.title')} ›
         </Link>
+      )}
+      {waiting.length > refused && (
+        <p role="status" className="mx-1.5 mb-3 text-[14px] text-soft">
+          {t('tables:bar.waiting', { count: waiting.length - refused })}
+        </p>
+      )}
+      {refused > 0 && (
+        <p role="alert" className="mx-1.5 mb-3 text-[14px] text-red">
+          {t('tables:bar.refused', { count: refused })}
+        </p>
       )}
       {(queue.data ?? []).length > 0 && (
         <>
@@ -96,7 +117,7 @@ export function BarPage() {
           </section>
         </>
       )}
-      {menu.isError && (
+      {menu.isError && !menu.data && (
         <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
           {t('common:loadError')}
         </p>
@@ -150,8 +171,11 @@ export function BarPage() {
             splittable={false}
             onPay={(payment) =>
               sell.mutateAsync({
-                lines: lines.map(({ dishId, quantity }) => ({ dishId, quantity })),
-                payment,
+                sale: {
+                  lines: lines.map(({ dishId, quantity }) => ({ dishId, quantity })),
+                  payment,
+                },
+                lines,
               })
             }
             onPaid={setReceipt}

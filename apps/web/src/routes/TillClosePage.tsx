@@ -5,7 +5,14 @@ import type { TFunction } from 'i18next';
 import { Link } from 'react-router';
 import { ChevronLeft } from '../components/icons';
 import { euro, toCents } from '../money';
-import { useCloseDay, useTillCloses, useTillReport } from '../service/ServiceProvider';
+import {
+  useCloseDay,
+  useLocationId,
+  useOutboxSync,
+  useTillCloses,
+  useTillReport,
+} from '../service/ServiceProvider';
+import { useOutbox } from '../offline';
 import { PageTitle } from '../shell/TabsLayout';
 
 const row = 'flex justify-between gap-3 tabular-nums';
@@ -130,6 +137,9 @@ export function TillClosePage() {
   const report = useTillReport();
   const closes = useTillCloses();
   const close = useCloseDay();
+  useOutboxSync();
+  // Sales kept offline on this device are not on the server yet: close the day after they are.
+  const waiting = useOutbox(useLocationId()).length;
   const [counted, setCounted] = useState('');
   const [closed, setClosed] = useState<TillReportResponse | null>(null);
   const countedCents = toCents(counted);
@@ -194,10 +204,15 @@ export function TillClosePage() {
                 </p>
               )}
               <p className="text-[12.5px] text-soft">{t('tables:close.hint')}</p>
+              {waiting > 0 && (
+                <p role="alert" className="text-[14px] text-red">
+                  {t('tables:close.waiting', { count: waiting })}
+                </p>
+              )}
               <button
                 type="button"
                 className="min-h-12 rounded-[13px] bg-brand px-3 font-semibold text-white disabled:opacity-50"
-                disabled={countedCents === null || close.isPending}
+                disabled={countedCents === null || close.isPending || waiting > 0}
                 onClick={() =>
                   countedCents !== null &&
                   close.mutate(countedCents, {

@@ -136,7 +136,8 @@
     "change": "Ontvangen {tendered}, wisselgeld",
     "tips": "Waarvan fooi",
     "print": "Afdrukken",
-    "done": "Klaar"
+    "done": "Klaar",
+    "offline": "Bon (offline, nummer volgt)"
   },
   "bar": {
     "title": "Bar",
@@ -146,7 +147,9 @@
     "noDrinks": "Nog geen drankjes. Voeg ze toe bij Recepten als gerecht met Drank aan, met een prijs.",
     "fromTables": "Van de tafels",
     "done": "Klaar",
-    "poured": "{name} voor tafel {table} is ingeschonken"
+    "poured": "{name} voor tafel {table} is ingeschonken",
+    "waiting": "{count, plural, one {# verkoop} other {# verkopen}} van zonder internet nog niet verstuurd. Dat gebeurt vanzelf zodra er verbinding is.",
+    "refused": "{count, plural, one {# offline verkoop is} other {# offline verkopen zijn}} geweigerd (bijvoorbeeld een prijs die intussen veranderde). Vraag een manager dit na te kijken."
   },
   "close": {
     "title": "Dagafsluiting",
@@ -172,6 +175,7 @@
       "gross": "Omzet {rate}% btw",
       "vat": "Btw {rate}%",
       "net": "Excl. btw {rate}%"
-    }
+    },
+    "waiting": "Op dit apparaat {count, plural, one {staat nog # verkoop} other {staan nog # verkopen}} van zonder internet. Sluit de dag af als die verstuurd {count, plural, one {is} other {zijn}}."
   }
 }

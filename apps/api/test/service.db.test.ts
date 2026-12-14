@@ -353,12 +353,19 @@ describe.skipIf(!hasDb)('service flow', () => {
     ).rejects.toThrow();
     expect(await db.tillJournal.count({ where: { locationId: loc } })).toBe(journalBefore);
 
-    const receipt = await service.sellAtBar(
-      ctx,
-      loc,
-      { lines, payment: { ...cash, amountCents: 1250 } },
-      user,
-    );
+    // Sold offline: the device sends it again, twice at once; it is booked once.
+    const sale = {
+      clientRef: '6f1c2a4e-1d2b-4c3a-9e8f-0a1b2c3d4e5f',
+      lines,
+      payment: { ...cash, amountCents: 1250 },
+    };
+    const receipt = await service.sellAtBar(ctx, loc, sale, user);
+    const again = await Promise.all([
+      service.sellAtBar(ctx, loc, sale, user),
+      service.sellAtBar(ctx, loc, sale, user),
+    ]);
+    expect(again.map((b) => b.id)).toEqual([receipt.id, receipt.id]);
+    expect(await db.bill.count({ where: { locationId: loc, label: 'Bar' } })).toBe(1);
     expect(receipt).toMatchObject({ status: 'PAID', totalCents: 1250, paidCents: 1250 });
     expect(receipt.number).toBe(journalBefore + 3);
     expect(receipt.vat.map((v) => v.rate)).toEqual([9, 21]);

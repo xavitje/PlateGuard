@@ -15,6 +15,7 @@ import { Avatar } from '../components/Avatar';
 import { useAlerts, useMe, useSession } from '../service/ServiceProvider';
 import { useAdminNav } from './adminSections';
 import { homeFor, workspaces } from './home';
+import { useOnline } from '../offline';
 
 interface Place {
   to: string;
@@ -74,6 +75,7 @@ export function TabsLayout() {
         }`}
       >
         <PlatformBanner />
+        <OfflineBanner />
         <Outlet />
       </main>
       <nav
@@ -304,5 +306,16 @@ export function PlatformBanner() {
         {t('platform:backToPlatform')}
       </button>
     </div>
+  );
+}
+
+/** Without internet: what still works, and what waits. */
+function OfflineBanner() {
+  const { t } = useTranslation();
+  if (useOnline()) return null;
+  return (
+    <p role="status" className="mb-4 rounded-[12px] bg-amber/15 px-4 py-2.5 text-[14px] text-ink">
+      {t('common:offline')}
+    </p>
   );
 }
