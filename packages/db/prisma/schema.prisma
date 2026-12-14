@@ -24,6 +24,7 @@ enum Role {
   COOK
   WAITER
   RUNNER
+  CASHIER
 }
 
 enum Severity {

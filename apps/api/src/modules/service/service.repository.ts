@@ -7,11 +7,11 @@ import {
   type GuestAllergy,
   type Severity,
 } from '@plateguard/domain';
-import type { PaymentInput } from '@plateguard/contracts';
+import type { BarSale, PaymentInput } from '@plateguard/contracts';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../../common/prisma.service.js';
 import { queueAllergyTicket } from '../print/print-queue.js';
-import { addLine, billOfVisit, billView, correctLine, pay } from '../till/till.js';
+import { addLine, billOfVisit, billView, correctLine, pay, sellAtBar } from '../till/till.js';
 import { positionOf, sizeOf } from '../setup/floorplan.repository.js';
 
 /** Plates on their way to the guest: these are judged for alerts and shown in the kitchen. */
@@ -496,11 +496,22 @@ export class ServiceRepository {
 
   /** A payment on the open bill of a visit; see pay() in the till. */
   pay(ctx: TenantContext, visitId: string, input: PaymentInput, userId: string) {
-    return this.prisma.forTenant(ctx, (tx) => pay(tx, { visitId, input, userId }));
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const bill = await tx.bill.findUnique({ where: { visitId }, select: { id: true } });
+      return bill ? pay(tx, { billId: bill.id, input, userId }) : ('NO_BILL' as const);
+    });
+  }
+
+  /** A paid bar sale, as its receipt; see sellAtBar() in the till. */
+  sellAtBar(ctx: TenantContext, locationId: string, sale: BarSale, userId: string) {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const r = await sellAtBar(tx, { locationId, ...sale, userId });
+      return typeof r === 'string' ? r : (await billView(tx, { id: r.billId }))!;
+    });
   }
 
   bill(ctx: TenantContext, visitId: string) {
-    return this.prisma.forTenant(ctx, (tx) => billView(tx, visitId));
+    return this.prisma.forTenant(ctx, (tx) => billView(tx, { visitId }));
   }
 
   dishCourse(ctx: TenantContext, dishId: string) {

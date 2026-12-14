@@ -234,7 +234,8 @@
       "CHEF": "Chef",
       "COOK": "Cook",
       "WAITER": "Waiter",
-      "RUNNER": "Runner"
+      "RUNNER": "Runner",
+      "CASHIER": "Till/bar"
     },
     "roleHints": {
       "OWNER": "Everything, at every location.",
@@ -242,7 +243,8 @@
       "CHEF": "Recipes and ingredients, verifying them, the kitchen.",
       "COOK": "The kitchen display and plate checks.",
       "WAITER": "Tables, allergies and orders.",
-      "RUNNER": "Checking and serving plates at the pass."
+      "RUNNER": "Checking and serving plates at the pass.",
+      "CASHIER": "Selling at the bar and settling tables."
     },
     "orgRoles": "Also {roles} at every location. An owner changes that.",
     "pin": "PIN",

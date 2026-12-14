@@ -25,6 +25,10 @@
     "admin": {
       "name": "Admin",
       "hint": "Recipes, menu, staff, incidents"
+    },
+    "bar": {
+      "name": "Bar",
+      "hint": "Selling drinks without a table"
     }
   },
   "otherLocations": "Other locations",

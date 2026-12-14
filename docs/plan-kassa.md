@@ -36,8 +36,12 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
    betalen: gelijk (÷ 2, 3, 4) of wat een stoel had. Volledig betaald: de rekening krijgt een
    bonnummer (het journaalnummer van die betaling) en het bezoek sluit, de tafel is weer vrij.
    Bon op scherm en printbaar. Recht `bill.pay` voor obers en hoger.
-5. **Barverkoop en rol Kassa/bar:** losse verkoop zonder tafel, allergiecheck op dranken
-   (`drinksInScope`), recht om te corrigeren apart.
+5. **Barverkoop en rol Kassa/bar:** scherm Bar: drankjes aantikken en meteen afrekenen (contant of
+   pin, fooi, bon). Pas bij betalen wordt iets opgeslagen (rekening "Bar" zonder tafel, regels en
+   betaling in één transactie), dus geen open barrekeningen. Nieuwe rol Kassa/bar (`CASHIER`):
+   tafels zien en afrekenen en aan de bar verkopen, geen bestellingen of allergieën. Obers mogen
+   ook aan de bar verkopen. Nog niet: open barrekeningen (tab), allergiecheck op dranken
+   (`drinksInScope`, vraagt recepten voor dranken), apart recht om te corrigeren.
 6. **Dagafsluiting (Z-rapport):** omzet per btw-tarief en betaalwijze, correcties, fooien,
    kastelling en kasverschil; daarna is die dag dicht. Export CSV.
 7. **Bar en keuken:** artikelen naar bar of keuken routeren; barscherm; gewone productiebonnen

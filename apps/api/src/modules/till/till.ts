@@ -48,10 +48,11 @@ export async function addLine(
     vatRate: number;
     seat: number | null;
     userId: string;
+    quantity?: number;
   },
 ): Promise<void> {
-  const { userId, ...data } = line;
-  const row = await tx.billLine.create({ data: { ...data, quantity: 1, createdById: userId } });
+  const { userId, quantity = 1, ...data } = line;
+  const row = await tx.billLine.create({ data: { ...data, quantity, createdById: userId } });
   await journal(tx, {
     locationId: line.locationId,
     kind: 'LINE',
@@ -60,7 +61,7 @@ export async function addLine(
     payload: {
       lineId: row.id,
       name: row.name,
-      quantity: 1,
+      quantity,
       unitCents: row.unitCents,
       vatRate: row.vatRate,
       seat: row.seat,
@@ -114,9 +115,12 @@ export async function correctLine(
 }
 
 /** The bill as the table screen shows it: equal lines added up, corrected ones gone. */
-export async function billView(tx: TenantTx, visitId: string): Promise<BillResponse | null> {
+export async function billView(
+  tx: TenantTx,
+  where: { visitId: string } | { id: string },
+): Promise<BillResponse | null> {
   const bill = await tx.bill.findUnique({
-    where: { visitId },
+    where,
     include: {
       lines: { orderBy: { createdAt: 'asc' } },
       payments: { orderBy: { createdAt: 'asc' } },
@@ -157,22 +161,20 @@ export async function billView(tx: TenantTx, visitId: string): Promise<BillRespo
 }
 
 /**
- * Takes a payment on the open bill of a visit. Paid in full, the bill gets its receipt number
- * (the journal number of that payment) and the visit closes, so the table is free again.
+ * Takes a payment on an open bill. Paid in full, the bill gets its receipt number (the journal
+ * number of that payment) and a table's visit closes, so the table is free again.
  */
 export async function pay(
   tx: TenantTx,
-  p: { visitId: string; input: PaymentInput; userId: string },
+  p: { billId: string; input: PaymentInput; userId: string },
 ): Promise<'NO_BILL' | 'TOO_MUCH' | 'PART' | 'PAID'> {
-  const found = await tx.bill.findUnique({ where: { visitId: p.visitId }, select: { id: true } });
-  if (!found) return 'NO_BILL';
   // Two devices paying the same bill at once must not both see the old amount due.
-  await tx.$executeRaw`SELECT 1 FROM bill WHERE id = ${found.id}::uuid FOR UPDATE`;
-  const bill = await tx.bill.findUniqueOrThrow({
-    where: { id: found.id },
+  await tx.$executeRaw`SELECT 1 FROM bill WHERE id = ${p.billId}::uuid FOR UPDATE`;
+  const bill = await tx.bill.findUnique({
+    where: { id: p.billId },
     include: { lines: true, payments: true },
   });
-  if (bill.status !== 'OPEN') return 'NO_BILL';
+  if (!bill || bill.status !== 'OPEN') return 'NO_BILL';
   const due = amountDue(
     billTotals(bill.lines).totalCents,
     bill.payments.map((x) => x.amountCents),
@@ -209,6 +211,52 @@ export async function pay(
     where: { id: bill.id },
     data: { status: 'PAID', closedAt: now, number: entry.seq },
   });
-  await tx.visit.update({ where: { id: p.visitId }, data: { closedAt: now } });
+  if (bill.visitId) await tx.visit.update({ where: { id: bill.visitId }, data: { closedAt: now } });
   return 'PAID';
+}
+
+/**
+ * A sale at the bar, paid at once: a bill without a table, its lines and the payment in one
+ * transaction, so an unpaid bar sale never exists. The payment must be the exact total.
+ */
+export async function sellAtBar(
+  tx: TenantTx,
+  s: {
+    locationId: string;
+    lines: { dishId: string; quantity: number }[];
+    payment: PaymentInput;
+    userId: string;
+  },
+): Promise<{ billId: string } | 'DISH_NOT_FOUND' | 'WRONG_AMOUNT'> {
+  const ids = [...new Set(s.lines.map((l) => l.dishId))];
+  const dishes = await tx.dish.findMany({
+    where: { id: { in: ids }, locationId: s.locationId, kind: 'DRINK', deletedAt: null },
+  });
+  if (dishes.length !== ids.length) return 'DISH_NOT_FOUND';
+  const dishOf = new Map(dishes.map((d) => [d.id, d]));
+  const total = s.lines.reduce(
+    (t, l) => t + l.quantity * (dishOf.get(l.dishId)!.priceCents ?? 0),
+    0,
+  );
+  if (s.payment.amountCents !== total) return 'WRONG_AMOUNT';
+  const bill = await tx.bill.create({
+    data: { locationId: s.locationId, label: 'Bar', openedById: s.userId },
+  });
+  for (const l of s.lines) {
+    const d = dishOf.get(l.dishId)!;
+    await addLine(tx, {
+      billId: bill.id,
+      locationId: s.locationId,
+      dishId: d.id,
+      name: d.name,
+      unitCents: d.priceCents ?? 0,
+      vatRate: d.vatRate,
+      seat: null,
+      quantity: l.quantity,
+      userId: s.userId,
+    });
+  }
+  const paid = await pay(tx, { billId: bill.id, input: s.payment, userId: s.userId });
+  if (paid !== 'PAID') throw new Error(`Bar sale not paid in full: ${paid}`);
+  return { billId: bill.id };
 }

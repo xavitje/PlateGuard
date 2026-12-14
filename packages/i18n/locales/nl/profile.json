@@ -25,6 +25,10 @@
     "admin": {
       "name": "Beheer",
       "hint": "Recepten, kaart, personeel, incidenten"
+    },
+    "bar": {
+      "name": "Bar",
+      "hint": "Drankjes verkopen zonder tafel"
     }
   },
   "otherLocations": "Andere locaties",

@@ -1,29 +1,33 @@
-import type { BillResponse } from '@plateguard/contracts';
+import type { BillResponse, PaymentInput } from '@plateguard/contracts';
 import { changeFor, splitEqual } from '@plateguard/domain';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { amountText, euro, toCents } from '../money';
-import { usePay } from '../service/ServiceProvider';
 
 const input =
   'min-h-11 w-full rounded-[11px] border border-line bg-raised px-3 text-[15px] tabular-nums';
 const chip = 'min-h-10 rounded-full bg-mist px-3.5 text-[14px] font-semibold';
 
 /**
- * Settling the bill: all of it, an equal part or what one seat had, in cash or by card (typed on
- * a separate terminal). Each payment is final; paid in full, the receipt shows.
+ * Settling a bill: all of it, an equal part or what one seat had, in cash or by card (typed on
+ * a separate terminal). Each payment is final; paid in full, the receipt shows. At the bar a
+ * sale is paid at once, so it cannot be split.
  */
 export function PayPanel({
-  label,
   bill,
+  splittable = true,
+  onPay,
   onPaid,
 }: {
-  label: string;
-  bill: BillResponse;
+  bill: Pick<BillResponse, 'lines' | 'totalCents' | 'paidCents'>;
+  splittable?: boolean;
+  /** Sends the payment; answers with the bill after it. */
+  onPay: (body: PaymentInput) => Promise<BillResponse>;
   onPaid: (bill: BillResponse) => void;
 }) {
   const { t } = useTranslation();
-  const pay = usePay(label);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const due = bill.totalCents - bill.paidCents;
   // Paying in equal parts: how many parts are left, so each next part is filled in.
   const [parts, setParts] = useState<number | null>(null);
@@ -49,23 +53,23 @@ export function PayPanel({
 
   const submit = (method: 'CASH' | 'CARD') => {
     if (!valid) return;
-    pay.mutate(
-      {
-        method,
-        amountCents,
-        tipCents,
-        ...(method === 'CASH' && tenderedCents !== null ? { tenderedCents } : {}),
-      },
-      {
-        onSuccess: (r) => {
-          setAmount('');
-          setTip('');
-          setTendered('');
-          setParts((p) => (p && p > 1 && !amount.trim() ? p - 1 : null));
-          if (r.bill.status === 'PAID') onPaid(r.bill);
-        },
-      },
-    );
+    setPending(true);
+    setFailed(false);
+    onPay({
+      method,
+      amountCents,
+      tipCents,
+      ...(method === 'CASH' && tenderedCents !== null ? { tenderedCents } : {}),
+    })
+      .then((after) => {
+        setAmount('');
+        setTip('');
+        setTendered('');
+        setParts((p) => (p && p > 1 && !amount.trim() ? p - 1 : null));
+        if (after.status === 'PAID') onPaid(after);
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setPending(false));
   };
 
   return (
@@ -81,50 +85,54 @@ export function PayPanel({
           <span>{t('tables:pay.due')}</span>
           <span className="tabular-nums">{euro(due)}</span>
         </p>
-        <div className="flex flex-wrap gap-2">
-          {[2, 3, 4].map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={parts === n}
-              className={chip}
-              onClick={() => {
-                setParts(n);
-                setAmount('');
-              }}
-            >
-              {t('tables:pay.split', { parts: n })}
-            </button>
-          ))}
-          {seatTotals.size > 1 &&
-            [...seatTotals].map(([seat, cents]) => (
+        {splittable && (
+          <div className="flex flex-wrap gap-2">
+            {[2, 3, 4].map((n) => (
               <button
-                key={seat}
+                key={n}
                 type="button"
+                aria-pressed={parts === n}
                 className={chip}
                 onClick={() => {
-                  setParts(null);
-                  setAmount(amountText(Math.min(cents, due)));
+                  setParts(n);
+                  setAmount('');
                 }}
               >
-                {t('tables:pay.seat', { seat, amount: euro(cents) })}
+                {t('tables:pay.split', { parts: n })}
               </button>
             ))}
-        </div>
+            {seatTotals.size > 1 &&
+              [...seatTotals].map(([seat, cents]) => (
+                <button
+                  key={seat}
+                  type="button"
+                  className={chip}
+                  onClick={() => {
+                    setParts(null);
+                    setAmount(amountText(Math.min(cents, due)));
+                  }}
+                >
+                  {t('tables:pay.seat', { seat, amount: euro(cents) })}
+                </button>
+              ))}
+          </div>
+        )}
         {parts && !amount.trim() && (
           <p className="text-[13px] text-soft">{t('tables:pay.partsLeft', { parts })}</p>
         )}
         <div className="grid grid-cols-2 gap-2">
-          <label className="grid gap-1 text-[13px] text-soft">
-            {t('tables:pay.amount')}
-            <input
-              className={input}
-              inputMode="decimal"
-              placeholder={amountCents !== null ? amountText(amountCents) : ''}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </label>
+          {splittable && (
+            <label className="grid gap-1 text-[13px] text-soft">
+              {t('tables:pay.amount')}
+              <input
+                className={input}
+                inputMode="decimal"
+                placeholder={amountCents !== null ? amountText(amountCents) : ''}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </label>
+          )}
           <label className="grid gap-1 text-[13px] text-soft">
             {t('tables:pay.tip')}
             <input
@@ -156,7 +164,7 @@ export function PayPanel({
             {t('tables:pay.tooMuch', { due: euro(due) })}
           </p>
         )}
-        {pay.isError && (
+        {failed && (
           <p role="alert" className="text-[13px] font-semibold text-red">
             {t('common:saveError')}
           </p>
@@ -165,7 +173,7 @@ export function PayPanel({
           <button
             type="button"
             className="min-h-12 rounded-[13px] bg-brand px-3 font-semibold text-white disabled:opacity-50"
-            disabled={!valid || pay.isPending || (tenderedCents !== null && change === null)}
+            disabled={!valid || pending || (tenderedCents !== null && change === null)}
             onClick={() => submit('CASH')}
           >
             {t('tables:pay.cash', { amount: euro((amountCents ?? 0) + (tipCents ?? 0)) })}
@@ -173,7 +181,7 @@ export function PayPanel({
           <button
             type="button"
             className="min-h-12 rounded-[13px] bg-brand px-3 font-semibold text-white disabled:opacity-50"
-            disabled={!valid || pay.isPending}
+            disabled={!valid || pending}
             onClick={() => submit('CARD')}
           >
             {t('tables:pay.card', { amount: euro((amountCents ?? 0) + (tipCents ?? 0)) })}

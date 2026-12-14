@@ -4,11 +4,12 @@ import { euro } from '../money';
 
 /** The receipt of a paid bill, on screen and on paper (only this prints). */
 export function Receipt({
-  label,
+  place,
   bill,
   onClose,
 }: {
-  label: string;
+  /** Where it was sold: "Table 5", "Bar". */
+  place: string;
   bill: BillResponse;
   onClose: () => void;
 }) {
@@ -24,7 +25,7 @@ export function Receipt({
         {t('tables:receipt.number', { number: bill.number ?? '' })}
       </h2>
       <p className="text-center text-[13px] text-soft">
-        {t('tables:table', { label })}
+        {place}
         {bill.closedAt && ` · ${new Date(bill.closedAt).toLocaleString('nl-NL')}`}
       </p>
       <div className="border-y border-dashed border-line py-2">

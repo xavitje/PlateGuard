@@ -34,7 +34,9 @@ import type {
   SignInLocationResponse,
   Signup,
   AlertResponse,
+  BarSale,
   BillCorrection,
+  BillResponse,
   PaymentInput,
   PaymentResponse,
   FloorResponse,
@@ -229,6 +231,8 @@ export interface ServiceClient {
   correctBill(location: string, label: string, body: BillCorrection): Promise<TableResponse>;
   /** Part or all of the bill; paid in full, the table is free again. */
   pay(location: string, label: string, body: PaymentInput): Promise<PaymentResponse>;
+  /** Drinks sold at the bar, paid at once; the answer is the receipt. */
+  sellAtBar(location: string, body: BarSale): Promise<BillResponse>;
   /** An incident at a table; the server freezes what is known about the seat and plate. */
   reportIncident(location: string, label: string, body: IncidentReport): Promise<{ id: string }>;
 }
@@ -410,6 +414,7 @@ export function createHttpClient(
     correctBill: (l, label, body) =>
       call(`${tbl(l, label)}/bill/corrections`, { method: 'POST', body }),
     pay: (l, label, body) => call(`${tbl(l, label)}/bill/payments`, { method: 'POST', body }),
+    sellAtBar: (l, body) => call(`${loc(l)}/bar/sales`, { method: 'POST', body }),
     reportIncident: (l, label, body) =>
       call(`${tbl(l, label)}/incidents`, { method: 'POST', body }),
   };
