@@ -132,6 +132,9 @@ export class MenuRepository {
         name: d.translations[0]?.name ?? d.name,
         category: d.category,
         priceCents: d.priceCents,
+        contains: d.contains,
+        mayContain: d.mayContain,
+        checked: d.allergensCheckedAt !== null,
       }));
     });
   }

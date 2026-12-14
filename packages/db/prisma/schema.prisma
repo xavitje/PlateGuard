@@ -161,10 +161,10 @@ enum QueueStatus {
 // ─── Organization ──────────────────────────────────────────────────────────
 
 model Organization {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String
-  plan      String
-  createdAt DateTime @default(now()) @map("created_at")
+  id              String    @id @default(uuid()) @db.Uuid
+  name            String
+  plan            String
+  createdAt       DateTime  @default(now()) @map("created_at")
   /// The terms and data processing agreement the owner accepted at sign-up, and when.
   termsVersion    String?   @map("terms_version")
   termsAcceptedAt DateTime? @map("terms_accepted_at")
@@ -377,25 +377,25 @@ model AllergenTranslation {
 /// Shared across the organization's locations (a chain manages the jus once).
 /// A different brand or article number resets verification.
 model Ingredient {
-  id             String    @id @default(uuid()) @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
+  id              String    @id @default(uuid()) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
   /// The English name; also shown when there is no name in the user's language.
-  name           String
-  nameNl         String?   @map("name_nl")
+  name            String
+  nameNl          String?   @map("name_nl")
   /// Other names for the allergy search: "tomaat", "tomatoes", "cherry tomato".
-  synonyms       String[]  @default([])
-  supplier       String?
-  brand          String?
-  articleNumber  String?   @map("article_number")
-  contains       String[]
-  mayContain     String[]  @map("may_contain")
+  synonyms        String[]  @default([])
+  supplier        String?
+  brand           String?
+  articleNumber   String?   @map("article_number")
+  contains        String[]
+  mayContain      String[]  @map("may_contain")
   /// Library allergens (gluten in couscous) the label check found absent: a gluten-free couscous.
-  absentConfirmed String[] @default([]) @map("absent_confirmed")
-  verifiedById   String?   @map("verified_by_id") @db.Uuid
-  verifiedAt     DateTime? @map("verified_at")
-  verifiedSource String?   @map("verified_source")
+  absentConfirmed String[]  @default([]) @map("absent_confirmed")
+  verifiedById    String?   @map("verified_by_id") @db.Uuid
+  verifiedAt      DateTime? @map("verified_at")
+  verifiedSource  String?   @map("verified_source")
 
-  organization   Organization          @relation(fields: [organizationId], references: [id])
+  organization   Organization             @relation(fields: [organizationId], references: [id])
   components     ComponentIngredient[]
   guestAllergies GuestAllergy[]
   alternatives   IngredientSubstitution[] @relation("original")
@@ -525,22 +525,27 @@ model ComponentTranslation {
 
 /// Menus and daily specials belong to a location.
 model Dish {
-  id          String   @id @default(uuid()) @db.Uuid
-  locationId  String   @map("location_id") @db.Uuid
-  name        String
-  description String?
-  course      Int      @default(0)
+  id                 String    @id @default(uuid()) @db.Uuid
+  locationId         String    @map("location_id") @db.Uuid
+  name               String
+  description        String?
+  course             Int       @default(0)
   /// Groups the dish for ordering, e.g. "Hoofdgerechten" with subcategory "Vis". Free text.
-  category    String?
-  subcategory String?
-  priceCents  Int?     @map("price_cents")
+  category           String?
+  subcategory        String?
+  priceCents         Int?      @map("price_cents")
   /// Btw percentage in the price: 9 for food and soft drinks, 21 for alcohol.
-  vatRate     Int      @default(9) @map("vat_rate")
-  kind        DishKind @default(MENU)
+  vatRate            Int       @default(9) @map("vat_rate")
+  kind               DishKind  @default(MENU)
   /// Ingredients whose alternative is not offered in this dish (couscous already cooked in stock).
-  swapsOff    String[] @default([]) @map("swaps_off") @db.Uuid
+  swapsOff           String[]  @default([]) @map("swaps_off") @db.Uuid
+  /// A drink's allergens, set on the drink itself: a drink has no recipe. Empty for a dish.
+  contains           String[]  @default([])
+  mayContain         String[]  @default([]) @map("may_contain")
+  /// When the owner checked a drink's label. Null: unchecked, UNKNOWN for an allergy guest.
+  allergensCheckedAt DateTime? @map("allergens_checked_at")
   /// Deleted from Receptuur. Kept so orders, visits and incidents still name it.
-  deletedAt   DateTime? @map("deleted_at")
+  deletedAt          DateTime? @map("deleted_at")
 
   location     Location          @relation(fields: [locationId], references: [id])
   components   DishComponent[]
@@ -1110,19 +1115,19 @@ model WebhookDelivery {
 
 /// A check: one per visit at a table, or one for a sale at the bar without a table.
 model Bill {
-  id          String     @id @default(uuid()) @db.Uuid
-  locationId  String     @map("location_id") @db.Uuid
-  visitId     String?    @unique @map("visit_id") @db.Uuid
+  id         String     @id @default(uuid()) @db.Uuid
+  locationId String     @map("location_id") @db.Uuid
+  visitId    String?    @unique @map("visit_id") @db.Uuid
   /// What the receipt says: the table label, or "Bar".
-  label       String
-  status      BillStatus @default(OPEN)
+  label      String
+  status     BillStatus @default(OPEN)
   /// Receipt number, given when the bill is paid: the journal number of that moment.
-  number      Int?
-  openedById  String     @map("opened_by_id") @db.Uuid
-  openedAt    DateTime   @default(now()) @map("opened_at")
-  closedAt    DateTime?  @map("closed_at")
+  number     Int?
+  openedById String     @map("opened_by_id") @db.Uuid
+  openedAt   DateTime   @default(now()) @map("opened_at")
+  closedAt   DateTime?  @map("closed_at")
   /// Set by the device for a sale made offline: sending it again finds this bill.
-  clientRef   String?    @map("client_ref") @db.Uuid
+  clientRef  String?    @map("client_ref") @db.Uuid
 
   lines     BillLine[]
   payments  Payment[]

@@ -374,21 +374,34 @@ export class RecipesRepository {
         priceCents: input.priceCents,
         vatRate: input.vatRate,
         ...(input.swapsOff ? { swapsOff: input.swapsOff } : {}),
+        // Only a drink has allergens of its own; a dish's come from its recipe.
+        contains: input.drink ? input.contains : [],
+        mayContain: input.drink ? input.mayContain : [],
       };
+      const checked = input.drink && input.allergensChecked;
       let dishId: string;
       if (id) {
         const old = await tx.dish.findFirst({ where: { id, locationId, deletedAt: null } });
         if (!old) return null;
         // A daily special stays one; only the drink flag moves a dish in or out of DRINK.
         const kind = input.drink ? 'DRINK' : old.kind === 'DRINK' ? 'MENU' : old.kind;
-        await tx.dish.update({ where: { id }, data: { ...data, kind } });
+        // A new check, or allergens changed under an old one, is checked now.
+        const same =
+          sameSet(old.contains, data.contains) && sameSet(old.mayContain, data.mayContain);
+        const allergensCheckedAt = checked ? (same && old.allergensCheckedAt) || new Date() : null;
+        await tx.dish.update({ where: { id }, data: { ...data, kind, allergensCheckedAt } });
         await tx.dishComponent.deleteMany({ where: { dishId: id } });
         await tx.dishTranslation.deleteMany({ where: { dishId: id } });
         dishId = id;
       } else {
         dishId = (
           await tx.dish.create({
-            data: { ...data, locationId, kind: input.drink ? 'DRINK' : 'MENU' },
+            data: {
+              ...data,
+              locationId,
+              kind: input.drink ? 'DRINK' : 'MENU',
+              allergensCheckedAt: checked ? new Date() : null,
+            },
           })
         ).id;
       }
@@ -807,6 +820,9 @@ function toDish(d: Prisma.DishGetPayload<{ include: typeof dishInclude }>): Dish
     priceCents: d.priceCents,
     vatRate: d.vatRate,
     drink: d.kind === 'DRINK',
+    contains: d.contains,
+    mayContain: d.mayContain,
+    allergensChecked: d.allergensCheckedAt !== null,
     componentIds: d.components.map((c) => c.componentId),
     swapsOff: d.swapsOff,
   };

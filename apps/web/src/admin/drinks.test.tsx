@@ -27,6 +27,9 @@ describe('Drinks admin', () => {
     fireEvent.click(await screen.findByRole('button', { name: '+ New drink' }));
     expect(screen.queryByLabelText('Course')).toBeNull();
     fireEvent.change(screen.getByLabelText(/Name in English/), { target: { value: 'Lager' } });
+    // The name says beer: gluten (barley) is filled in, and the owner checks the label.
+    fireEvent.blur(screen.getByLabelText(/Name in English/));
+    fireEvent.click(screen.getByLabelText(/Allergens checked on the label/));
     // A new category: picked from the list as "Add new", then typed.
     fireEvent.change(screen.getByLabelText('Category'), { target: { value: '__new__' } });
     fireEvent.change(screen.getByLabelText('New Category'), { target: { value: 'Beer' } });
@@ -41,7 +44,21 @@ describe('Drinks admin', () => {
       priceCents: 450,
       vatRate: 21,
       course: 0,
+      contains: ['GLUTEN_BARLEY'],
+      allergensChecked: true,
     });
+  });
+
+  it('keeps a gluten-free beer free of gluten', async () => {
+    const client = renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: '+ New drink' }));
+    const name = screen.getByLabelText(/Name in English/);
+    fireEvent.change(name, { target: { value: 'Gluten-free beer' } });
+    fireEvent.blur(name);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('button', { name: /Gluten-free beer/ })).toBeTruthy();
+    const saved = (await client.admin.dishes('demo')).find((d) => d.name === 'Gluten-free beer');
+    expect(saved).toMatchObject({ contains: [], allergensChecked: false });
   });
 
   it('reads a drinks menu and adds the checked drinks once', async () => {

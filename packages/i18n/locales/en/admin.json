@@ -822,7 +822,7 @@
     }
   },
   "drinks": {
-    "intro": "The drinks card. Drinks are on no timed card and have no course: they can be ordered all day, at the table and at the bar. They get no allergy check.",
+    "intro": "The drinks card. Drinks are on no timed card and have no course: they can be ordered all day, at the table and at the bar. Set the allergens of each drink (beer: gluten), so the till warns for an allergy guest.",
     "new": "New drink",
     "categoryHint": "E.g. Soft drinks",
     "scan": "Scan a drinks menu",
@@ -831,7 +831,11 @@
     "none": "No drinks found.",
     "known": "already there",
     "save": "{count, plural, one {Add # drink} other {Add # drinks}}",
-    "added": "{count, plural, =0 {Nothing added: everything was already there.} one {# drink added.} other {# drinks added.}}"
+    "added": "{count, plural, =0 {Nothing added: everything was already there.} one {# drink added.} other {# drinks added.}}",
+    "allergensChecked": "Allergens checked on the label",
+    "allergensCheckedHint": "An unchecked drink is “unknown” for allergy guests. A drink with one of the guest's allergens cannot be rung up for that seat.",
+    "variantHint": "A gluten-free or alcohol-free version is a drink of its own, such as “Gluten-free beer”, without that allergen.",
+    "expected": "Expected from the name: {allergens}."
   },
   "layout": {
     "intro": "Decide how the menu looks at the tables and the bar: make groups (like Food, Drinks or Cocktails), give each a colour and put the categories in the order your staff should see them. Categories and subcategories are set on the dish or drink itself.",

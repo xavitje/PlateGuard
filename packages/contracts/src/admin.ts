@@ -108,8 +108,13 @@ export const DishInputZ = z
     priceCents: z.number().int().min(0).max(1_000_000).nullable().default(null),
     /** Btw in the price: 9 for food and soft drinks, 21 for alcohol. */
     vatRate: z.union([z.literal(0), z.literal(9), z.literal(21)]).default(9),
-    /** A drink: sold at the till without an allergy check, so it needs no components. */
+    /** A drink: no recipe, so no components; its allergens are set on the drink itself. */
     drink: z.boolean().default(false),
+    /** A drink's allergens (beer: gluten). Ignored for a dish, whose recipe decides. */
+    contains: Codes.default([]),
+    mayContain: Codes.default([]),
+    /** The owner checked the drink's label. Unchecked is UNKNOWN for an allergy guest. */
+    allergensChecked: z.boolean().default(false),
     /** In plate order. */
     componentIds: z.array(IdZ).max(30),
     /** Ingredients whose alternative this dish does not offer. Left out: kept as they are. */
@@ -133,6 +138,9 @@ export interface DishResponse {
   priceCents: number | null;
   vatRate: number;
   drink: boolean;
+  contains: string[];
+  mayContain: string[];
+  allergensChecked: boolean;
   componentIds: string[];
   swapsOff: string[];
 }

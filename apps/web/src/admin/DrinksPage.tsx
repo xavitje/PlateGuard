@@ -4,6 +4,7 @@ import {
   type DishResponse,
   type ImportedDrink,
 } from '@plateguard/contracts';
+import { missingAllergens } from '@plateguard/domain';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,10 +13,12 @@ import { Upload } from '../components/icons';
 import { euro } from '../money';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { PageHeader } from '../shell/TabsLayout';
-import { useAdmin, useAdminSave } from './hooks';
+import { useAdmin, useAdminSave, useAllergens } from './hooks';
 import { toBase64 } from './MenuImport';
 import { DeleteDish, NameFields, useLocalNames, useNames } from './RecipesPage';
 import {
+  allergenLabel,
+  AllergenPicker,
   button,
   Field,
   input,
@@ -24,13 +27,15 @@ import {
   PRICE_PATTERN,
   primary,
   SaveError,
+  Toggle,
 } from './ui';
 
 const key = (s: string) => s.trim().toLocaleLowerCase();
 
 /**
  * Saves the checked drinks. A drink whose name is already there is left alone, so scanning the
- * same card twice adds nothing twice. Returns how many were added.
+ * same card twice adds nothing twice. Each gets the allergens its name suggests (beer: gluten),
+ * unchecked until the owner checks the label. Returns how many were added.
  */
 export async function importDrinks(
   admin: AdminClient,
@@ -42,7 +47,14 @@ export async function importDrinks(
   let added = 0;
   for (const d of drinks) {
     if (known.has(key(d.name)) || (d.nameNl && known.has(key(d.nameNl)))) continue;
-    await admin.saveDish(loc, null, { ...d, drink: true, componentIds: [] });
+    const expected = missingAllergens({ ...d, contains: [], mayContain: [] });
+    await admin.saveDish(loc, null, {
+      ...d,
+      drink: true,
+      contains: expected.contains,
+      mayContain: expected.mayContain,
+      componentIds: [],
+    });
     known.add(key(d.name));
     added++;
   }
@@ -125,6 +137,19 @@ function DrinkForm({
   const [vatRate, setVatRate] = useState<0 | 9 | 21>(
     row?.vatRate === 21 ? 21 : row?.vatRate === 0 ? 0 : 9,
   );
+  const allergens = useAllergens().data ?? [];
+  const [contains, setContains] = useState(row?.contains ?? []);
+  const [mayContain, setMayContain] = useState(row?.mayContain ?? []);
+  const [checked, setChecked] = useState(row?.allergensChecked ?? false);
+  const [autoFilled, setAutoFilled] = useState(false);
+  // What the name suggests (pils: gluten) and is not listed. "Glutenvrij bier" suggests none.
+  const expected = missingAllergens({ ...names.body, contains, mayContain });
+  const fill = () => {
+    if (row || expected.contains.length + expected.mayContain.length === 0) return;
+    setContains([...contains, ...expected.contains]);
+    setMayContain([...mayContain, ...expected.mayContain]);
+    setAutoFilled(true);
+  };
   const categories = [...new Set(known.flatMap((d) => (d.category ? [d.category] : [])))];
   const save = useAdminSave((c, l, id: string | null, body: DishDraft) => c.saveDish(l, id, body));
   return (
@@ -142,7 +167,10 @@ function DrinkForm({
               priceCents: Number.isFinite(cents) ? cents : null,
               vatRate,
               drink: true,
-              // Kept as they were: a drink gets no allergy check, so there is nothing to edit here.
+              // Typed and saved with Enter, before the name field lost focus: still filled in.
+              contains: row || autoFilled ? contains : [...contains, ...expected.contains],
+              mayContain: row || autoFilled ? mayContain : [...mayContain, ...expected.mayContain],
+              allergensChecked: checked,
               componentIds: row?.componentIds ?? [],
             },
           ],
@@ -153,7 +181,7 @@ function DrinkForm({
       <h2 className="text-xl font-semibold">
         {row ? localName(row, i18n.language) : t('admin:drinks.new')}
       </h2>
-      <NameFields names={names} />
+      <NameFields names={names} onBlur={fill} />
       <div className="grid gap-3 sm:grid-cols-3">
         <NameSelect
           label={t('admin:dishes.category')}
@@ -186,6 +214,47 @@ function DrinkForm({
           </select>
         </Field>
       </div>
+      <AllergenPicker
+        label={t('admin:ingredients.contains')}
+        allergens={allergens}
+        value={contains}
+        onChange={setContains}
+      />
+      <AllergenPicker
+        label={t('admin:ingredients.mayContain')}
+        allergens={allergens}
+        value={mayContain}
+        onChange={setMayContain}
+      />
+      {autoFilled && (
+        <p className="text-[13.5px] text-soft">{t('admin:ingredients.libraryAutoFilled')}</p>
+      )}
+      {expected.contains.length > 0 && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-2 rounded-[12px] bg-amber/10 p-3 text-[13.5px]"
+        >
+          <span className="font-semibold text-amber">
+            {t('admin:drinks.expected', {
+              allergens: expected.contains.map((c) => allergenLabel(allergens, c)).join(', '),
+            })}
+          </span>
+          <button
+            type="button"
+            className={button}
+            onClick={() => setContains([...contains, ...expected.contains])}
+          >
+            {t('admin:ingredients.libraryAdd')}
+          </button>
+        </div>
+      )}
+      <p className="text-[13.5px] text-soft">{t('admin:drinks.variantHint')}</p>
+      <Toggle
+        label={t('admin:drinks.allergensChecked')}
+        hint={t('admin:drinks.allergensCheckedHint')}
+        checked={checked}
+        onChange={setChecked}
+      />
       <SaveError error={save.error} />
       <div>
         <button className={primary} disabled={save.isPending}>
