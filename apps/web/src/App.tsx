@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router';
 import { DashboardPage } from './admin/DashboardPage';
 import { DrinksPage } from './admin/DrinksPage';
+import { LayoutPage } from './admin/LayoutPage';
 import { RevenuePage } from './admin/RevenuePage';
 import { FloorPlanPage } from './admin/FloorPlanPage';
 import { AllergiesPage } from './admin/AllergiesPage';
@@ -72,6 +73,7 @@ export const router = createBrowserRouter([
               { path: 'recipes', element: <RecipesPage /> },
               { path: 'menus', element: <MenuPage /> },
               { path: 'drinks', element: <DrinksPage /> },
+              { path: 'layout', element: <LayoutPage /> },
               { path: 'allergies', element: <AllergiesPage /> },
               { path: 'floor-plan', element: <FloorPlanPage /> },
               { path: 'staff', element: <StaffPage /> },

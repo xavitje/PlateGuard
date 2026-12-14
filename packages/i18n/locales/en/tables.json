@@ -56,7 +56,8 @@
     "cards": "Card",
     "food": "Food",
     "drinks": "Drinks",
-    "drinkCount": "{count, plural, one {# drink} other {# drinks}}"
+    "drinkCount": "{count, plural, one {# drink} other {# drinks}}",
+    "otherGroup": "Other"
   },
   "confirmStop": {
     "title": "Order {dish} anyway?",

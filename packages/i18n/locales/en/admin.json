@@ -14,7 +14,8 @@
     "visits": "Visits",
     "allergies": "Allergies",
     "revenue": "Revenue",
-    "drinks": "Drinks"
+    "drinks": "Drinks",
+    "layout": "Layout"
   },
   "comingSoon": "This section is built in a later phase.",
   "filter": "Filter",
@@ -807,5 +808,34 @@
     "known": "already there",
     "save": "{count, plural, one {Add # drink} other {Add # drinks}}",
     "added": "{count, plural, =0 {Nothing added: everything was already there.} one {# drink added.} other {# drinks added.}}"
+  },
+  "layout": {
+    "intro": "Decide how the menu looks at the tables and the bar: make groups (like Food, Drinks or Cocktails), give each a colour and put the categories in the order your staff should see them. Categories and subcategories are set on the dish or drink itself.",
+    "group": "Group {n}",
+    "name": "Group name",
+    "color": "Colour",
+    "colors": {
+      "brand": "Green",
+      "blue": "Blue",
+      "amber": "Yellow",
+      "rose": "Red",
+      "violet": "Purple",
+      "slate": "Grey"
+    },
+    "groupUp": "Move {name} up",
+    "groupDown": "Move {name} down",
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "remove": "Remove",
+    "empty": "No categories yet. Move one into this group.",
+    "moveTo": "Group of {name}",
+    "pick": "Pick a group",
+    "loose": "Not in a group",
+    "looseHint": "These categories now show last, under “Other”. Put them in a group.",
+    "newGroup": "New group",
+    "add": "+ Group",
+    "reset": "Restore defaults",
+    "save": "Save",
+    "saved": "Saved. The tables and the bar see it right away."
   }
 }

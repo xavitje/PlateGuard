@@ -316,6 +316,17 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
     await expect(service.order(ctx, loc, '1', 2, offMenu.id, userId)).rejects.toThrow();
   });
 
+  it('keeps the layout the owner made for the order screens, and forgets it when emptied', async () => {
+    expect((await service.getMenu(ctx, loc, 'en')).layout).toBeNull();
+    const layout = {
+      groups: [{ name: 'Drinks', color: 'amber' as const, categories: ['Wines', 'Coffee'] }],
+    };
+    await recipes.saveMenuLayout(ctx, loc, layout);
+    expect((await service.getMenu(ctx, loc, 'en')).layout).toEqual(layout);
+    await recipes.saveMenuLayout(ctx, loc, { groups: [] });
+    expect((await service.getMenu(ctx, loc, 'en')).layout).toBeNull();
+  });
+
   it('a drink has no course and is offered without any card', async () => {
     const tea = await recipes.saveDish(ctx, loc, null, {
       name: 'Tea',
@@ -493,6 +504,31 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
       response: { code: 'INGREDIENT_NOT_FOUND' },
     });
   });
+  it('a published dish made a drink leaves the food card and shows with the drinks', async () => {
+    const dish = (await service.getMenu(ctx, loc, 'en')).dishes.find((d) => d.id === soupId)!;
+    await recipes.saveDish(ctx, loc, dish.id, {
+      name: dish.name,
+      course: 0,
+      priceCents: 500,
+      vatRate: 21,
+      drink: true,
+      componentIds: [],
+    });
+    const menu = await service.getMenu(ctx, loc, 'en');
+    expect(menu.dishes.some((d) => d.id === dish.id)).toBe(false);
+    expect(menu.cards.flatMap((c) => c.dishIds)).not.toContain(dish.id);
+    expect(menu.drinks.some((d) => d.id === dish.id)).toBe(true);
+    // Back to a dish, for the tests after this one.
+    await recipes.saveDish(ctx, loc, soupId, {
+      name: dish.name,
+      course: 1,
+      priceCents: null,
+      vatRate: 9,
+      drink: false,
+      componentIds: [soupComponentId],
+    });
+  });
+
   it('deletes a dish from Receptuur and the drafts; the published card and orders keep it', async () => {
     expect(await db.menuItem.count({ where: { dishId: soupId } })).toBe(1);
     const plate = await db.plateOrder.findFirstOrThrow({ where: { dishId: soupId } });

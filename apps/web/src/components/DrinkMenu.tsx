@@ -1,23 +1,41 @@
-import type { MenuResponse } from '@plateguard/contracts';
+import { arrangeCategories, type MenuLayout, type MenuResponse } from '@plateguard/contracts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { euro } from '../money';
 import { ChevronLeft } from './icons';
+import { tileStyle } from './tileColor';
 
 type Drink = MenuResponse['drinks'][number];
 
 /**
  * The drinks card at the bar, as a till grid: categories first, then the drinks of one. A tap on
- * a drink adds it and the grid stays in that category for the next one.
+ * a drink adds it and the grid stays in that category for the next one. Categories follow the
+ * owner's layout, in the colour of their group; the bar has only drinks, so no group level.
  */
-export function DrinkMenu({ drinks, onAdd }: { drinks: Drink[]; onAdd: (d: Drink) => void }) {
+export function DrinkMenu({
+  drinks,
+  layout = null,
+  onAdd,
+}: {
+  drinks: Drink[];
+  layout?: MenuLayout | null;
+  onAdd: (d: Drink) => void;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(null);
-  const groups = new Map<string, Drink[]>();
-  for (const d of drinks) {
-    const c = d.category ?? t('tables:drinks.other');
-    groups.set(c, [...(groups.get(c) ?? []), d]);
-  }
+  const categoryOf = (d: Drink) => d.category ?? t('tables:drinks.other');
+  const arranged = arrangeCategories(
+    layout,
+    drinks.map((d) => ({ name: categoryOf(d), drink: true })),
+    { food: '', drinks: '', other: '' },
+  );
+  const groups = new Map(
+    arranged.flatMap((g) =>
+      g.categories.map(
+        (c) => [c, { color: g.color, list: drinks.filter((d) => categoryOf(d) === c) }] as const,
+      ),
+    ),
+  );
   // One category: straight to the drinks.
   const category = groups.size === 1 ? [...groups.keys()][0]! : open;
   const tile =
@@ -39,7 +57,7 @@ export function DrinkMenu({ drinks, onAdd }: { drinks: Drink[]; onAdd: (d: Drink
       </nav>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {category
-          ? (groups.get(category) ?? []).map((d) => (
+          ? (groups.get(category)?.list ?? []).map((d) => (
               <button
                 key={d.id}
                 type="button"
@@ -56,12 +74,13 @@ export function DrinkMenu({ drinks, onAdd }: { drinks: Drink[]; onAdd: (d: Drink
                 </span>
               </button>
             ))
-          : [...groups].map(([c, list]) => (
+          : [...groups].map(([c, { color, list }]) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setOpen(c)}
-                className={`${tile} bg-brand-soft`}
+                style={tileStyle(color)}
+                className={tile}
               >
                 <b className="text-[16px] leading-snug font-semibold text-brand-ink">{c}</b>
                 <span className="text-[12.5px] text-soft">

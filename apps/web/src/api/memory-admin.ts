@@ -36,6 +36,7 @@ export function createMemoryAdmin(
   | 'saveSettings'
   | 'allergyOptions'
   | 'saveAllergyOptions'
+  | 'saveMenuLayout'
   | 'profile'
   | 'saveProfile'
   | 'locations'

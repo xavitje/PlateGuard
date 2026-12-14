@@ -261,6 +261,8 @@ export interface MenuResponse {
   allergyOptions: AllergyOptions;
   /** Sold at the till without an allergy check. */
   drinks: { id: string; name: string; category: string | null; priceCents: number | null }[];
+  /** How the owner groups and orders the categories; null: the defaults. */
+  layout: MenuLayout | null;
 }
 
 export interface OrderLineResponse {
@@ -546,4 +548,67 @@ export interface PlatformStats {
   weeks: PlatformWeek[];
   /** Incidents reported in the last 30 days, per severity. */
   incidents30: { LOW: number; MEDIUM: number; HIGH: number };
+}
+
+/** Tile colours the owner can give a group on the order screens. */
+export const TILE_COLORS = ['brand', 'blue', 'amber', 'rose', 'violet', 'slate'] as const;
+export type TileColor = (typeof TILE_COLORS)[number];
+
+/**
+ * PUT /locations/:id/admin/menu-layout: how the order screens group the categories. Each group
+ * (for example "Food" or "Drinks") lists its categories in order, by the category names set on
+ * dishes and drinks. Categories left out still show, at the end.
+ */
+export const MenuLayoutZ = z.strictObject({
+  groups: z
+    .array(
+      z.strictObject({
+        name: z.string().trim().min(1).max(60),
+        color: z.enum(TILE_COLORS),
+        categories: z.array(z.string().trim().min(1).max(120)).max(100),
+      }),
+    )
+    .max(20),
+});
+export type MenuLayout = z.infer<typeof MenuLayoutZ>;
+export type LayoutGroup = MenuLayout['groups'][number];
+
+/** The stored layout; null when there is none or it cannot be read (the defaults apply). */
+export function readMenuLayout(stored: unknown): MenuLayout | null {
+  return MenuLayoutZ.safeParse(stored).data ?? null;
+}
+
+/**
+ * The groups to show, each with its categories in order. Without a layout: food, then drinks,
+ * categories as they come. With one: its groups in order, only categories that exist; any
+ * category it leaves out goes to a last group, so nothing on the menu is ever hidden. Empty
+ * groups are dropped.
+ */
+export function arrangeCategories(
+  layout: MenuLayout | null,
+  categories: { name: string; drink: boolean }[],
+  names: { food: string; drinks: string; other: string },
+): LayoutGroup[] {
+  const all = [...new Map(categories.map((c) => [c.name, c])).values()];
+  const groups: LayoutGroup[] = layout
+    ? layout.groups.map((g) => ({
+        ...g,
+        categories: [...new Set(g.categories)].filter((c) => all.some((x) => x.name === c)),
+      }))
+    : [
+        {
+          name: names.food,
+          color: 'brand',
+          categories: all.filter((c) => !c.drink).map((c) => c.name),
+        },
+        {
+          name: names.drinks,
+          color: 'blue',
+          categories: all.filter((c) => c.drink).map((c) => c.name),
+        },
+      ];
+  const placed = new Set(groups.flatMap((g) => g.categories));
+  const rest = all.filter((c) => !placed.has(c.name)).map((c) => c.name);
+  if (rest.length) groups.push({ name: names.other, color: 'slate', categories: rest });
+  return groups.filter((g) => g.categories.length > 0);
 }

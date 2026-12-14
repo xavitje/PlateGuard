@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import {
   localName,
   readAllergyOptions,
+  readMenuLayout,
+  type MenuLayout,
   type AllergyOptions,
   type MenuCard,
   type MenuResponse,
@@ -103,6 +105,17 @@ export class MenuRepository {
         select: { id: true, course: true, category: true, subcategory: true },
       });
       return new Map(rows.map(({ id, ...p }) => [id, p]));
+    });
+  }
+
+  /** How the owner groups the categories on the order screens; null: the defaults. */
+  async layout(ctx: TenantContext, locationId: string): Promise<MenuLayout | null> {
+    return this.prisma.forTenant(ctx, async (tx) => {
+      const l = await tx.location.findUnique({
+        where: { id: locationId },
+        select: { menuLayout: true },
+      });
+      return readMenuLayout(l?.menuLayout);
     });
   }
 
