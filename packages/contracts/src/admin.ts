@@ -353,6 +353,20 @@ export interface MenuImportProposal {
   dishes: ImportedDish[];
 }
 
+/** A drink read from a drinks menu. A proposal only, like ImportedDish. */
+export interface ImportedDrink {
+  name: string;
+  nameNl: string | null;
+  category: string | null;
+  priceCents: number | null;
+  /** 21 with alcohol, 9 without. */
+  vatRate: 0 | 9 | 21;
+}
+
+export interface DrinkImportProposal {
+  drinks: ImportedDrink[];
+}
+
 /** The restaurant as guests and staff see it: name, address and one photo. */
 export const LocationProfileZ = z.strictObject({
   name: Name,

@@ -29,6 +29,7 @@ import type {
   MenuDraftResponse,
   MenuImportInput,
   MenuImportProposal,
+  DrinkImportProposal,
   LoginResponse,
   PinLogin,
   SignInLocationResponse,
@@ -110,6 +111,8 @@ export interface AdminClient {
   publishMenu(location: string, menuId?: string): Promise<MenuDraftResponse>;
   /** Reads dishes from photos or a PDF of a menu. Saves nothing. */
   importMenu(location: string, body: MenuImportInput): Promise<MenuImportProposal>;
+  /** Reads drinks from a photo or PDF of a drinks menu; saves nothing. */
+  importDrinks(location: string, body: MenuImportInput): Promise<DrinkImportProposal>;
   /** The printable allergen card of a published menu version, as a PDF. */
   allergenCard(location: string, versionId: string, locale: string): Promise<Blob>;
   floors(location: string): Promise<AdminFloor[]>;
@@ -330,6 +333,7 @@ export function createHttpClient(
         call(adm(l, `menu/items${card(m)}`), { method: 'PUT', body: { dishIds } }),
       publishMenu: (l, m) => call(adm(l, `menu/publish${card(m)}`), { method: 'POST' }),
       importMenu: (l, body) => call(adm(l, 'menu/import'), { method: 'POST', body }),
+      importDrinks: (l, body) => call(adm(l, 'menu/import-drinks'), { method: 'POST', body }),
       allergenCard: (l, id, locale) =>
         call(adm(l, `menu/versions/${id}/card.pdf?locale=${locale}`), { blob: true }),
       floors: (l) => call(adm(l, 'floors')),

@@ -5,7 +5,11 @@ import {
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import type { MenuImportInput, MenuImportProposal } from '@plateguard/contracts';
+import type {
+  DrinkImportProposal,
+  MenuImportInput,
+  MenuImportProposal,
+} from '@plateguard/contracts';
 import { cleanIngredientName, missingAllergens, vagueIngredient } from '@plateguard/domain';
 import { z } from 'zod';
 
@@ -32,12 +36,23 @@ For each dish:
 
 Skip drinks unless the menu is only drinks. Do not invent dishes that are not on the menu.`;
 
+const DRINKS_PROMPT = `These are photos or a PDF of a restaurant's drinks menu. Read every drink on it.
+
+For each drink:
+- name and nameNl: the drink in English and in Dutch. The one in the menu's language exactly as
+  written on the menu; the other a plain translation. A brand stays as it is ("Coca-Cola").
+- category: the menu section it is under (for example "Frisdranken", "Bieren", "Wijnen"), or null.
+- priceCents: the price in euro cents, or null when there is none. A drink sold by the glass and
+  by the bottle is two drinks ("Huiswijn rood, glas" and "Huiswijn rood, fles").
+- vatRate: Dutch btw in the price: 21 for anything with alcohol (beer, wine, spirits, cocktails),
+  9 for everything else (soft drinks, juice, coffee, tea, water, alcohol-free beer up to 0.5%).
+
+Skip food. Do not invent drinks that are not on the menu.`;
+
 /** Turns a photo or PDF of a menu into dishes for the owner to check. Saves nothing. */
 @Injectable()
 export class MenuImportService {
   async extract(input: MenuImportInput, allergenCodes: string[]): Promise<MenuImportProposal> {
-    if (!process.env.ANTHROPIC_API_KEY)
-      throw new ServiceUnavailableException({ code: 'MENU_IMPORT_NOT_CONFIGURED' });
     const codes = z.enum(allergenCodes as [string, ...string[]]);
     const Output = z.object({
       dishes: z.array(
@@ -64,6 +79,48 @@ export class MenuImportService {
         }),
       ),
     });
+    const { dishes } = await this.read(
+      input,
+      `${PROMPT}\n\nAllergen codes: ${allergenCodes.join(', ')}`,
+      Output,
+    );
+    return { dishes: dishes.map(tidy).filter((d) => d.name && d.components.length) };
+  }
+
+  /** Every drink on a drinks menu, with its price and btw rate. */
+  async extractDrinks(input: MenuImportInput): Promise<DrinkImportProposal> {
+    const Output = z.object({
+      drinks: z.array(
+        z.object({
+          name: z.string(),
+          nameNl: z.string(),
+          category: z.string().nullable(),
+          priceCents: z.number().int().nullable(),
+          vatRate: z.union([z.literal(0), z.literal(9), z.literal(21)]),
+        }),
+      ),
+    });
+    const { drinks } = await this.read(input, DRINKS_PROMPT, Output);
+    const cut = (s: string) => s.trim().slice(0, 120);
+    return {
+      drinks: drinks
+        .map((d) => ({
+          name: cut(d.name) || cut(d.nameNl),
+          nameNl: cut(d.nameNl) || null,
+          category: d.category ? cut(d.category) || null : null,
+          priceCents:
+            d.priceCents !== null && d.priceCents >= 0 && d.priceCents <= 1_000_000
+              ? d.priceCents
+              : null,
+          vatRate: d.vatRate,
+        }))
+        .filter((d) => d.name),
+    };
+  }
+
+  private async read<T>(input: MenuImportInput, prompt: string, Output: z.ZodType<T>): Promise<T> {
+    if (!process.env.ANTHROPIC_API_KEY)
+      throw new ServiceUnavailableException({ code: 'MENU_IMPORT_NOT_CONFIGURED' });
     const client = new Anthropic();
     // Streamed: a long menu can take minutes, past the SDK's non-streaming timeout guard.
     const message = await client.messages
@@ -86,7 +143,7 @@ export class MenuImportService {
                       source: { type: 'base64', media_type: f.mediaType, data: f.data },
                     } as const),
               ),
-              { type: 'text', text: `${PROMPT}\n\nAllergen codes: ${allergenCodes.join(', ')}` },
+              { type: 'text', text: prompt },
             ],
           },
         ],
@@ -108,7 +165,7 @@ export class MenuImportService {
         code: 'MENU_IMPORT_FAILED',
         details: { stopReason: message.stop_reason },
       });
-    return { dishes: parsed.data.dishes.map(tidy).filter((d) => d.name && d.components.length) };
+    return parsed.data;
   }
 }
 

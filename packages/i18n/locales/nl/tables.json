@@ -146,7 +146,7 @@
     "tab": "Bar",
     "order": "Deze bestelling",
     "less": "Eén {name} minder",
-    "noDrinks": "Nog geen drankjes. Voeg ze toe bij Recepten als gerecht met Drank aan, met een prijs.",
+    "noDrinks": "Nog geen drankjes. Voeg ze toe bij Beheer › Dranken, met een prijs.",
     "fromTables": "Van de tafels",
     "done": "Klaar",
     "poured": "{name} voor tafel {table} is ingeschonken",

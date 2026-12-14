@@ -247,6 +247,12 @@ export class RecipesController {
     return this.menuImport.extract(body, codes);
   }
 
+  /** Reads drinks from photos or a PDF of a drinks menu. Saves nothing either. */
+  @Post('menu/import-drinks')
+  importDrinks(@Body(new ZodPipe(MenuImportInputZ)) body: MenuImportInput) {
+    return this.menuImport.extractDrinks(body);
+  }
+
   @Post('menu/publish')
   @RequirePermission('menu.publish')
   publish(
