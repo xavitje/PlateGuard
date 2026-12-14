@@ -12,6 +12,7 @@ import {
 import {
   AlertsReadZ,
   AuditfileQueryZ,
+  RevenueQueryZ,
   BarSaleZ,
   BillCorrectionZ,
   DrinkAddZ,
@@ -22,6 +23,7 @@ import {
   SeatUpdateZ,
   type AlertsRead,
   type AuditfileQuery,
+  type RevenueQuery,
   type BarSale,
   type BillCorrection,
   type DrinkAdd,
@@ -207,6 +209,17 @@ export class ServiceController {
   @RequirePermission('till.close')
   tillCloses(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
     return this.service.tillCloses(ctx, locationId);
+  }
+
+  /** Turnover per day or month and per product, for the owner and managers. */
+  @Get('till/revenue')
+  @RequirePermission('dashboard.view')
+  revenue(
+    @Tenant() ctx: TenantContext,
+    @Param('locationId') locationId: string,
+    @Query(new ZodPipe(RevenueQueryZ)) q: RevenueQuery,
+  ) {
+    return this.service.revenue(ctx, locationId, q);
   }
 
   /** The Auditfile Afrekensystemen (XAA 3.2) for the tax office or the accountant. */

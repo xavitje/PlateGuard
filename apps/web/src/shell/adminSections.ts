@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
 import { useClient, useLocationId, useMe } from '../service/ServiceProvider';
 
-export type AdminGroup = 'start' | 'menu' | 'restaurant' | 'safety' | 'integrations';
+export type AdminGroup = 'start' | 'menu' | 'restaurant' | 'till' | 'safety' | 'integrations';
 
 export interface AdminSectionDef {
   slug: string;
@@ -34,6 +34,7 @@ export const ADMIN_SECTIONS: AdminSectionDef[] = [
     permission: 'floorplan.edit',
   },
   { slug: 'staff', key: 'admin:nav.staff', group: 'restaurant', permission: 'staff.manage' },
+  { slug: 'revenue', key: 'admin:nav.revenue', group: 'till', permission: 'dashboard.view' },
   { slug: 'dashboard', key: 'admin:nav.dashboard', group: 'safety', permission: 'dashboard.view' },
   { slug: 'incidents', key: 'admin:nav.incidents', group: 'safety', permission: 'incident.manage' },
   { slug: 'visits', key: 'admin:nav.visits', group: 'safety', permission: 'incident.manage' },

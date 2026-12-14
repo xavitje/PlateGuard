@@ -100,10 +100,36 @@ export const AuditfileQueryZ = z
     to: z.iso.date(),
     vatNumber: z.string().trim().max(30).default(''),
   })
-  .refine((q) => q.from <= q.to && Date.parse(q.to) - Date.parse(q.from) <= 366 * 86_400_000, {
-    message: 'from..to must be at most a year, from first',
-  });
+  .refine(atMostAYear, { message: 'from..to must be at most a year, from first' });
 export type AuditfileQuery = z.infer<typeof AuditfileQueryZ>;
+
+function atMostAYear(q: { from: string; to: string }): boolean {
+  return q.from <= q.to && Date.parse(q.to) - Date.parse(q.from) <= 366 * 86_400_000;
+}
+
+/** GET /locations/:id/till/revenue: turnover of the days from..to (both included, at most a year). */
+export const RevenueQueryZ = z
+  .strictObject({ from: z.iso.date(), to: z.iso.date() })
+  .refine(atMostAYear, { message: 'from..to must be at most a year, from first' });
+export type RevenueQuery = z.infer<typeof RevenueQueryZ>;
+
+/**
+ * Turnover of a period from the bills paid in it: totals as on the day close, then per day (or
+ * per month over a range of more than two months) and per product.
+ */
+export interface RevenueResponse {
+  from: string;
+  to: string;
+  bills: number;
+  totalCents: number;
+  vat: { rate: number; grossCents: number; vatCents: number; netCents: number }[];
+  corrections: { count: number; cents: number };
+  payments: { method: 'CASH' | 'CARD'; count: number; amountCents: number; tipCents: number }[];
+  tipCents: number;
+  unit: 'day' | 'month';
+  periods: { period: string; bills: number; totalCents: number }[];
+  products: { name: string; quantity: number; totalCents: number }[];
+}
 
 /** POST /locations/:id/till/close: the cash counted in the drawer; the day is then closed. */
 export const TillCloseZ = z.strictObject({ countedCashCents: CentsZ });

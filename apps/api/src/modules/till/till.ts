@@ -1,10 +1,12 @@
 import type { Prisma, TenantTx } from '@plateguard/db';
-import { amountDue, billTotals, tillFigures } from '@plateguard/domain';
+import { amountDue, billTotals, revenueFigures, tillFigures } from '@plateguard/domain';
+import { startOfDay } from '../incident/visit.repository.js';
 import { openDrawer } from '../print/print-queue.js';
 import type {
   BarQueueItem,
   BillResponse,
   PaymentInput,
+  RevenueResponse,
   TillReportResponse,
 } from '@plateguard/contracts';
 
@@ -370,6 +372,33 @@ export async function closeDay(
     },
   });
   return report;
+}
+
+/** Turnover of the bills paid on the days from..to (Amsterdam days, both included). */
+export async function revenue(
+  tx: TenantTx,
+  q: { locationId: string; from: string; to: string },
+): Promise<RevenueResponse> {
+  const dayAfter = new Date(Date.parse(`${q.to}T00:00:00Z`) + 86_400_000).toISOString();
+  const bills = await tx.bill.findMany({
+    where: {
+      locationId: q.locationId,
+      status: 'PAID',
+      closedAt: { gte: startOfDay(q.from), lt: startOfDay(dayAfter.slice(0, 10)) },
+    },
+    include: { lines: true, payments: true },
+  });
+  const f = revenueFigures(
+    bills.map((b) => ({ ...b, closedAt: b.closedAt! })),
+    q.from,
+    q.to,
+  );
+  return {
+    from: q.from,
+    to: q.to,
+    ...f,
+    payments: f.payments as RevenueResponse['payments'],
+  };
 }
 
 /** Earlier day closes, newest first, as they were reported then. */

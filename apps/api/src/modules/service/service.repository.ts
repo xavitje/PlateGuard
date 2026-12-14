@@ -22,6 +22,7 @@ import {
   pour,
   sellAtBar,
   tillCloses,
+  revenue,
   tillReport,
 } from '../till/till.js';
 import { positionOf, sizeOf } from '../setup/floorplan.repository.js';
@@ -520,6 +521,10 @@ export class ServiceRepository {
       const bill = await tx.bill.findUnique({ where: { visitId }, select: { id: true } });
       return bill ? pay(tx, { billId: bill.id, input, userId }) : ('NO_BILL' as const);
     });
+  }
+
+  revenue(ctx: TenantContext, locationId: string, q: { from: string; to: string }) {
+    return this.prisma.forTenant(ctx, (tx) => revenue(tx, { locationId, ...q }));
   }
 
   /** The Auditfile Afrekensystemen of the days from..to; see till/auditfile.ts. */
