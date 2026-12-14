@@ -452,6 +452,7 @@
     "intro": "Allergy incidents reported by staff. What was known at that moment is frozen with each report; the guest data of that visit is kept for the follow-up.",
     "none": "No incidents reported.",
     "report": "Report incident",
+    "reportPlate": "Report an incident for {dish}",
     "reportTitle": "Report an incident at table {table}",
     "reportHow": "What happened? The plate, its checks and who did what are saved with the report as they are now.",
     "plate": "Plate",

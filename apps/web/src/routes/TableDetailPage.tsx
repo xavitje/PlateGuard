@@ -19,7 +19,7 @@ import { PayPanel } from '../components/PayPanel';
 import { Receipt } from '../components/Receipt';
 import { useCan } from '../admin/hooks';
 import { DrinkMenu } from '../components/DrinkMenu';
-import { IncidentReport } from '../components/IncidentReport';
+import { IncidentReport, PlateIncident } from '../components/IncidentReport';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { SeveritySegment } from '../components/SeveritySegment';
 import {
@@ -168,6 +168,13 @@ export function TableDetailPage() {
       ? [{ line, dish, result: assess({ dish, guest: current, choices: line.choices }) }]
       : [];
   });
+  const allPlates = (table?.bySeat ?? []).flatMap((s) =>
+    s.orders.map((o) => ({
+      id: o.id,
+      seat: s.seat,
+      name: dishes.find((d) => d.id === o.dishId)?.name ?? '',
+    })),
+  );
 
   return (
     <>
@@ -468,6 +475,14 @@ export function TableDetailPage() {
                     {t('tables:confirmStop.shown', { note: line.note })}
                   </p>
                 )}
+                {line.status === 'SERVED' && (
+                  <PlateIncident
+                    label={label}
+                    seats={seats}
+                    plate={{ id: line.id, seat, name: dish.name }}
+                    plates={allPlates}
+                  />
+                )}
               </div>
             ))}
           </section>
@@ -518,18 +533,7 @@ export function TableDetailPage() {
               onPaid={setReceipt}
             />
           )}
-          <IncidentReport
-            label={label}
-            seats={seats}
-            seat={seat}
-            plates={table.bySeat.flatMap((s) =>
-              s.orders.map((o) => ({
-                id: o.id,
-                seat: s.seat,
-                name: dishes.find((d) => d.id === o.dishId)?.name ?? '',
-              })),
-            )}
-          />
+          <IncidentReport label={label} seats={seats} seat={seat} plates={allPlates} />
         </>
       )}
     </>

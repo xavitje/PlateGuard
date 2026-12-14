@@ -452,6 +452,7 @@
     "intro": "Allergie-incidenten die het team heeft gemeld. Wat er op dat moment bekend was, wordt bij elke melding vastgelegd; de gastgegevens van dat bezoek blijven bewaard voor de opvolging.",
     "none": "Geen incidenten gemeld.",
     "report": "Incident melden",
+    "reportPlate": "Incident melden voor {dish}",
     "reportTitle": "Incident melden bij tafel {table}",
     "reportHow": "Wat is er gebeurd? Het bord, de checks en wie wat deed worden zoals ze nu zijn bij de melding opgeslagen.",
     "plate": "Bord",
