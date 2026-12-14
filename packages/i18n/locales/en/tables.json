@@ -136,7 +136,8 @@
     "change": "Received {tendered}, change",
     "tips": "Of which tip",
     "print": "Print",
-    "done": "Done"
+    "done": "Done",
+    "offline": "Receipt (offline, number follows)"
   },
   "bar": {
     "title": "Bar",
@@ -146,7 +147,9 @@
     "noDrinks": "No drinks yet. Add them in Recipes as a dish with Drink switched on, with a price.",
     "fromTables": "From the tables",
     "done": "Done",
-    "poured": "{name} for table {table} is poured"
+    "poured": "{name} for table {table} is poured",
+    "waiting": "{count, plural, one {# sale} other {# sales}} made without internet not sent yet. This happens by itself once connected.",
+    "refused": "{count, plural, one {# offline sale was} other {# offline sales were}} refused (for example a price that changed meanwhile). Ask a manager to look at it."
   },
   "close": {
     "title": "Day close",
@@ -172,6 +175,7 @@
       "gross": "Turnover {rate}% VAT",
       "vat": "VAT {rate}%",
       "net": "Excl. VAT {rate}%"
-    }
+    },
+    "waiting": "This device still holds {count, plural, one {# sale} other {# sales}} made without internet. Close the day once {count, plural, one {it is} other {they are}} sent."
   }
 }

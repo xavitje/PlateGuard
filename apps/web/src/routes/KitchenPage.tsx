@@ -1,6 +1,7 @@
 import type { KitchenResponse, KitchenTicketResponse } from '@plateguard/contracts';
 import type { AllergySubject, ChecklistItem } from '@plateguard/domain';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
+import { useOnline } from '../offline';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
@@ -16,18 +17,6 @@ import { groupTickets } from './kitchen-groups';
 const REASONS = ['unsafe', 'missing', 'wrong'] as const;
 /** The list refreshes every 5 s: three missed refreshes and the screen no longer counts as live. */
 const STALE_MS = 15_000;
-
-const onlineStore = {
-  subscribe: (cb: () => void) => {
-    window.addEventListener('online', cb);
-    window.addEventListener('offline', cb);
-    return () => {
-      window.removeEventListener('online', cb);
-      window.removeEventListener('offline', cb);
-    };
-  },
-  get: () => navigator.onLine,
-};
 
 function useNow(ms: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -121,7 +110,7 @@ export function KitchenPage() {
   const step = useTourStep();
   const [selected, setSelected] = useState<string | null>(null);
   const navigate = useNavigate();
-  const online = useSyncExternalStore(onlineStore.subscribe, onlineStore.get);
+  const online = useOnline();
   const now = useNow(5_000);
   const { time } = useClock();
   // Always to Profile, never history back: a cook lands here straight from login, so "back"

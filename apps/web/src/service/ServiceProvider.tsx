@@ -26,6 +26,15 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { ServiceClient } from '../api/client';
 import { getToken, setToken } from '../session';
+import {
+  flushOutbox,
+  forgetKept,
+  kept,
+  noAnswer,
+  offlineReceipt,
+  outbox,
+  type OfflineSale,
+} from '../offline';
 
 /** Fired by the HTTP client when the API says the session ended. */
 export const SIGNED_OUT_EVENT = 'pg:signed-out';
@@ -65,6 +74,7 @@ export function ServiceProvider({
 
   const signOut = useCallback(() => {
     setToken(null);
+    forgetKept();
     setSignedIn(false);
     // The platform screen has its own session: leaving a restaurant keeps it working.
     qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'platform' });
@@ -110,7 +120,7 @@ const lang = (l: string) => (l === 'nl' ? 'nl' : 'en');
 export function useMe() {
   const client = useClient();
   const { signedIn } = useSession();
-  return useQuery({ queryKey: ['me'], queryFn: () => client.me(), enabled: signedIn });
+  return useQuery({ queryKey: ['me'], ...kept('me', () => client.me()), enabled: signedIn });
 }
 
 /** The location this device works for: the first one the user may see, until a picker exists. */
@@ -134,7 +144,7 @@ export function useMenu() {
   const locale = lang(useTranslation().i18n.language);
   return useQuery({
     queryKey: ['menu', loc, locale],
-    queryFn: () => client.menu(loc!, locale),
+    ...kept(`menu.${loc}.${locale}`, () => client.menu(loc!, locale)),
     enabled: !!loc,
     staleTime: 60_000,
   });
@@ -246,15 +256,51 @@ export function usePay(label: string) {
 }
 
 /** A paid sale at the bar; the answer is the receipt. */
+/**
+ * Sells at the bar. Without internet the sale is kept on the device and the receipt says its
+ * number follows; useOutboxSync() sends it later. lines: names and prices for that receipt.
+ */
 export function useBarSale() {
   const client = useClient();
   const loc = useLocationId();
   return useMutation({
-    mutationFn: (sale: BarSale) => {
+    mutationFn: async ({
+      sale,
+      lines,
+    }: {
+      sale: BarSale;
+      lines: Parameters<typeof offlineReceipt>[1];
+    }) => {
       if (!loc) throw new Error('No location');
-      return client.sellAtBar(loc, sale);
+      const s: OfflineSale = { ...sale, clientRef: sale.clientRef ?? crypto.randomUUID() };
+      try {
+        return await client.sellAtBar(loc, s);
+      } catch (e) {
+        if (!noAnswer(e)) throw e;
+        outbox.add({ loc, sale: s, at: new Date().toISOString() });
+        return offlineReceipt(s, lines);
+      }
     },
   });
+}
+
+/** Sends the sales kept offline: now, when the connection is back, and every 30 s. */
+export function useOutboxSync() {
+  const client = useClient();
+  const qc = useQueryClient();
+  useEffect(() => {
+    const flush = () =>
+      void flushOutbox((l, sale) => client.sellAtBar(l, sale)).then((n) => {
+        if (n) void qc.invalidateQueries({ queryKey: ['till'] });
+      });
+    flush();
+    const id = setInterval(flush, 30_000);
+    window.addEventListener('online', flush);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('online', flush);
+    };
+  }, [client, qc]);
 }
 
 /** Drinks from the tables for the bar; refreshes often, like the kitchen. */

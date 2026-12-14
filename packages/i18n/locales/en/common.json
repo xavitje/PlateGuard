@@ -31,5 +31,6 @@
       "lead": "This page stopped working. Nothing you saved is lost. Go back to the start and try again."
     },
     "home": "Back to the start"
-  }
+  },
+  "offline": "No internet. The bar keeps selling and sends it later; orders for the kitchen wait until the connection is back."
 }

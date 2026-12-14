@@ -266,6 +266,8 @@ De app bewaart een paar gegevens in de lokale opslag van je browser (localStorag
 - pg.locale: de taal die je kiest.
 - pg.theme: licht of donker thema.
 - pg.dishPicker: of je gerechten als lijst of als raster ziet.
+- pg.cache.: de kaart en je profiel van de laatste keer, zodat de app ook zonder internet opent. Weg zodra je uitlogt.
+- pg.outbox: barverkopen die zonder internet zijn gedaan en nog naar PlateGuard moeten. Ze blijven staan tot ze verstuurd zijn, ook na uitloggen, omdat het betaalde verkopen zijn.
 
 Deze gegevens blijven op je apparaat staan tot je uitlogt of ze wist via de instellingen van je browser. Wij gebruiken ze niet om je te volgen.
 

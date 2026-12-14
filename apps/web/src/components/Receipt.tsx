@@ -22,7 +22,9 @@ export function Receipt({
       className="receipt mx-auto mt-2 grid max-w-sm gap-2 rounded-[18px] bg-card p-4 text-[14.5px]"
     >
       <h2 className="text-center text-[17px] font-semibold">
-        {t('tables:receipt.number', { number: bill.number ?? '' })}
+        {bill.number === null
+          ? t('tables:receipt.offline')
+          : t('tables:receipt.number', { number: bill.number })}
       </h2>
       <p className="text-center text-[13px] text-soft">
         {place}

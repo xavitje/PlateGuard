@@ -7,7 +7,7 @@ import { homeFor } from './home';
 export function HomeRedirect() {
   const { t } = useTranslation();
   const me = useMe();
-  if (me.isError) return <Navigate to="/tables" replace />;
+  if (me.isError && !me.data) return <Navigate to="/tables" replace />;
   if (!me.data) return <p className="p-6 text-sm text-soft">{t('common:loading')}</p>;
   return <Navigate to={homeFor(me.data.locations[0]?.permissions ?? [])} replace />;
 }

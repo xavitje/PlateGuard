@@ -222,7 +222,8 @@ export async function pay(
 
 /**
  * A sale at the bar, paid at once: a bill without a table, its lines and the payment in one
- * transaction, so an unpaid bar sale never exists. The payment must be the exact total.
+ * transaction, so an unpaid bar sale never exists. The payment must be the exact total. A sale
+ * whose clientRef is already booked (a device sending its offline sales again) answers that bill.
  */
 export async function sellAtBar(
   tx: TenantTx,
@@ -230,9 +231,16 @@ export async function sellAtBar(
     locationId: string;
     lines: { dishId: string; quantity: number }[];
     payment: PaymentInput;
+    clientRef?: string;
     userId: string;
   },
 ): Promise<{ billId: string } | 'DISH_NOT_FOUND' | 'WRONG_AMOUNT'> {
+  if (s.clientRef) {
+    const done = await tx.bill.findFirst({
+      where: { locationId: s.locationId, clientRef: s.clientRef },
+    });
+    if (done) return { billId: done.id };
+  }
   const ids = [...new Set(s.lines.map((l) => l.dishId))];
   const dishes = await tx.dish.findMany({
     where: { id: { in: ids }, locationId: s.locationId, kind: 'DRINK', deletedAt: null },
@@ -245,7 +253,12 @@ export async function sellAtBar(
   );
   if (s.payment.amountCents !== total) return 'WRONG_AMOUNT';
   const bill = await tx.bill.create({
-    data: { locationId: s.locationId, label: 'Bar', openedById: s.userId },
+    data: {
+      locationId: s.locationId,
+      label: 'Bar',
+      openedById: s.userId,
+      clientRef: s.clientRef ?? null,
+    },
   });
   for (const l of s.lines) {
     const d = dishOf.get(l.dishId)!;

@@ -515,11 +515,19 @@ export class ServiceRepository {
   }
 
   /** A paid bar sale, as its receipt; see sellAtBar() in the till. */
-  sellAtBar(ctx: TenantContext, locationId: string, sale: BarSale, userId: string) {
-    return this.prisma.forTenant(ctx, async (tx) => {
-      const r = await sellAtBar(tx, { locationId, ...sale, userId });
-      return typeof r === 'string' ? r : (await billView(tx, { id: r.billId }))!;
-    });
+  async sellAtBar(ctx: TenantContext, locationId: string, sale: BarSale, userId: string) {
+    const sell = () =>
+      this.prisma.forTenant(ctx, async (tx) => {
+        const r = await sellAtBar(tx, { locationId, ...sale, userId });
+        return typeof r === 'string' ? r : (await billView(tx, { id: r.billId }))!;
+      });
+    try {
+      return await sell();
+    } catch (e) {
+      // The same offline sale sent twice at once: the other one booked it, so answer that bill.
+      if (sale.clientRef && (e as { code?: string }).code === 'P2002') return sell();
+      throw e;
+    }
   }
 
   barQueue(ctx: TenantContext, locationId: string) {
