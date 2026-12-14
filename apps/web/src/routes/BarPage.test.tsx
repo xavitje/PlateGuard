@@ -46,6 +46,8 @@ describe('BarPage', () => {
       </I18nProvider>,
     );
     const beer = await screen.findByRole('button', { name: /^Add Beer/ });
+    // The drinks card, by category.
+    expect(screen.getByRole('heading', { name: 'Soft drinks' })).toBeTruthy();
     fireEvent.click(beer);
     fireEvent.click(beer);
     fireEvent.click(screen.getByRole('button', { name: /^Add Cola/ }));

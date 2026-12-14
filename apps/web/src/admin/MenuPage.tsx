@@ -143,7 +143,9 @@ export function MenuPage() {
   const menuId = card?.id;
   const draft = useMenuDraft(menuId).data;
   // Drinks are rung up from the table, not put on the allergen menu.
-  const dishes = (useAdmin('dishes').data ?? []).filter((d) => !d.drink);
+  const allDishes = useAdmin('dishes').data ?? [];
+  const dishes = allDishes.filter((d) => !d.drink);
+  const drinkCount = allDishes.length - dishes.length;
   const setItems = useAdminSave(
     (c, l, ids: string[]) => c.setMenuItems(l, ids, menuId),
     (qc, loc, [ids]) =>
@@ -175,6 +177,9 @@ export function MenuPage() {
     <div className="grid max-w-3xl gap-5">
       <PageHeader title={t('admin:nav.menus')} description={t('admin:menu.intro')} />
       <CardPicker cards={cards} open={card.id} onOpen={setPicked} />
+      <p className="rounded-[14px] bg-mist px-4 py-3 text-[14px] text-soft">
+        {t('admin:menu.drinksNote', { count: drinkCount })}
+      </p>
 
       <section className="rounded-[18px] bg-card p-4 shadow-card sm:p-5">
         <CardSettings key={card.id} card={card} onDeleted={() => setPicked(null)} />

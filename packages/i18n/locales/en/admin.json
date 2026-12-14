@@ -139,7 +139,7 @@
     "vat21": "21% alcohol",
     "vat0": "0% no VAT",
     "drink": "Drink",
-    "drinkHint": "Rung up at the table or the bar. Not on the allergen menu and not checked for allergies.",
+    "drinkHint": "Always available, all day, apart from the cards and without a course: ring it up at the table or the bar. Not on the allergen card and no allergy check.",
     "components": "Components, in plate order",
     "addComponent": "Add a component",
     "category": "Category",
@@ -185,7 +185,8 @@
       "timesHint": "For example Breakfast 07:00 to 11:00. Between these times service and the guest menu open this card by themselves. You can leave them empty. Each card is published on its own.",
       "bothTimes": "Fill in both times, or neither.",
       "delete": "Delete card"
-    }
+    },
+    "drinksNote": "Drinks are on no card: they can be ordered all day, at the table and at the bar. Make them in Recipes with Drink on."
   },
   "floors": {
     "intro": "Floors appear in this order in the service app. A hidden floor, like a closed terrace, disappears from service and keeps its tables.",
