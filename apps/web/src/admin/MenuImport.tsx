@@ -108,6 +108,9 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const cards = useAdmin('menus').data ?? [];
   const [cardId, setCardId] = useState('');
+  // A new card for these dishes, such as "Lunch" next to an existing dinner card.
+  const [newCard, setNewCard] = useState('');
+  const making = cardId === 'new';
   const read = useMutation({
     mutationFn: async () => {
       const body = { files: await Promise.all(files.map(toBase64)) };
@@ -121,13 +124,19 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
     },
   });
   const save = useMutation({
-    mutationFn: () =>
-      importDishes(
+    mutationFn: async () => {
+      let menuId = cardId || undefined;
+      if (making) {
+        const list = await client.admin.createMenu(loc!, { name: newCard.trim() });
+        menuId = list.find((c) => !cards.some((o) => o.id === c.id))?.id;
+      }
+      return importDishes(
         client.admin,
         loc!,
         dishes!.filter((_, i) => picked.has(i)),
-        cardId || undefined,
-      ),
+        menuId,
+      );
+    },
     onSuccess: () => {
       setDishes(null);
       return Promise.all([
@@ -228,27 +237,39 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
               </li>
             ))}
           </ul>
-          {cards.length > 1 && (
-            <label className="flex flex-wrap items-center gap-2 text-[14px]">
-              {t('admin:import.card')}
-              <select
-                className={`${input} w-auto`}
-                value={cardId || cards[0]!.id}
-                onChange={(e) => setCardId(e.target.value)}
-              >
-                {cards.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {cards.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-[14px]">
+              <label className="flex flex-wrap items-center gap-2">
+                {t('admin:import.card')}
+                <select
+                  className={`${input} w-auto`}
+                  value={cardId || cards[0]!.id}
+                  onChange={(e) => setCardId(e.target.value)}
+                >
+                  {cards.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                  <option value="new">{t('admin:import.newCard')}</option>
+                </select>
+              </label>
+              {making && (
+                <input
+                  className={`${input} w-auto`}
+                  aria-label={t('admin:menu.cards.name')}
+                  placeholder={t('admin:import.newCardHint')}
+                  value={newCard}
+                  onChange={(e) => setNewCard(e.target.value)}
+                />
+              )}
+            </div>
           )}
           <SaveError error={save.error} />
           <div className="flex gap-3">
             <button
               className={primary}
-              disabled={picked.size === 0 || save.isPending}
+              disabled={picked.size === 0 || save.isPending || (making && !newCard.trim())}
               onClick={() => save.mutate()}
             >
               {t('admin:import.save', { count: picked.size })}

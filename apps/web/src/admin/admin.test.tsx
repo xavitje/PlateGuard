@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { I18nProvider } from '../i18n';
 import { createMemoryClient } from '../api/memory-client';
 import { ServiceProvider } from '../service/ServiceProvider';
+import { MenuImport } from './MenuImport';
 import { MenuPage } from './MenuPage';
 import { RecipesPage } from './RecipesPage';
 
@@ -165,5 +166,36 @@ describe('Menu cards', () => {
     expect((screen.getByLabelText('Valid from') as HTMLInputElement).value).toBe('2999-01-08');
     expect((screen.getByLabelText('Valid until') as HTMLInputElement).value).toBe('2999-01-14');
     expect((screen.getByLabelText('Tomato soup') as HTMLInputElement).checked).toBe(true);
+  });
+});
+
+describe('Menu import', () => {
+  it('puts the imported dishes on a new card in one go', async () => {
+    const client = createMemoryClient();
+    render(
+      <I18nProvider locale="en">
+        <ServiceProvider client={client} signedIn>
+          <MenuImport onReview={() => {}} />
+        </ServiceProvider>
+      </I18nProvider>,
+    );
+    const pdf = new File(['%PDF-1.4'], 'lunch.pdf', { type: 'application/pdf' });
+    // jsdom's File has no arrayBuffer.
+    pdf.arrayBuffer = async () => new TextEncoder().encode('%PDF-1.4').buffer as ArrayBuffer;
+    fireEvent.change(await screen.findByLabelText('Menu photos or PDF'), {
+      target: { files: [pdf] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Read menu' }));
+    const select = await screen.findByLabelText(/^On card/);
+    fireEvent.change(select, { target: { value: 'new' } });
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: /Add 1 dish/ });
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Card name'), { target: { value: 'Lunch' } });
+    fireEvent.click(save);
+    await waitFor(async () => {
+      const lunch = (await client.admin.menus('loc')).find((c) => c.name === 'Lunch');
+      expect(lunch).toBeTruthy();
+      expect((await client.admin.menuDraft('loc', lunch!.id)).dishIds).toHaveLength(1);
+    });
   });
 });
