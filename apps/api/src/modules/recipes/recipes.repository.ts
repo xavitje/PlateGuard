@@ -332,7 +332,8 @@ export class RecipesRepository {
     return this.tx(ctx, async (tx) => {
       const data = {
         name: input.name,
-        course: input.course,
+        // A drink has no course: it goes to the bar whenever it is rung up.
+        course: input.drink ? 0 : input.course,
         category: input.category?.trim() || null,
         subcategory: (input.category?.trim() && input.subcategory?.trim()) || null,
         priceCents: input.priceCents,
