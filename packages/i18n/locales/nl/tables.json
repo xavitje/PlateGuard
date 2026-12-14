@@ -12,7 +12,7 @@
   "noAllergy": "Geen allergie",
   "addAllergenHint": "Allergieën starten op Ernstig, intoleranties op Intolerantie. Pas het aan na overleg met de gast.",
   "menuForSeat": "Kaart voor stoel {seat}",
-  "addCustom": "Staat er niet tussen? Typ hem zelf",
+  "addCustom": "Staat het er niet tussen? Typ het zelf in",
   "customPlaceholder": "Bijvoorbeeld tomaat of zonnebloemolie",
   "customHint": "Staat niet in de receptuur: de keuken controleert het met de hand",
   "suggestions": "Ingrediënten die dit restaurant gebruikt",
@@ -75,7 +75,7 @@
     "title": "{dish} aanpassen",
     "asMenu": "Standaard",
     "without": "Zonder",
-    "verdict": "Zo voor deze gast",
+    "verdict": "Voor deze gast",
     "instead": "Gerecht aanpassen",
     "omitNotEnough": "Weglaten is niet genoeg bij een ernstige allergie, tenzij het onderdeel apart wordt bereid (in te stellen bij Receptuur)."
   },
@@ -153,7 +153,7 @@
     "fromTables": "Van de tafels",
     "done": "Klaar",
     "poured": "{name} voor tafel {table} is ingeschonken",
-    "waiting": "{count, plural, one {# verkoop} other {# verkopen}} van zonder internet nog niet verstuurd. Dat gebeurt vanzelf zodra er verbinding is.",
+    "waiting": "{count, plural, one {# verkoop} other {# verkopen}} zonder internet nog niet verstuurd. Dat gebeurt vanzelf zodra er verbinding is.",
     "refused": "{count, plural, one {# offline verkoop is} other {# offline verkopen zijn}} geweigerd (bijvoorbeeld een prijs die intussen veranderde). Vraag een manager dit na te kijken.",
     "drawer": "Lade openen",
     "drawer_open": "De lade gaat open. Dit staat in het kassajournaal.",
@@ -185,7 +185,7 @@
       "vat": "Btw {rate}%",
       "net": "Excl. btw {rate}%"
     },
-    "waiting": "Op dit apparaat {count, plural, one {staat nog # verkoop} other {staan nog # verkopen}} van zonder internet. Sluit de dag af als die verstuurd {count, plural, one {is} other {zijn}}."
+    "waiting": "Op dit apparaat {count, plural, one {staat nog # verkoop} other {staan nog # verkopen}} die zonder internet zijn gedaan. Sluit de dag af als die verstuurd {count, plural, one {is} other {zijn}}."
   },
   "auditfile": {
     "title": "Auditfile voor de Belastingdienst",

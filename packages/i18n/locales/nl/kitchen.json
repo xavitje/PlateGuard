@@ -22,7 +22,7 @@
   "mustReject": "moet terug",
   "blocked": {
     "DO_NOT_SERVE": "Dit bord mag niet naar deze gast. Stuur het terug: de bediening praat met de gast.",
-    "UNKNOWN_DATA": "Het recept heeft een niet-geverifieerd ingrediënt, dus het is niet te beoordelen voor deze gast. Stuur het terug."
+    "UNKNOWN_DATA": "In het recept zit een ingrediënt dat nog niet is gecontroleerd. Daardoor is niet te zeggen of het bord geschikt is voor deze gast. Stuur het terug."
   },
   "status": {
     "CHECKED": "gecontroleerd",
@@ -32,7 +32,7 @@
     "allergy": "{name}: {severity}",
     "omit": "Zonder {name}",
     "substitute": "{from} → {to}",
-    "traces": "{name} kan als spoor aanwezig zijn: de gast is ingelicht"
+    "traces": "Kan sporen van {name} bevatten: de gast is ingelicht"
   },
   "actionError": "Dat lukte niet. Het bord is misschien veranderd: de lijst is weer bijgewerkt.",
   "exit": "Keukenmodus verlaten",
@@ -62,7 +62,7 @@
     "send": "Goedkeuren",
     "approved": "Goedgekeurd ondanks blokkade: {reason}"
   },
-  "blockedBy": "Lukt niet: {names}",
+  "blockedBy": "Niet op te lossen: {names}",
   "age": "{min, plural, =0 {net binnen} other {# min}}",
   "orderedAt": "Besteld {time} · {age}",
   "same": "{count, plural, one {Nog # gelijk bord voor deze stoel} other {Nog # gelijke borden voor deze stoel}}: controleer elk bord apart",
