@@ -3,7 +3,10 @@ import {
   amountDue,
   billTotals,
   changeFor,
+  dateOfDay,
+  dayNumber,
   splitEqual,
+  revenueFigures,
   tillFigures,
   totalsBySeat,
   vatIn,
@@ -109,5 +112,70 @@ describe('tillFigures', () => {
       vat: [],
       expectedCashCents: 0,
     });
+  });
+});
+
+describe('calendar days', () => {
+  it('counts days like the calendar, leap years included', () => {
+    expect(dayNumber('1970-01-01')).toBe(0);
+    expect(dayNumber('2026-12-14')).toBe(Date.parse('2026-12-14') / 86_400_000);
+    expect(dateOfDay(dayNumber('2024-02-28') + 1)).toBe('2024-02-29');
+    expect(dateOfDay(dayNumber('2026-12-31') + 1)).toBe('2027-01-01');
+    for (let n = 19_000; n < 21_000; n += 37) expect(dayNumber(dateOfDay(n))).toBe(n);
+  });
+});
+
+describe('revenueFigures', () => {
+  const bill = (
+    closedAt: string,
+    lines: { name: string; quantity: number; unitCents: number }[],
+  ) => ({
+    closedAt: new Date(closedAt),
+    lines: lines.map((l) => ({ ...l, vatRate: 9 })),
+    payments: [],
+  });
+
+  it('adds up per Amsterdam day and per product, corrections taken off', () => {
+    const r = revenueFigures(
+      [
+        // 23:30 UTC on 1 July is 01:30 on 2 July in Amsterdam.
+        bill('2026-07-01T23:30:00Z', [
+          { name: 'Bier', quantity: 2, unitCents: 450 },
+          { name: 'Bier', quantity: -1, unitCents: 450 },
+        ]),
+        bill('2026-07-01T12:00:00Z', [{ name: 'Soep', quantity: 1, unitCents: 750 }]),
+        // Paid the day before the range: left out.
+        bill('2026-06-30T12:00:00Z', [{ name: 'Soep', quantity: 9, unitCents: 750 }]),
+        bill('2026-07-01T13:00:00Z', [
+          { name: 'Wijn', quantity: 1, unitCents: 600 },
+          { name: 'Wijn', quantity: -1, unitCents: 600 },
+        ]),
+      ],
+      '2026-07-01',
+      '2026-07-03',
+    );
+    expect(r.unit).toBe('day');
+    expect(r.totalCents).toBe(1200);
+    expect(r.periods).toEqual([
+      { period: '2026-07-01', bills: 2, totalCents: 750 },
+      { period: '2026-07-02', bills: 1, totalCents: 450 },
+      { period: '2026-07-03', bills: 0, totalCents: 0 },
+    ]);
+    expect(r.products).toEqual([
+      { name: 'Soep', quantity: 1, totalCents: 750 },
+      { name: 'Bier', quantity: 1, totalCents: 450 },
+    ]);
+    expect(r).not.toHaveProperty('expectedCashCents');
+  });
+
+  it('goes per month over a longer range', () => {
+    const r = revenueFigures(
+      [bill('2026-02-10T12:00:00Z', [{ name: 'Bier', quantity: 1, unitCents: 450 }])],
+      '2026-01-01',
+      '2026-12-31',
+    );
+    expect(r.unit).toBe('month');
+    expect(r.periods).toHaveLength(12);
+    expect(r.periods[1]).toEqual({ period: '2026-02', bills: 1, totalCents: 450 });
   });
 });

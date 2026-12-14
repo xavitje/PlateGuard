@@ -40,6 +40,7 @@ import type {
   BillResponse,
   PaymentInput,
   PaymentResponse,
+  RevenueResponse,
   TillReportResponse,
   PrintedResponse,
   FloorResponse,
@@ -246,6 +247,8 @@ export interface ServiceClient {
   closeDay(location: string, countedCashCents: number): Promise<TillReportResponse>;
   /** Earlier day closes, newest first. */
   tillCloses(location: string): Promise<TillReportResponse[]>;
+  /** Turnover of the days from..to, per day or month and per product. */
+  revenue(location: string, q: { from: string; to: string }): Promise<RevenueResponse>;
   /** A paid bill's receipt on the receipt printer at the till. */
   printReceipt(location: string, billId: string): Promise<PrintedResponse>;
   /** Opens the cash drawer without a sale. */
@@ -440,6 +443,7 @@ export function createHttpClient(
     closeDay: (l, countedCashCents) =>
       call(`${loc(l)}/till/close`, { method: 'POST', body: { countedCashCents } }),
     tillCloses: (l) => call(`${loc(l)}/till/closes`),
+    revenue: (l, q) => call(`${loc(l)}/till/revenue?${new URLSearchParams(q).toString()}`),
     printReceipt: (l, id) => call(`${loc(l)}/bills/${id}/receipt`, { method: 'POST' }),
     openDrawer: (l) => call(`${loc(l)}/till/drawer`, { method: 'POST' }),
     auditfile: (l, q) =>

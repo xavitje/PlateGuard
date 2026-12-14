@@ -12,7 +12,8 @@
     "restaurant": "Restaurant",
     "start": "Get started",
     "visits": "Visits",
-    "allergies": "Allergies"
+    "allergies": "Allergies",
+    "revenue": "Revenue"
   },
   "comingSoon": "This section is built in a later phase.",
   "filter": "Filter",
@@ -740,7 +741,48 @@
   "groups": {
     "menu": "Menu",
     "restaurant": "Restaurant & team",
+    "till": "Till",
     "safety": "Safety",
     "integrations": "Integrations"
+  },
+  "revenue": {
+    "intro": "What was sold and paid in a period, from the settled bills. The day close happens at the till.",
+    "period": "Period",
+    "preset": {
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "lastMonth": "Last month",
+      "year": "This year"
+    },
+    "from": "From",
+    "to": "Up to and including",
+    "tile": {
+      "total": "Revenue",
+      "bills": "Bills",
+      "average": "Average bill",
+      "tips": "Tips"
+    },
+    "per": {
+      "day": "Per day",
+      "month": "Per month"
+    },
+    "vatTitle": "VAT",
+    "paidTitle": "Paid with",
+    "productsTitle": "Per product",
+    "product": "Product",
+    "quantity": "Quantity",
+    "amount": "Amount",
+    "none": "No sales in this period.",
+    "csv": {
+      "download": "Download CSV",
+      "period": "Period",
+      "day": "Day",
+      "month": "Month",
+      "rate": "VAT rate",
+      "gross": "Revenue incl. VAT",
+      "vat": "VAT",
+      "net": "Revenue excl. VAT"
+    }
   }
 }

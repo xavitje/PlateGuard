@@ -69,4 +69,8 @@ rafi (14 dec): eerst een volledige kassa bouwen; Mollie pas na de KvK, maar er k
     open (`[drawer]`, job DRAWER) en dat staat in het journaal (DRAWER), ook "Lade openen" zonder
     verkoop. Afdrukken op de bon gaat naar de bonprinter, zonder printer naar de browser. De
     Auditfile toont elke opening als event 18003.
-11. Daarna: omzetrapporten. Later: boekhoudkoppeling, Mollie.
+11. Omzetrapporten: `GET till/revenue?from&to` (recht dashboard.view, eigenaar en manager), uit
+    de bonnen die in die dagen (Amsterdamse tijd) zijn afgerekend. Totaal, btw per tarief,
+    betaalwijze, fooien, correcties, per dag (of per maand boven twee maanden) en per product.
+    Scherm Admin › Kassa › Omzet met vaste periodes en een CSV.
+12. Later: boekhoudkoppeling, Mollie.

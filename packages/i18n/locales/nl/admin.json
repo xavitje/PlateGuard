@@ -12,7 +12,8 @@
     "restaurant": "Restaurant",
     "start": "Aan de slag",
     "visits": "Bezoeken",
-    "allergies": "Allergieën"
+    "allergies": "Allergieën",
+    "revenue": "Omzet"
   },
   "comingSoon": "Dit onderdeel komt in een latere fase.",
   "filter": "Filteren",
@@ -740,7 +741,48 @@
   "groups": {
     "menu": "Menu",
     "restaurant": "Restaurant & team",
+    "till": "Kassa",
     "safety": "Veiligheid",
     "integrations": "Koppelingen"
+  },
+  "revenue": {
+    "intro": "Wat er is verkocht en betaald in een periode, uit de afgerekende bonnen. De dagafsluiting doe je bij de kassa.",
+    "period": "Periode",
+    "preset": {
+      "today": "Vandaag",
+      "week": "Deze week",
+      "month": "Deze maand",
+      "lastMonth": "Vorige maand",
+      "year": "Dit jaar"
+    },
+    "from": "Van",
+    "to": "Tot en met",
+    "tile": {
+      "total": "Omzet",
+      "bills": "Bonnen",
+      "average": "Gemiddelde bon",
+      "tips": "Fooien"
+    },
+    "per": {
+      "day": "Per dag",
+      "month": "Per maand"
+    },
+    "vatTitle": "Btw",
+    "paidTitle": "Betaald met",
+    "productsTitle": "Per product",
+    "product": "Product",
+    "quantity": "Aantal",
+    "amount": "Bedrag",
+    "none": "Geen verkopen in deze periode.",
+    "csv": {
+      "download": "Download CSV",
+      "period": "Periode",
+      "day": "Dag",
+      "month": "Maand",
+      "rate": "Btw-tarief",
+      "gross": "Omzet incl. btw",
+      "vat": "Btw",
+      "net": "Omzet excl. btw"
+    }
   }
 }

@@ -6,6 +6,7 @@ import type {
   BarQueueItem,
   OrgLocationsResponse,
   PaymentInput,
+  RevenueResponse,
   TillReportResponse,
   PlateStatusName,
   SeatResponse,
@@ -14,8 +15,10 @@ import type {
 import {
   assess,
   billTotals,
+  revenueFigures,
   tillFigures,
   type ReportBill,
+  type RevenueBill,
   kitchenBlock,
   kitchenChecklist,
   orderAlerts,
@@ -112,6 +115,8 @@ export function createMemoryClient(
   let toPour: BarQueueItem[] = [];
   // Paid bills since the last day close, and the closes, newest first.
   let paidToday: ReportBill[] = [];
+  // Every bill paid in this session, kept after the day close for the revenue report.
+  const sold: RevenueBill[] = [];
   const closes: TillReportResponse[] = [];
   const report = (): TillReportResponse => {
     const f = tillFigures(paidToday);
@@ -525,6 +530,11 @@ export function createMemoryClient(
         lines: after.lines as unknown as ReportBill['lines'],
         payments: after.payments,
       });
+      sold.push({
+        lines: after.lines as unknown as RevenueBill['lines'],
+        payments: after.payments,
+        closedAt: new Date(),
+      });
       delete state[label];
       delete drinks[label];
       toPour = toPour.filter((x) => x.table !== label);
@@ -554,6 +564,7 @@ export function createMemoryClient(
       if (sale.payment.amountCents !== totals.totalCents)
         throw new ApiError(400, 'AMOUNT_NOT_TOTAL');
       paidToday.push({ lines, payments: [sale.payment] });
+      sold.push({ lines, payments: [sale.payment], closedAt: new Date() });
       return {
         id: `bar-${receiptNo}`,
         status: 'PAID',
@@ -586,6 +597,10 @@ export function createMemoryClient(
       return closed;
     },
     tillCloses: async () => [...closes],
+    revenue: async (_, q) => {
+      const f = revenueFigures(sold, q.from, q.to);
+      return { ...q, ...f, payments: f.payments as RevenueResponse['payments'] };
+    },
     printReceipt: async () => {
       const till = printers.filter((p) => p.receipt);
       for (const p of till) p.waiting++;

@@ -457,4 +457,23 @@ describe.skipIf(!hasDb)('service flow', () => {
       execFileSync('xmllint', ['--noout', '--schema', xsd, file], { stdio: 'pipe' });
     }
   });
+
+  it('reports revenue per day and per product for the bills paid in a period', async () => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(
+      new Date(),
+    );
+    const r = await service.revenue(ctx, loc, { from: today, to: today });
+    // The table, the bar sale and the offline sale.
+    expect(r).toMatchObject({ from: today, to: today, unit: 'day', bills: 3 });
+    expect(r.periods).toEqual([{ period: today, bills: 3, totalCents: r.totalCents }]);
+    expect(r.products).toContainEqual({ name: 'Beer', quantity: 2, totalCents: 900 });
+    expect(r.products.reduce((s, p) => s + p.totalCents, 0)).toBe(r.totalCents);
+    expect(r.corrections.count).toBeGreaterThan(0);
+    // Another restaurant sees none of it.
+    const other = { organizationId: otherOrg, locationIds: [otherLoc], userId: user };
+    expect(await service.revenue(other, otherLoc, { from: today, to: today })).toMatchObject({
+      bills: 0,
+      products: [],
+    });
+  });
 });

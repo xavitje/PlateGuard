@@ -16,6 +16,7 @@ import type {
   PaymentResponse,
   SeatUpdate,
   TableResponse,
+  RevenueResponse,
   TillReportResponse,
 } from '@plateguard/contracts';
 import {
@@ -359,7 +360,14 @@ export class ServiceService {
     return this.service.tillCloses(ctx, locationId);
   }
 
-  /** A paid sale at the bar; the answer is its receipt. */
+  revenue(
+    ctx: TenantContext,
+    locationId: string,
+    q: { from: string; to: string },
+  ): Promise<RevenueResponse> {
+    return this.service.revenue(ctx, locationId, q);
+  }
+
   auditfile(
     ctx: TenantContext,
     locationId: string,
