@@ -414,6 +414,63 @@ describe.skipIf(!hasDb)('recipes and publishing', () => {
     await expect(service.order(ctx, loc, '1', 2, lunchDish.id, userId)).rejects.toThrow();
   });
 
+  it('merges a menu imported twice: one of each identical dish and component', async () => {
+    const part = (name: string, ingredientIds: string[]) =>
+      recipes.saveComponent(ctx, null, {
+        name,
+        omittable: false,
+        premixed: false,
+        suitableForSevere: false,
+        ingredientIds,
+        equipmentIds: [],
+        childIds: [],
+        substitutions: [],
+      });
+    const dish = (name: string, componentIds: string[]) =>
+      recipes.saveDish(ctx, loc, null, {
+        name,
+        course: 1,
+        priceCents: null,
+        vatRate: 9,
+        drink: false,
+        componentIds,
+      });
+    const first = await part('Blondie base', []);
+    const again = await part('blondie base ', []);
+    const a = await dish('Blondie', [first.id]);
+    const b = await dish('Blondie', [again.id]);
+    // Same name, other recipe: left for the owner.
+    await dish('Brownie', [first.id]);
+    await dish('Brownie', [soupComponentId]);
+    const cards = await recipes.createMenu(ctx, loc, {
+      name: 'Sweets',
+      from: null,
+      until: null,
+      startsOn: null,
+      endsOn: null,
+    });
+    const sweets = cards.find((c) => c.name === 'Sweets')!;
+    await recipes.setMenuItems(ctx, loc, [b.id], sweets.id);
+
+    const result = await recipes.mergeDuplicates(ctx, loc);
+    expect(result).toEqual({ dishes: 1, components: 1, differing: ['Brownie'] });
+    const blondies = (await recipes.dishes(ctx, loc)).filter((d) => d.name === 'Blondie');
+    expect(blondies).toHaveLength(1);
+    const kept = blondies[0]!;
+    expect(kept.componentIds).toHaveLength(1);
+    expect((await recipes.menu(ctx, loc, sweets.id)).dishIds).toEqual([kept.id]);
+    expect([a.id, b.id]).toContain(kept.id);
+    expect(
+      await db.auditEvent.count({ where: { type: { in: ['dish.merged', 'component.merged'] } } }),
+    ).toBeGreaterThanOrEqual(2);
+    // Nothing left to merge.
+    expect(await recipes.mergeDuplicates(ctx, loc)).toEqual({
+      dishes: 0,
+      components: 0,
+      differing: ['Brownie'],
+    });
+  });
+
   it('refuses a component that would contain itself', async () => {
     const outer = await recipes.saveComponent(ctx, null, {
       name: 'Outer',

@@ -416,6 +416,147 @@ export class RecipesRepository {
     });
   }
 
+  /**
+   * Cleans up after a menu was imported twice. Components with the same name, flags, ingredients
+   * and parts are one: references move to the first, the rest go. Then dishes with the same name
+   * and the same components are one: the others leave the cards for it and are deleted (kept for
+   * history, like any deleted dish). Same name but another recipe is left alone and named, for
+   * the owner to decide: merging those would change what a guest is told.
+   */
+  mergeDuplicates(ctx: TenantContext, locationId: string) {
+    return this.tx(ctx, async (tx) => {
+      const key = (s: string) => s.trim().toLocaleLowerCase();
+      const comps = await tx.component.findMany({
+        include: { ingredients: true, children: true },
+        orderBy: { id: 'asc' },
+      });
+      const groups = new Map<string, string[]>();
+      for (const c of comps) {
+        const sig = [
+          key(c.name),
+          c.omittable,
+          c.premixed,
+          c.suitableForSevere,
+          c.ingredients
+            .map((i) => i.ingredientId)
+            .sort()
+            .join(),
+          c.children
+            .map((ch) => ch.childId)
+            .sort()
+            .join(),
+        ].join('|');
+        groups.set(sig, [...(groups.get(sig) ?? []), c.id]);
+      }
+      let components = 0;
+      for (const [keep, ...drops] of groups.values())
+        for (const drop of drops) {
+          // shortcut: a component also used at a location this user cannot see stays.
+          const hidden = await this.prisma.system().dishComponent.count({
+            where: { componentId: drop, locationId: { notIn: ctx.locationIds } },
+          });
+          if (hidden) continue;
+          for (const r of await tx.dishComponent.findMany({ where: { componentId: drop } })) {
+            const has = await tx.dishComponent.count({
+              where: { dishId: r.dishId, componentId: keep },
+            });
+            if (has)
+              await tx.dishComponent.delete({
+                where: { dishId_componentId: { dishId: r.dishId, componentId: drop } },
+              });
+            else
+              await tx.dishComponent.update({
+                where: { dishId_componentId: { dishId: r.dishId, componentId: drop } },
+                data: { componentId: keep },
+              });
+          }
+          for (const r of await tx.componentChild.findMany({ where: { childId: drop } })) {
+            const has = await tx.componentChild.count({
+              where: { parentId: r.parentId, childId: keep },
+            });
+            if (has || r.parentId === keep)
+              await tx.componentChild.delete({
+                where: { parentId_childId: { parentId: r.parentId, childId: drop } },
+              });
+            else
+              await tx.componentChild.update({
+                where: { parentId_childId: { parentId: r.parentId, childId: drop } },
+                data: { childId: keep },
+              });
+          }
+          for (const field of ['replacementId', 'componentId'] as const)
+            for (const r of await tx.substitution.findMany({ where: { [field]: drop } })) {
+              const moved = { ...r, [field]: keep };
+              const has = await tx.substitution.count({
+                where: { componentId: moved.componentId, replacementId: moved.replacementId },
+              });
+              if (has || moved.componentId === moved.replacementId)
+                await tx.substitution.delete({ where: { id: r.id } });
+              else await tx.substitution.update({ where: { id: r.id }, data: { [field]: keep } });
+            }
+          await tx.component.delete({ where: { id: drop } });
+          await audit(tx, ctx, {
+            locationId,
+            type: 'component.merged',
+            entity: 'component',
+            entityId: drop,
+            payload: { into: keep },
+          });
+          components++;
+        }
+
+      const dishes = await tx.dish.findMany({
+        where: { locationId, deletedAt: null },
+        include: { components: true, _count: { select: { menuItems: true } } },
+        orderBy: { id: 'asc' },
+      });
+      const byName = new Map<string, typeof dishes>();
+      for (const d of dishes) byName.set(key(d.name), [...(byName.get(key(d.name)) ?? []), d]);
+      let merged = 0;
+      const differing: string[] = [];
+      for (const same of byName.values()) {
+        if (same.length < 2) continue;
+        const recipe = (d: (typeof dishes)[number]) =>
+          d.components
+            .map((c) => c.componentId)
+            .sort()
+            .join();
+        if (new Set(same.map(recipe)).size > 1) {
+          differing.push(same[0]!.name);
+          continue;
+        }
+        // The one on the most cards stays.
+        const [keep, ...drops] = [...same].sort((a, b) => b._count.menuItems - a._count.menuItems);
+        for (const drop of drops) {
+          for (const item of await tx.menuItem.findMany({ where: { dishId: drop.id } })) {
+            const has = await tx.menuItem.count({
+              where: { menuId: item.menuId, dishId: keep!.id },
+            });
+            if (has)
+              await tx.menuItem.delete({
+                where: { menuId_dishId: { menuId: item.menuId, dishId: drop.id } },
+              });
+            else
+              await tx.menuItem.update({
+                where: { menuId_dishId: { menuId: item.menuId, dishId: drop.id } },
+                data: { dishId: keep!.id },
+              });
+          }
+          await tx.dish.update({ where: { id: drop.id }, data: { deletedAt: new Date() } });
+          await audit(tx, ctx, {
+            locationId,
+            type: 'dish.merged',
+            entity: 'dish',
+            entityId: drop.id,
+            payload: { into: keep!.id },
+          });
+          merged++;
+        }
+      }
+      return { dishes: merged, components, differing };
+    });
+  }
+
   // ── Menu ──
 
   /** The location's cards in order; the first one is created on first use. */

@@ -186,6 +186,12 @@ export class RecipesController {
     return this.recipes.deleteDish(ctx, locationId, id);
   }
 
+  /** After a menu was imported twice: one of each identical dish and component. */
+  @Post('dishes/merge-duplicates')
+  mergeDuplicates(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
+    return this.recipes.mergeDuplicates(ctx, locationId);
+  }
+
   @Get('menus')
   menus(@Tenant() ctx: TenantContext, @Param('locationId') locationId: string) {
     return this.recipes.menus(ctx, locationId);

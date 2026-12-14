@@ -625,7 +625,8 @@
     "review": "Nu nalopen",
     "card": "Op kaart",
     "newCard": "+ Nieuwe kaart",
-    "newCardHint": "Naam, bijv. Lunch"
+    "newCardHint": "Naam, bijv. Lunch",
+    "reused": "{count, plural, one {# gerecht stond er al en is zo op de kaart gezet.} other {# gerechten stonden er al en zijn zo op de kaart gezet.}}"
   },
   "restaurant": {
     "intro": "Hoe het restaurant heet, waar het zit en hoe het eruitziet. Gasten zien de naam op de menukaart.",
@@ -853,5 +854,11 @@
     "none": "Geen",
     "new": "Nieuwe toevoegen…",
     "newName": "Nieuwe {label}"
+  },
+  "duplicates": {
+    "found": "{count, plural, one {# gerecht staat dubbel in Receptuur.} other {# gerechten staan dubbel in Receptuur.}} Samenvoegen houdt van elk gerecht en component er één en zet die op dezelfde kaarten. Gerechten met dezelfde naam maar een ander recept blijven staan, die kies je zelf.",
+    "merge": "Dubbele samenvoegen",
+    "done": "Samengevoegd: {dishes, plural, one {# gerecht} other {# gerechten}} en {components, plural, one {# component} other {# componenten}}.",
+    "differing": "Zelfde naam, ander recept, dus niet samengevoegd: {names}. Verwijder zelf de verkeerde."
   }
 }

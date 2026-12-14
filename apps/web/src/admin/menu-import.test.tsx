@@ -12,7 +12,7 @@ describe('menu import', () => {
       name: 'Fries',
       ingredients: [{ name: 'Potato', contains: [], mayContain: [] }],
     };
-    const count = await importDishes(admin, loc, [
+    const imported = [
       {
         name: 'Steak',
         category: 'Mains',
@@ -33,19 +33,30 @@ describe('menu import', () => {
           fries,
         ],
       },
-    ]);
-    expect(count).toBe(2);
+    ];
+    expect(await importDishes(admin, loc, imported)).toEqual({ added: 2, reused: 0 });
     const ingredients = await admin.ingredients(loc);
     const cod = ingredients.find((i) => i.name === 'Cod')!;
     expect(cod.contains).toEqual(['FISH']);
     expect(cod.verifiedAt).toBeNull();
     expect(ingredients.filter((i) => i.name === 'Potato')).toHaveLength(1);
+    // The fries of both dishes are one component: the demo's own, which has the same potato.
     expect((await admin.components(loc)).filter((c) => c.name === 'Fries')).toHaveLength(
-      friesBefore + 1,
+      Math.max(friesBefore, 1),
     );
     const after = await admin.menuDraft(loc);
     expect(after.dishIds.length).toBe(before.dishIds.length + 2);
     expect(after.versions).toEqual(before.versions);
+
+    // The same menu again: nothing new, the dishes are already there.
+    const counts = async () => [
+      (await admin.dishes(loc)).length,
+      (await admin.components(loc)).length,
+    ];
+    const was = await counts();
+    expect(await importDishes(admin, loc, imported)).toEqual({ added: 0, reused: 2 });
+    expect(await counts()).toEqual(was);
+    expect((await admin.menuDraft(loc)).dishIds).toEqual(after.dishIds);
   });
 
   it('uses an ingredient that is already there under a synonym', async () => {

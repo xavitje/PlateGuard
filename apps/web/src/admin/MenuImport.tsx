@@ -13,7 +13,7 @@ type File64 = MenuImportInput['files'][number];
 const key = (s: string) => s.trim().toLocaleLowerCase();
 
 /**
- * Saves the checked dishes as recipes and puts them on the menu draft. Every new ingredient is
+ * Saves the checked dishes as recipes (a dish already there by name is put on the card as it is) and puts them on the menu draft. Every new ingredient is
  * unverified, so the dishes stay UNKNOWN for guests until someone checks the allergens. Existing
  * ingredients with the same name are used as they are; nothing is published.
  */
@@ -30,10 +30,28 @@ export async function importDishes(
       [i.name, i.nameNl ?? '', ...i.synonyms].filter(Boolean).map((n) => [key(n), i.id] as const),
     ),
   );
-  // Same name and same ingredients: one component (the fries of three dishes).
-  const components = new Map<string, string>();
+  // Same name and same ingredients: one component (the fries of three dishes), also one already
+  // there. Only then: a same-named one with other ingredients would tell guests the wrong thing.
+  const sig = (name: string, ingredientIds: string[]) =>
+    `${key(name)}|${[...ingredientIds].sort().join()}`;
+  const components = new Map(
+    (await admin.components(loc)).map((c) => [sig(c.name, c.ingredientIds), c.id] as const),
+  );
+  // A dish already in Receptuur by that name is used as it is, not made again.
+  const existing = new Map(
+    (await admin.dishes(loc)).flatMap((d) =>
+      [d.name, d.nameNl ?? ''].filter(Boolean).map((n) => [key(n), d.id] as const),
+    ),
+  );
   const dishIds: string[] = [];
+  let reused = 0;
   for (const dish of dishes) {
+    const known = existing.get(key(dish.name)) ?? existing.get(key(dish.nameNl ?? ''));
+    if (known) {
+      if (!dishIds.includes(known)) dishIds.push(known);
+      reused++;
+      continue;
+    }
     const componentIds: string[] = [];
     for (const c of dish.components) {
       const ingredientIds: string[] = [];
@@ -53,7 +71,7 @@ export async function importDishes(
         }
         if (!ingredientIds.includes(id)) ingredientIds.push(id);
       }
-      const ck = `${key(c.name)}|${[...ingredientIds].sort().join()}`;
+      const ck = sig(c.name, ingredientIds);
       let cid = components.get(ck);
       if (!cid) {
         cid = (
@@ -73,8 +91,12 @@ export async function importDishes(
     dishIds.push(saved.id);
   }
   const draft = await admin.menuDraft(loc, menuId);
-  await admin.setMenuItems(loc, [...draft.dishIds, ...dishIds], draft.menuId);
-  return dishIds.length;
+  await admin.setMenuItems(
+    loc,
+    [...draft.dishIds, ...dishIds.filter((id) => !draft.dishIds.includes(id))],
+    draft.menuId,
+  );
+  return { added: dishes.length - reused, reused };
 }
 
 /** Photos are made smaller first: phone photos are too big for one request. */
@@ -180,7 +202,10 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
       )}
       {save.isSuccess && !dishes && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-green/10 p-3 text-[13.5px]">
-          <p>{t('admin:import.done', { count: save.data })}</p>
+          <p>
+            {t('admin:import.done', { count: save.data.added })}
+            {save.data.reused > 0 && ` ${t('admin:import.reused', { count: save.data.reused })}`}
+          </p>
           <button className={primary} onClick={onReview}>
             {t('admin:import.review')}
           </button>

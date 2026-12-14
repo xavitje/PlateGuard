@@ -12,6 +12,7 @@ import type {
   DishInput,
   IngredientInput,
   MenuCardInput,
+  MergeDuplicatesResponse,
   MenuCardSummary,
   MenuDraftResponse,
   MenuVersionSummary,
@@ -209,6 +210,10 @@ export class RecipesService {
     const saved = await this.repo.saveDish(ctx, locationId, id, input);
     if (!saved) throw new NotFoundException({ code: 'DISH_NOT_FOUND' });
     return saved;
+  }
+
+  mergeDuplicates(ctx: TenantContext, locationId: string): Promise<MergeDuplicatesResponse> {
+    return this.repo.mergeDuplicates(ctx, locationId);
   }
 
   async deleteDish(ctx: TenantContext, locationId: string, id: string) {

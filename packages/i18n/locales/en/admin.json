@@ -625,7 +625,8 @@
     "review": "Review now",
     "card": "On card",
     "newCard": "+ New card",
-    "newCardHint": "Name, e.g. Lunch"
+    "newCardHint": "Name, e.g. Lunch",
+    "reused": "{count, plural, one {# dish was already there and was put on the card as it is.} other {# dishes were already there and were put on the card as they are.}}"
   },
   "restaurant": {
     "intro": "What the restaurant is called, where it is and what it looks like. Guests see the name on the menu.",
@@ -853,5 +854,11 @@
     "none": "None",
     "new": "Add new…",
     "newName": "New {label}"
+  },
+  "duplicates": {
+    "found": "{count, plural, one {# dish is in Recipes twice.} other {# dishes are in Recipes twice.}} Merging keeps one of each dish and component and puts it on the same cards. Dishes with the same name but another recipe stay, you choose those yourself.",
+    "merge": "Merge duplicates",
+    "done": "Merged: {dishes, plural, one {# dish} other {# dishes}} and {components, plural, one {# component} other {# components}}.",
+    "differing": "Same name, other recipe, so not merged: {names}. Delete the wrong one yourself."
   }
 }
