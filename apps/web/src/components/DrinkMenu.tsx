@@ -1,37 +1,45 @@
 import type { MenuResponse } from '@plateguard/contracts';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { euro } from '../money';
+import { ChevronLeft } from './icons';
 
 type Drink = MenuResponse['drinks'][number];
 
 /**
- * The drinks card: every drink, by category, at any hour. Drinks belong to no timed card and
- * no course, so they are always on offer at the table and at the bar.
+ * The drinks card at the bar, as a till grid: categories first, then the drinks of one. A tap on
+ * a drink adds it and the grid stays in that category for the next one.
  */
-export function DrinkMenu({
-  drinks,
-  onAdd,
-  large = false,
-}: {
-  drinks: Drink[];
-  onAdd: (d: Drink) => void;
-  large?: boolean;
-}) {
+export function DrinkMenu({ drinks, onAdd }: { drinks: Drink[]; onAdd: (d: Drink) => void }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState<string | null>(null);
   const groups = new Map<string, Drink[]>();
-  for (const d of drinks)
-    groups.set(d.category ?? '', [...(groups.get(d.category ?? '') ?? []), d]);
+  for (const d of drinks) {
+    const c = d.category ?? t('tables:drinks.other');
+    groups.set(c, [...(groups.get(c) ?? []), d]);
+  }
+  // One category: straight to the drinks.
+  const category = groups.size === 1 ? [...groups.keys()][0]! : open;
+  const tile =
+    'press grid min-h-[88px] content-between gap-1.5 rounded-2xl p-3 text-left shadow-sm';
   return (
-    <section className="grid gap-3 rounded-[18px] bg-card p-3">
-      {[...groups].map(([category, list]) => (
-        <div key={category} className="grid gap-2">
-          {groups.size > 1 && (
-            <h3 className="px-1 text-[12.5px] font-semibold text-soft">
-              {category || t('tables:drinks.other')}
-            </h3>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {list.map((d) => (
+    <section className="rounded-[18px] bg-card/60 p-0.5">
+      <nav aria-label={t('tables:pick.path')} className="mb-2 flex flex-wrap items-center gap-1">
+        {category && groups.size > 1 && (
+          <button
+            type="button"
+            onClick={() => setOpen(null)}
+            className="inline-flex min-h-9 items-center gap-0.5 pr-2 text-[14px] font-semibold text-brand-ink"
+          >
+            <ChevronLeft width={18} height={18} />
+            {t('tables:pick.categories')}
+          </button>
+        )}
+        <span className="text-[14px] font-semibold">{category ?? t('tables:pick.categories')}</span>
+      </nav>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        {category
+          ? (groups.get(category) ?? []).map((d) => (
               <button
                 key={d.id}
                 type="button"
@@ -40,16 +48,28 @@ export function DrinkMenu({
                   name: d.name,
                   price: euro(d.priceCents ?? 0),
                 })}
-                className={`rounded-full bg-mist font-semibold ${
-                  large ? 'min-h-12 px-4 text-[15px]' : 'min-h-11 px-3.5 text-[14px]'
-                }`}
+                className={`${tile} bg-card`}
               >
-                + {d.name} <span className="font-normal text-soft">{euro(d.priceCents ?? 0)}</span>
+                <b className="text-[15px] leading-snug font-semibold">{d.name}</b>
+                <span className="text-[13px] text-soft tabular-nums">
+                  {euro(d.priceCents ?? 0)}
+                </span>
+              </button>
+            ))
+          : [...groups].map(([c, list]) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setOpen(c)}
+                className={`${tile} bg-brand-soft`}
+              >
+                <b className="text-[16px] leading-snug font-semibold text-brand-ink">{c}</b>
+                <span className="text-[12.5px] text-soft">
+                  {t('tables:pick.drinkCount', { count: list.length })}
+                </span>
               </button>
             ))}
-          </div>
-        </div>
-      ))}
+      </div>
     </section>
   );
 }

@@ -53,7 +53,10 @@
       "3": "Desserts",
       "other": "Course {course}"
     },
-    "cards": "Card"
+    "cards": "Card",
+    "food": "Food",
+    "drinks": "Drinks",
+    "drinkCount": "{count, plural, one {# drink} other {# drinks}}"
   },
   "confirmStop": {
     "title": "Order {dish} anyway?",
@@ -109,7 +112,6 @@
     "mistake": "Rung up by mistake"
   },
   "drinks": {
-    "title": "Drinks card, seat {seat}",
     "add": "Add {name} for {price}",
     "other": "Other"
   },

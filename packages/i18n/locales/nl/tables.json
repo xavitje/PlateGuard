@@ -53,7 +53,10 @@
       "3": "Nagerechten",
       "other": "Gang {course}"
     },
-    "cards": "Kaart"
+    "cards": "Kaart",
+    "food": "Eten",
+    "drinks": "Dranken",
+    "drinkCount": "{count, plural, one {# drankje} other {# drankjes}}"
   },
   "confirmStop": {
     "title": "{dish} toch bestellen?",
@@ -109,7 +112,6 @@
     "mistake": "Verkeerd aangeslagen"
   },
   "drinks": {
-    "title": "Drankenkaart, stoel {seat}",
     "add": "{name} toevoegen voor {price}",
     "other": "Overig"
   },
