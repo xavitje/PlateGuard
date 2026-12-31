@@ -444,7 +444,7 @@ export function MenuPage() {
         <SaveError error={publish.error} />
         {draft.warnings.length > 0 && (
           <div role="status" className="rounded-[10px] bg-amber/10 p-3">
-            <p className="mb-1 text-sm font-semibold text-amber">
+            <p className="mb-1 text-sm font-semibold text-[var(--pg-out-warn)]">
               {t('admin:menu.warnings', { count: draft.warnings.length })}
             </p>
             <ul className="grid gap-0.5 text-sm">

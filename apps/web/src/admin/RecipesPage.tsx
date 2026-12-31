@@ -147,7 +147,7 @@ function Ingredients() {
         meta: (
           <>
             {missingAllergens(rawIngredient(r.id) ?? r).contains.length > 0 && (
-              <span className="rounded-[6px] bg-amber/15 px-2 text-sm font-semibold text-amber">
+              <span className="rounded-[6px] bg-amber/15 px-2 text-sm font-semibold text-[var(--pg-out-warn)]">
                 {t('admin:ingredients.libraryBadge')}
               </span>
             )}
@@ -157,7 +157,7 @@ function Ingredients() {
               </span>
             )}
             {!r.verifiedAt && (
-              <span className="rounded-[6px] bg-amber/15 px-2 text-sm font-semibold text-amber">
+              <span className="rounded-[6px] bg-amber/15 px-2 text-sm font-semibold text-[var(--pg-out-warn)]">
                 {t('admin:ingredients.unverified')}
               </span>
             )}
@@ -302,7 +302,9 @@ export function IngredientForm({
           role={unconfirmed.length > 0 ? 'alert' : 'status'}
           className={`grid gap-2 rounded-[10px] p-3 text-sm ${unconfirmed.length > 0 ? 'bg-amber/10' : 'bg-line/40'}`}
         >
-          <p className={`font-semibold ${unconfirmed.length > 0 ? 'text-amber' : ''}`}>
+          <p
+            className={`font-semibold ${unconfirmed.length > 0 ? 'text-[var(--pg-out-warn)]' : ''}`}
+          >
             {t('admin:ingredients.libraryTitle', {
               name,
               allergens: list(expected.contains),
@@ -417,7 +419,7 @@ export function IngredientForm({
         }}
       />
       {isVague && (
-        <p className={`text-sm ${verified ? 'text-soft' : 'text-amber'}`}>
+        <p className={`text-sm ${verified ? 'text-soft' : 'text-[var(--pg-out-warn)]'}`}>
           {t(verified ? 'admin:ingredients.vagueOverruled' : 'admin:ingredients.vagueHint', {
             name,
           })}
@@ -489,7 +491,7 @@ function Alternatives({
           <div key={a.replacementId} className="grid gap-1 rounded-[10px] bg-line/40 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-base">
-                {name} <span className="font-semibold text-amber">→</span>{' '}
+                {name} <span className="font-semibold text-[var(--pg-out-warn)]">→</span>{' '}
                 <span className="font-semibold">{alt?.name ?? '…'}</span>
               </span>
               <button
@@ -501,7 +503,7 @@ function Alternatives({
               </button>
             </div>
             {alt && !alt.verifiedAt && (
-              <p className="flex flex-wrap items-center gap-2 text-sm text-amber">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--pg-out-warn)]">
                 {t('admin:ingredients.alternativeUnverified')}
                 {onOpen && (
                   <button type="button" className={button} onClick={() => onOpen(alt.id)}>

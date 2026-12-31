@@ -139,7 +139,13 @@ export function MenuReview() {
                   <li key={id} className="grid gap-2">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span
-                        className={i.verifiedAt ? 'text-green' : why ? 'text-red' : 'text-amber'}
+                        className={
+                          i.verifiedAt
+                            ? 'text-green'
+                            : why
+                              ? 'text-red'
+                              : 'text-[var(--pg-out-warn)]'
+                        }
                         aria-hidden
                       >
                         {i.verifiedAt ? '✓' : '●'}

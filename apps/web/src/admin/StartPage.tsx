@@ -34,7 +34,7 @@ export function StartPage() {
     });
 
   return (
-    <div className="grid max-w-3xl gap-4">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <PageHeader title={t('admin:start.title')} description={t('admin:start.intro')} />
 
       <Step n={1} title={t('admin:start.step1')} done={read}>
@@ -53,7 +53,7 @@ export function StartPage() {
       <Step n={2} title={t('admin:start.step2')} done={checked}>
         <p className="text-base text-soft">{t('admin:start.step2Text')}</p>
         {read && !checked && (
-          <p className="mt-2 text-base font-semibold text-amber">
+          <p className="mt-2 text-base font-semibold text-[var(--pg-out-warn)]">
             {t('admin:start.step2Open', { count: draft.warnings.length })}
           </p>
         )}

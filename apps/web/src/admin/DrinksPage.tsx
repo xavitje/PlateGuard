@@ -234,7 +234,7 @@ function DrinkForm({
           role="alert"
           className="flex flex-wrap items-center gap-2 rounded-[10px] bg-amber/10 p-3 text-sm"
         >
-          <span className="font-semibold text-amber">
+          <span className="font-semibold text-[var(--pg-out-warn)]">
             {t('admin:drinks.expected', {
               allergens: expected.contains.map((c) => allergenLabel(allergens, c)).join(', '),
             })}

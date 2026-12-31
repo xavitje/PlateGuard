@@ -20,6 +20,7 @@ import {
   SaveError,
   LoadError,
   button,
+  danger,
 } from '../admin/ui';
 import { platformApi } from '../api/platform';
 
@@ -279,7 +280,7 @@ function Remove({ restaurant }: { restaurant: PlatformRestaurant }) {
   if (!asking)
     return (
       <div className="border-t border-line pt-4">
-        <button type="button" className={`${button} text-red`} onClick={() => setAsking(true)}>
+        <button type="button" className={danger} onClick={() => setAsking(true)}>
           {t('platform:remove')}
         </button>
       </div>
@@ -320,11 +321,7 @@ function Remove({ restaurant }: { restaurant: PlatformRestaurant }) {
       </Field>
       <SaveError error={remove.error} />
       <div className="flex flex-wrap gap-2">
-        <button
-          type="submit"
-          className={`${button} text-red`}
-          disabled={!ready || remove.isPending}
-        >
+        <button type="submit" className={danger} disabled={!ready || remove.isPending}>
           {t('platform:removeYes')}
         </button>
         <button

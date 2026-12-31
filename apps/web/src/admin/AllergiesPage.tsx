@@ -31,7 +31,7 @@ export function AllergiesPage() {
   const { t } = useTranslation();
   const stored = useAdmin('allergyOptions').data;
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <PageHeader title={t('admin:nav.allergies')} description={t('admin:allergies.intro')} />
       {stored ? (
         <AllergiesForm stored={stored} />

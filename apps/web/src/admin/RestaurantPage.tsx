@@ -25,7 +25,7 @@ export function RestaurantPage() {
   const profile = useAdmin('profile').data;
   const save = useAdminSave((c, l, p: LocationProfile) => c.saveProfile(l, p));
   return (
-    <div className="grid max-w-2xl gap-5">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <PageHeader title={t('admin:nav.restaurant')} description={t('admin:restaurant.intro')} />
       {profile ? (
         <ProfileForm

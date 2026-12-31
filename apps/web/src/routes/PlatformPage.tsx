@@ -43,14 +43,14 @@ export function PlatformPage() {
 
   return (
     <div
-      className={`mx-auto min-h-dvh bg-mist px-4 pt-[max(env(safe-area-inset-top),24px)] pb-[max(env(safe-area-inset-bottom),24px)] ${signedIn ? 'max-w-6xl' : 'max-w-md'}`}
+      className={`app mx-auto min-h-(--app-h) bg-mist px-4 pt-[max(env(safe-area-inset-top),28px)] md:px-8 pb-[max(env(safe-area-inset-bottom),24px)] ${signedIn ? '' : 'max-w-md'}`}
     >
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="mx-1 mb-1 text-[32px] font-bold tracking-[-0.035em]">
+          <h1 className="text-[32px] leading-[1.1] font-bold tracking-[-0.03em]">
             {t('platform:title')}
           </h1>
-          <p className="mx-1 text-sm text-soft">
+          <p className="text-soft">
             {signedIn ? t('platform:signedInAs', { email: me.data.email }) : t('platform:intro')}
           </p>
         </div>
@@ -64,9 +64,9 @@ export function PlatformPage() {
         <Navigate to="/login" replace />
       ) : signedIn ? (
         <>
+          <PlatformRestaurants />
           <PlatformStats />
           <PlatformMonitoring />
-          <PlatformRestaurants />
         </>
       ) : me.isError ? (
         <p role="alert" className="mx-1 text-sm text-red">

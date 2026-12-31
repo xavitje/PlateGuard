@@ -3,6 +3,7 @@ import type { Outcome } from '@plateguard/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { segmentItem, segmentTrack } from '../components/segment';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { PageHeader } from '../shell/TabsLayout';
@@ -43,11 +44,7 @@ export function DashboardPage() {
         title={t('admin:nav.dashboard')}
         description={group ? t('admin:dashboard.introGroup') : t('admin:dashboard.intro')}
         actions={
-          <div
-            role="radiogroup"
-            aria-label={t('admin:dashboard.period')}
-            className="flex rounded-[10px] bg-line/60 p-1"
-          >
+          <div role="radiogroup" aria-label={t('admin:dashboard.period')} className={segmentTrack}>
             {PERIODS.map((p) => (
               <button
                 key={p}
@@ -55,9 +52,7 @@ export function DashboardPage() {
                 role="radio"
                 aria-checked={days === p}
                 onClick={() => setDays(p)}
-                className={`min-h-11 rounded-[9px] px-3.5 text-sm font-medium transition-colors duration-150 ${
-                  days === p ? 'bg-raised font-semibold text-ink shadow-sm' : 'text-soft'
-                }`}
+                className={segmentItem(days === p)}
               >
                 {t('admin:dashboard.days', { count: p })}
               </button>

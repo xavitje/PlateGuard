@@ -51,7 +51,7 @@ export function PlatformStats() {
           })}
         />
       </div>
-      <div className="overflow-x-auto rounded-[10px] bg-card shadow-card">
+      <div className="overflow-x-auto rounded-[16px] bg-card shadow-card">
         <table className="w-full min-w-[640px] text-sm whitespace-nowrap tabular-nums">
           <caption className="px-4 pt-3 text-left text-sm font-medium text-soft">
             {t('platform:stats.weekly')}
@@ -90,7 +90,7 @@ export function PlatformStats() {
 
 export function Tile({ label, value, note }: { label: string; value: number; note: ReactNode }) {
   return (
-    <div className="rounded-[10px] bg-card p-4 shadow-card">
+    <div className="rounded-[16px] bg-card p-5 shadow-card">
       <p className="text-sm font-medium text-soft">{label}</p>
       <p className="text-[28px] font-bold tracking-[-0.02em] tabular-nums">{value}</p>
       <p className="text-sm text-soft">{note}</p>

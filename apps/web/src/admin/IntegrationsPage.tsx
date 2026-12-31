@@ -20,7 +20,7 @@ export function IntegrationsPage() {
     c.addPrinter(l, body),
   );
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <PageHeader title={t('admin:nav.integrations')} description={t('admin:printers.intro')} />
 
       <section

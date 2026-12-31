@@ -264,7 +264,7 @@ export function MasterDetail({
   const query = q.trim().toLowerCase();
   const shown = query ? items.filter((i) => i.name.toLowerCase().includes(query)) : items;
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] ">
+    <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
       <div
         className={`flex flex-col gap-2.5 lg:sticky lg:top-6 lg:max-h-[calc(var(--app-h,100dvh)-48px)] ${selected ? 'max-lg:hidden' : ''}`}
       >

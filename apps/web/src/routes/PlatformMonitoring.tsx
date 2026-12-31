@@ -77,7 +77,7 @@ export function PlatformMonitoring() {
         />
       </div>
 
-      <div className="mb-4 rounded-[10px] bg-card p-4 shadow-card">
+      <div className="mb-4 rounded-[16px] bg-card p-5 shadow-card">
         <h3 className="mb-2 text-sm font-medium text-soft">{t('platform:monitoring.perArea')}</h3>
         {m.areas.length === 0 ? (
           <p className="text-sm text-soft">{t('platform:monitoring.noUse')}</p>
@@ -99,7 +99,7 @@ export function PlatformMonitoring() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-[10px] bg-card shadow-card">
+      <div className="overflow-x-auto rounded-[16px] bg-card shadow-card">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="px-4 pt-3 text-left text-sm font-medium text-soft">
             {t('platform:monitoring.errors')}
@@ -197,7 +197,7 @@ function Bars({
   const { t } = useTranslation();
   const max = Math.max(1, ...days.map(value));
   return (
-    <figure className="rounded-[10px] bg-card p-4 shadow-card">
+    <figure className="rounded-[16px] bg-card p-5 shadow-card">
       <figcaption className="mb-1 flex justify-between text-sm font-medium text-soft">
         <span>{title}</span>
         <span className="tabular-nums">{t('platform:monitoring.max', { max })}</span>

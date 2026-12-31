@@ -199,7 +199,7 @@ export function FloorPlanCanvas({
       <div
         role="group"
         aria-label={t('admin:floors.plan')}
-        className="relative aspect-[16/10] w-full touch-none overflow-hidden rounded-[10px] border border-line bg-mist [background-image:radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px]"
+        className="relative aspect-[16/10] w-full touch-none overflow-hidden rounded-[10px] border border-line bg-well [background-image:radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px]"
       >
         {/* Positions are inside a margin, so a table at the edge still shows whole. */}
         <div ref={canvas} className={PLAN_AREA}>
