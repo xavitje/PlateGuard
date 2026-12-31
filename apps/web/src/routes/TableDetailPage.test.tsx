@@ -107,6 +107,8 @@ describe('TableDetailPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Order Beer' }));
     await screen.findByRole('region', { name: 'Bill' });
     fireEvent.click(screen.getByRole('button', { name: 'Order Cola' }));
+    await within(screen.getByRole('region', { name: 'Bill' })).findByText(/8,00/);
+    fireEvent.click(screen.getByRole('button', { name: 'Settle' }));
     const pay = await screen.findByRole('region', { name: 'Settle' });
     expect((await within(pay).findAllByText(/8,00/)).length).toBeGreaterThan(0);
     fireEvent.click(within(pay).getByRole('button', { name: '÷ 2' }));

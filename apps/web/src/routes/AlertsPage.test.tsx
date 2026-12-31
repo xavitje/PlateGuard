@@ -70,7 +70,8 @@ describe('AlertsPage', () => {
     fireEvent.click(screen.getAllByRole('link')[0]!);
     await router.navigate('/alerts');
     expect(await screen.findByText('2 open alerts · 1 unread')).toBeTruthy();
-    expect(screen.getAllByRole('link')[0]?.textContent).toMatch(/\(read\)/);
+    // Viewed alerts move to their own list, after the unread ones.
+    expect(screen.getAllByRole('link').at(-1)?.textContent).toMatch(/\(read\)/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Unread · 1' }));
     expect(screen.getAllByRole('link')).toHaveLength(1);

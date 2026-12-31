@@ -39,23 +39,23 @@ export function DrinkMenu({
   // One category: straight to the drinks.
   const category = groups.size === 1 ? [...groups.keys()][0]! : open;
   const tile =
-    'press grid min-h-[88px] content-between gap-1.5 rounded-2xl p-3 text-left shadow-sm';
+    'press grid min-h-[104px] content-between gap-1.5 rounded-[12px] px-4 py-3.5 text-left';
   return (
-    <section className="rounded-[18px] bg-card/60 p-0.5">
+    <section>
       <nav aria-label={t('tables:pick.path')} className="mb-2 flex flex-wrap items-center gap-1">
         {category && groups.size > 1 && (
           <button
             type="button"
             onClick={() => setOpen(null)}
-            className="inline-flex min-h-9 items-center gap-0.5 pr-2 text-[14px] font-semibold text-brand-ink"
+            className="inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm font-semibold text-brand-ink"
           >
             <ChevronLeft width={18} height={18} />
             {t('tables:pick.categories')}
           </button>
         )}
-        <span className="text-[14px] font-semibold">{category ?? t('tables:pick.categories')}</span>
+        <span className="text-sm font-semibold">{category ?? t('tables:pick.categories')}</span>
       </nav>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(184px,1fr))]">
         {category
           ? (groups.get(category)?.list ?? []).map((d) => (
               <button
@@ -66,12 +66,10 @@ export function DrinkMenu({
                   name: d.name,
                   price: euro(d.priceCents ?? 0),
                 })}
-                className={`${tile} bg-card`}
+                className={`${tile} bg-card shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-hover`}
               >
-                <b className="text-[15px] leading-snug font-semibold">{d.name}</b>
-                <span className="text-[13px] text-soft tabular-nums">
-                  {euro(d.priceCents ?? 0)}
-                </span>
+                <b className="text-base leading-snug font-semibold">{d.name}</b>
+                <span className="text-sm text-soft tabular-nums">{euro(d.priceCents ?? 0)}</span>
               </button>
             ))
           : [...groups].map(([c, { color, list }]) => (
@@ -82,8 +80,8 @@ export function DrinkMenu({
                 style={tileStyle(color)}
                 className={tile}
               >
-                <b className="text-[16px] leading-snug font-semibold text-brand-ink">{c}</b>
-                <span className="text-[12.5px] text-soft">
+                <b className="text-base leading-snug font-semibold text-brand-ink">{c}</b>
+                <span className="text-sm text-soft">
                   {t('tables:pick.drinkCount', { count: list.length })}
                 </span>
               </button>

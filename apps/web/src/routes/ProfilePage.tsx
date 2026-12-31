@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { button, input, SaveError } from '../admin/ui';
+import { button, input, panel, primary, SaveError } from '../admin/ui';
 import { Avatar, squareAvatar } from '../components/Avatar';
 import { segmentItem, segmentTrack } from '../components/segment';
 import { rememberLocale } from '../i18n';
@@ -36,120 +36,109 @@ export function ProfilePage() {
   };
 
   const row =
-    'flex min-h-12 w-full items-center justify-between border-b border-line py-3 text-left text-[15.5px] last:border-b-0';
+    'flex min-h-[72px] w-full items-center justify-between gap-3 border-t border-line px-6 py-2.5 text-left text-ink no-underline hover:bg-hover';
+  const heading = 'px-6 pt-6 pb-4 text-[22px] font-bold';
+  const item = (title: string, hint: string) => (
+    <>
+      <span className="grid">
+        <span className="font-semibold">{title}</span>
+        <span className="text-sm text-soft">{hint}</span>
+      </span>
+      <span aria-hidden className="text-soft">
+        ›
+      </span>
+    </>
+  );
 
   return (
     <>
       <PageTitle>{t('profile:title')}</PageTitle>
-      {me && (
-        <p className="mx-1.5 mb-2 text-sm text-soft">
-          {t('profile:signedInAs', { name: me.user.name })} · {me.locations[0]?.name}
-        </p>
-      )}
+      <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
+        {me && (
+          <AvatarPicker name={me.user.name} avatar={me.user.avatar} place={me.locations[0]?.name} />
+        )}
 
-      {me && <AvatarPicker name={me.user.name} avatar={me.user.avatar} />}
-
-      <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
-        {t('profile:appearance')}
-      </h2>
-      <div role="radiogroup" aria-label={t('profile:appearance')} className={segmentTrack}>
-        {THEMES.map((th) => (
-          <button
-            key={th}
-            type="button"
-            role="radio"
-            aria-checked={theme === th}
-            onClick={() => chooseTheme(th)}
-            className={segmentItem(theme === th)}
-          >
-            {t(`profile:themes.${th}`)}
-          </button>
-        ))}
-      </div>
-
-      <label
-        htmlFor="profile-language"
-        className="mx-1.5 mt-4 mb-2 block text-[13px] font-semibold tracking-normal text-soft"
-      >
-        {t('profile:language')}
-      </label>
-      <select
-        id="profile-language"
-        className={input}
-        value={i18n.language}
-        onChange={(e) => choose(e.target.value as Locale)}
-      >
-        {SUPPORTED_LOCALES.map((l) => (
-          <option key={l.code} value={l.code}>
-            {l.name}
-          </option>
-        ))}
-      </select>
-      <p className="mx-1.5 mt-2 text-[13px] text-soft">{t('profile:languageNote')}</p>
-
-      {places.length > 1 && (
-        // From a laptop up the sidebar already lists these places.
-        <div className="lg:hidden">
-          <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
-            {t('profile:workplace')}
-          </h2>
-          <nav aria-label={t('profile:workplace')} className="rounded-[18px] bg-card px-3.5">
-            {places.map((w) => (
-              <Link key={w} to={WORKSPACE_PATH[w]} className={`${row} text-ink no-underline`}>
-                <span className="grid">
-                  {t(`profile:places.${w}.name`)}
-                  <span className="text-[13px] text-soft">{t(`profile:places.${w}.hint`)}</span>
-                </span>
-                <span aria-hidden className="text-soft">
-                  ›
-                </span>
-              </Link>
-            ))}
-          </nav>
+        <div className="grid gap-5">
+          {places.length > 1 && (
+            <section className={`${panel} overflow-hidden`}>
+              <h2 className={heading}>{t('profile:workplace')}</h2>
+              <nav aria-label={t('profile:workplace')}>
+                {places.map((w) => (
+                  <Link key={w} to={WORKSPACE_PATH[w]} className={row}>
+                    {item(t(`profile:places.${w}.name`), t(`profile:places.${w}.hint`))}
+                  </Link>
+                ))}
+              </nav>
+            </section>
+          )}
+          {me && me.elsewhere.length > 0 && (
+            <section className={`${panel} overflow-hidden`}>
+              <h2 className={heading}>{t('profile:otherLocations')}</h2>
+              <nav aria-label={t('profile:otherLocations')}>
+                {me.elsewhere.map((l) => (
+                  <button key={l.id} type="button" className={row} onClick={() => switchTo(l.slug)}>
+                    {item(l.name, t('profile:switchHint'))}
+                  </button>
+                ))}
+              </nav>
+            </section>
+          )}
         </div>
-      )}
 
-      {me && me.elsewhere.length > 0 && (
-        <>
-          <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
-            {t('profile:otherLocations')}
-          </h2>
-          <nav aria-label={t('profile:otherLocations')} className="rounded-[18px] bg-card px-3.5">
-            {me.elsewhere.map((l) => (
-              <button key={l.id} type="button" className={row} onClick={() => switchTo(l.slug)}>
-                <span className="grid">
-                  {l.name}
-                  <span className="text-[13px] text-soft">{t('profile:switchHint')}</span>
-                </span>
-                <span aria-hidden className="text-soft">
-                  ›
-                </span>
+        <div className="grid gap-5">
+          <section className={`${panel} grid gap-7 p-6`}>
+            <div className="grid gap-2">
+              <h2 className="font-semibold">{t('profile:appearance')}</h2>
+              <div role="radiogroup" aria-label={t('profile:appearance')} className={segmentTrack}>
+                {THEMES.map((th) => (
+                  <button
+                    key={th}
+                    type="button"
+                    role="radio"
+                    aria-checked={theme === th}
+                    onClick={() => chooseTheme(th)}
+                    className={segmentItem(theme === th)}
+                  >
+                    {t(`profile:themes.${th}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <label htmlFor="profile-language" className="font-semibold">
+                {t('profile:language')}
+              </label>
+              <select
+                id="profile-language"
+                className={input}
+                value={i18n.language}
+                onChange={(e) => choose(e.target.value as Locale)}
+              >
+                {SUPPORTED_LOCALES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-sm text-soft">{t('profile:languageNote')}</p>
+            </div>
+            <div className="grid justify-items-start gap-2">
+              <button type="button" onClick={startTour} className={button}>
+                {t('tour:open')}
               </button>
-            ))}
-          </nav>
-        </>
-      )}
-
-      <section className="mt-4 rounded-[18px] bg-card px-3.5">
-        <button type="button" onClick={startTour} className={row}>
-          <span className="grid">
-            {t('tour:open')}
-            <span className="text-[13px] text-soft">{t('tour:openHint')}</span>
-          </span>
-          <span aria-hidden className="text-soft">
-            ›
-          </span>
-        </button>
-      </section>
-
-      <section className="mt-4 rounded-[18px] bg-card px-3.5">
-        <button className={row} type="button" onClick={signOut}>
-          {t('profile:switchUser')}
-        </button>
-        <button className={`${row} text-red`} type="button" onClick={signOut}>
-          {t('profile:signOut')}
-        </button>
-      </section>
+              <p className="text-sm text-soft">{t('tour:openHint')}</p>
+            </div>
+          </section>
+          <div className="grid gap-3">
+            <button className={`${primary} min-h-16 text-[19px]!`} type="button" onClick={signOut}>
+              {t('profile:switchUser')}
+            </button>
+            <button className={`${button} min-h-16 text-[19px]!`} type="button" onClick={signOut}>
+              {t('profile:signOut')}
+            </button>
+          </div>
+        </div>
+      </div>
     </>
   );
 }
@@ -158,7 +147,7 @@ const MAX_UPLOAD_MB = 5;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** Your own picture on the profile button: a photo, an emoji, or your initials. Saved at once. */
-function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
+function AvatarPicker({ name, avatar, place }: { name: string; avatar: string; place?: string }) {
   const { t } = useTranslation();
   const client = useClient();
   const qc = useQueryClient();
@@ -174,13 +163,17 @@ function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
   const shown = save.isPending ? save.variables : avatar;
 
   return (
-    <>
-      <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
-        {t('profile:avatar.title')}
-      </h2>
-      <section className="grid gap-3 rounded-[18px] bg-card p-3.5">
+    <section className={`${panel} overflow-hidden`}>
+      <div className="grid justify-items-center gap-4 bg-green px-6 py-10 text-center text-on-green">
+        <Avatar name={name} avatar={shown} className="size-[140px] rounded-full text-[48px]" />
+        <div>
+          <p className="text-[32px] leading-tight font-bold tracking-[-0.02em]">{name}</p>
+          <p className="text-on-green-soft">{place}</p>
+        </div>
+      </div>
+      <div className="grid gap-4 p-6">
+        <h2 className="font-semibold">{t('profile:avatar.title')}</h2>
         <div className="flex flex-wrap items-center gap-3">
-          <Avatar name={name} avatar={shown} className="size-16 rounded-[18px] text-[20px]" />
           <label className={`${button} inline-flex cursor-pointer items-center`}>
             {t('profile:avatar.upload')}
             <input
@@ -207,11 +200,11 @@ function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
             </button>
           )}
         </div>
-        <p className="text-[13px] text-soft">
+        <p className="text-sm text-soft">
           {t('profile:avatar.hint', { size: AVATAR_SIZE, mb: MAX_UPLOAD_MB })}
         </p>
         {fileError && (
-          <p role="alert" className="text-[14px] font-medium text-red">
+          <p role="alert" className="text-sm font-medium text-red">
             {t(`profile:avatar.errors.${fileError}`, { mb: MAX_UPLOAD_MB })}
           </p>
         )}
@@ -229,15 +222,15 @@ function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
               aria-checked={shown === e}
               aria-label={e}
               onClick={() => pick(e)}
-              className={`press grid size-11 place-items-center rounded-[12px] border text-[22px] ${
-                shown === e ? 'border-brand bg-brand-soft' : 'border-line hover:bg-mist'
+              className={`press grid size-11 place-items-center rounded-[10px] border text-[22px] ${
+                shown === e ? 'border-brand-ink bg-brand-soft' : 'border-line hover:bg-hover'
               }`}
             >
               {e}
             </button>
           ))}
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

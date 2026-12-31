@@ -5,8 +5,7 @@
   "guests": "{count, plural, one {# gast} other {# gasten}}",
   "table": "Tafel {label}",
   "seat": {
-    "label": "Stoel {seat}",
-    "allergyCount": "{count, plural, =0 {Geen allergie} one {# allergie} other {# allergieën}}"
+    "label": "Stoel {seat}"
   },
   "askAllergies": "Vraag: allergie of dieetwens?",
   "noAllergy": "Geen allergie",
@@ -36,8 +35,8 @@
   "allergyShort": "{count, plural, one {# allergie} other {# allergieën}}",
   "pick": {
     "view": "Toon de kaart als",
-    "list": "Lijst",
-    "grid": "Raster",
+    "list": "Hele kaart",
+    "grid": "Per groep",
     "search": "Zoek een gerecht",
     "filter": "Gerechten filteren",
     "all": "Alle",
@@ -110,7 +109,9 @@
     "total": "Totaal",
     "vat": "waarvan {rate}% btw",
     "remove": "Eén {name} van de rekening halen",
-    "mistake": "Verkeerd aangeslagen"
+    "mistake": "Verkeerd aangeslagen",
+    "live": "Wat je aantikt, gaat direct naar de keuken of de bar.",
+    "empty": "Nog niets op de rekening."
   },
   "drinks": {
     "add": "{name} toevoegen voor {price}",
@@ -130,7 +131,18 @@
     "tooMuch": "Meer dan de {due} die nog openstaat",
     "cash": "Contant {amount}",
     "card": "Pin {amount}",
-    "cardHint": "Tik het bedrag eerst in op de pinautomaat en druk op Pin zodra de betaling gelukt is."
+    "cardHint": "Tik het bedrag eerst in op de pinautomaat en druk op Pin zodra de betaling gelukt is.",
+    "back": "Terug naar tafel {label}",
+    "who": "Wie betaalt?",
+    "all": "Alles samen",
+    "rest": "De rest",
+    "now": "Nu te betalen",
+    "noTip": "Geen fooi",
+    "tipTo": "Naar {amount}",
+    "exact": "Gepast",
+    "short": "Nog nodig",
+    "keypad": "Cijfers",
+    "erase": "Laatste cijfer wissen"
   },
   "receipt": {
     "title": "Bon",
@@ -159,7 +171,10 @@
     "drawer": "Lade openen",
     "drawer_open": "De lade gaat open. Dit staat in het kassajournaal.",
     "drawer_none": "Geen bonprinter met lade gekoppeld. Voeg er een toe bij Beheer > Koppelingen.",
-    "drawer_error": "De lade ging niet open. Controleer de verbinding."
+    "drawer_error": "De lade ging niet open. Controleer de verbinding.",
+    "nothingWaiting": "Er staat niets open.",
+    "empty": "Tik een drankje aan om te beginnen.",
+    "notStored": "Er wordt pas iets opgeslagen als er betaald is."
   },
   "close": {
     "title": "Dagafsluiting",
@@ -186,7 +201,10 @@
       "vat": "Btw {rate}%",
       "net": "Excl. btw {rate}%"
     },
-    "waiting": "Op dit apparaat {count, plural, one {staat nog # verkoop} other {staan nog # verkopen}} die zonder internet zijn gedaan. Sluit de dag af als die verstuurd {count, plural, one {is} other {zijn}}."
+    "waiting": "Op dit apparaat {count, plural, one {staat nog # verkoop} other {staan nog # verkopen}} die zonder internet zijn gedaan. Sluit de dag af als die verstuurd {count, plural, one {is} other {zijn}}.",
+    "back": "Terug naar de bar",
+    "expected": "Verwacht in de kas",
+    "counted": "Geteld"
   },
   "auditfile": {
     "title": "Auditfile voor de Belastingdienst",
@@ -195,5 +213,16 @@
     "to": "Tot en met",
     "vatNumber": "Btw-nummer",
     "download": "Auditfile downloaden"
-  }
+  },
+  "occupied": "{taken} bezet, {free} vrij",
+  "legend": "Een bord is een gast. Een gele rand is een gast met een allergie.",
+  "flag": "Let op",
+  "seatsFree": "{count, plural, one {Vrij, # plaats} other {Vrij, # plaatsen}}",
+  "openTable": "Tafel openen",
+  "takeOrder": "Bestelling opnemen",
+  "notAsked": "Nog niet gevraagd",
+  "allergyAdd": "Allergie toevoegen",
+  "allergyChange": "Allergie wijzigen",
+  "allergyDone": "Klaar, terug naar de kaart",
+  "allergyFor": "Wat mag stoel {seat} niet?"
 }

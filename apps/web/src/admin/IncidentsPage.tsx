@@ -40,7 +40,7 @@ export function IncidentsPage() {
             id: r.id,
             name: `${r.seat ? t('admin:incidents.where', { table: r.table, seat: r.seat }) : t('admin:incidents.whereTable', { table: r.table })}${r.dishName ? ` · ${r.dishName}` : ''}`,
             meta: (
-              <span className="grid shrink-0 justify-items-end text-[12.5px] font-normal text-soft">
+              <span className="grid shrink-0 justify-items-end text-sm font-normal text-soft">
                 <span
                   className={
                     r.status === 'OPEN' ? 'font-semibold text-red' : 'font-medium text-soft'
@@ -108,7 +108,7 @@ function Incident({ id }: { id: string }) {
               ? t('admin:incidents.where', { table: d.table, seat: d.seat })
               : t('admin:incidents.whereTable', { table: d.table })}
           </h2>
-          <p className="text-[13.5px] text-soft">
+          <p className="text-sm text-soft">
             {at(d.reportedAt)} · {t('admin:incidents.reportedBy', { name: d.reportedBy })}
           </p>
         </div>
@@ -127,7 +127,7 @@ function Incident({ id }: { id: string }) {
         </div>
       </header>
       {pdfError && (
-        <p role="alert" className="text-[14px] font-medium text-red">
+        <p role="alert" className="text-sm font-medium text-red">
           {t('common:loadError')}
         </p>
       )}
@@ -143,7 +143,7 @@ function Incident({ id }: { id: string }) {
           {t(`admin:incidents.status.${d.status}`)}
           {d.closedAt && ` · ${at(d.closedAt)}${d.closedBy ? ` · ${d.closedBy}` : ''}`}
         </Row>
-        <p className="text-[15px] whitespace-pre-wrap">{d.description}</p>
+        <p className="text-base whitespace-pre-wrap">{d.description}</p>
       </Section>
 
       <Section title={t('admin:incidents.section.guest')}>
@@ -152,7 +152,7 @@ function Incident({ id }: { id: string }) {
         ) : (
           <ul className="flex flex-wrap gap-1.5">
             {s.allergies.map((a) => (
-              <li key={a.label} className="rounded-full bg-mist px-2.5 py-1 text-[13.5px]">
+              <li key={a.label} className="rounded-[6px] bg-mist px-2.5 py-1 text-sm">
                 {guestAllergenName(a.label, locale)} ·{' '}
                 {t(`common:severity.${a.severity}`, { defaultValue: a.severity })}
               </li>
@@ -212,7 +212,7 @@ function Incident({ id }: { id: string }) {
         ) : (
           <ol className="grid gap-1.5">
             {s.timeline.map((e, i) => (
-              <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-[14px]">
+              <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-sm">
                 <span className="text-soft tabular-nums">{at(e.at)}</span>
                 <span>
                   {t(`admin:incidents.event.${e.type.replaceAll('.', '_')}`, {
@@ -242,7 +242,7 @@ function FollowUp({ incident }: { incident: IncidentDetail }) {
   const complete = cause.trim().length > 0 && measure.trim().length > 0;
   return (
     <Section title={t('admin:incidents.followUpTitle')}>
-      <p className="text-[13.5px] text-soft">{t('admin:incidents.followUpHow')}</p>
+      <p className="text-sm text-soft">{t('admin:incidents.followUpHow')}</p>
       <Field label={t('admin:incidents.field.cause')}>
         <textarea
           rows={3}
@@ -265,7 +265,7 @@ function FollowUp({ incident }: { incident: IncidentDetail }) {
       </Field>
       <SaveError error={save.error} />
       {save.isSuccess && !save.isPending && (
-        <p role="status" className="text-[14px] font-medium">
+        <p role="status" className="text-sm font-medium">
           {t('admin:incidents.saved')}
         </p>
       )}
@@ -307,7 +307,7 @@ function FollowUp({ incident }: { incident: IncidentDetail }) {
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0">
-      <h3 className="text-[13px] font-semibold tracking-normal text-soft">{title}</h3>
+      <h3 className="text-sm font-semibold tracking-normal text-soft">{title}</h3>
       {children}
     </section>
   );
@@ -315,7 +315,7 @@ export function Section({ title, children }: { title: string; children: React.Re
 
 export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(110px,160px)_minmax(0,1fr)] gap-x-3 text-[14.5px]">
+    <div className="grid grid-cols-[minmax(110px,160px)_minmax(0,1fr)] gap-x-3 text-base">
       <span className="text-soft">{label}</span>
       <span className="min-w-0">{children}</span>
     </div>

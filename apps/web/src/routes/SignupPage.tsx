@@ -8,6 +8,7 @@ import { Logo } from '../components/icons';
 import { LegalLinks } from '../legal/LegalPage';
 import { useClient, useSession } from '../service/ServiceProvider';
 import { rememberLocation } from '../session';
+import { primary } from '../admin/ui';
 
 /**
  * The free start: restaurant name, the owner's first name, email and PIN. The owner is signed
@@ -50,8 +51,8 @@ export function SignupPage() {
       : t('landing:signup.error')
     : null;
   const field =
-    'min-h-14 rounded-2xl border border-line bg-card px-4 text-[17px] outline-none focus:border-brand';
-  const label = 'mx-1.5 text-[13px] font-semibold text-soft';
+    'min-h-14 rounded-[16px] border border-line bg-card px-4 text-[17px] outline-none focus:border-brand';
+  const label = 'mx-1.5 text-sm font-semibold text-soft';
 
   return (
     <div className="mx-auto min-h-dvh max-w-md bg-mist px-4 pt-[max(env(safe-area-inset-top),24px)] pb-[max(env(safe-area-inset-bottom),24px)]">
@@ -61,7 +62,7 @@ export function SignupPage() {
       <h1 className="mx-1 mb-1 text-[32px] font-bold tracking-[-0.035em]">
         {t('landing:signup.title')}
       </h1>
-      <p className="mx-1 mb-5 text-[15px] text-soft">{t('landing:signup.lead')}</p>
+      <p className="mx-1 mb-5 text-base text-soft">{t('landing:signup.lead')}</p>
 
       <form onSubmit={submit} className="grid gap-3">
         <label className="grid gap-1.5">
@@ -113,10 +114,10 @@ export function SignupPage() {
             aria-describedby="pin-hint"
           />
         </label>
-        <span id="pin-hint" className="mx-1.5 -mt-1.5 text-[12.5px] text-soft">
+        <span id="pin-hint" className="mx-1.5 -mt-1.5 text-sm text-soft">
           {t('landing:signup.pinHint')}
         </span>
-        <label className="mx-1.5 mt-1 flex items-start gap-3 text-[14px]">
+        <label className="mx-1.5 mt-1 flex items-start gap-3 text-sm">
           <input
             type="checkbox"
             checked={accepted}
@@ -134,13 +135,13 @@ export function SignupPage() {
         <button
           type="submit"
           disabled={!ready || signup.isPending}
-          className="press mt-1 min-h-14 rounded-2xl bg-brand text-[17px] font-semibold text-white disabled:opacity-50"
+          className={`${primary} mt-1 min-h-16 text-[19px]`}
         >
           {t('landing:signup.submit')}
         </button>
       </form>
-      <p className="mx-1.5 mt-5 text-[13.5px] text-soft">{t('landing:signup.terms')}</p>
-      <p className="mx-1.5 mt-3 text-[14px]">
+      <p className="mx-1.5 mt-5 text-sm text-soft">{t('landing:signup.terms')}</p>
+      <p className="mx-1.5 mt-3 text-sm">
         {t('landing:signup.haveAccount')}{' '}
         <Link to="/login" className="text-brand-ink">
           {t('landing:nav.signIn')}

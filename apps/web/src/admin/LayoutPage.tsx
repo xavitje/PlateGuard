@@ -91,7 +91,7 @@ function LayoutForm({
         setSaved(true);
       },
     });
-  const small = `${button} min-h-9 min-w-9 px-2`;
+  const small = `${button} min-h-11 min-w-9 px-2`;
 
   return (
     <>
@@ -99,12 +99,12 @@ function LayoutForm({
         <section
           key={i}
           aria-label={g.name || t('admin:layout.group', { n: i + 1 })}
-          className="grid gap-3 rounded-2xl bg-card p-4"
+          className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span
               aria-hidden="true"
-              className="size-8 shrink-0 rounded-lg"
+              className="size-8 shrink-0 rounded-[10px]"
               style={tileStyle(g.color)}
             />
             <input
@@ -153,12 +153,12 @@ function LayoutForm({
             </button>
           </div>
           {g.categories.length === 0 && (
-            <p className="text-[14px] text-soft">{t('admin:layout.empty')}</p>
+            <p className="text-sm text-soft">{t('admin:layout.empty')}</p>
           )}
           <ul className="grid gap-1.5">
             {g.categories.map((c, j) => (
-              <li key={c} className="flex items-center gap-2 rounded-xl bg-bg px-3 py-1.5">
-                <span className="flex-1 text-[15px] font-medium">{c}</span>
+              <li key={c} className="flex items-center gap-2 rounded-[10px] bg-bg px-3 py-1.5">
+                <span className="flex-1 text-base font-medium">{c}</span>
                 <button
                   type="button"
                   className={small}
@@ -184,15 +184,18 @@ function LayoutForm({
         </section>
       ))}
       {loose.length > 0 && (
-        <section aria-labelledby="loose-title" className="grid gap-2 rounded-2xl bg-card p-4">
+        <section
+          aria-labelledby="loose-title"
+          className="grid gap-2 rounded-[16px] bg-card p-4 shadow-card"
+        >
           <h2 id="loose-title" className="text-[17px] font-semibold">
             {t('admin:layout.loose')}
           </h2>
-          <p className="text-[14px] text-soft">{t('admin:layout.looseHint')}</p>
+          <p className="text-sm text-soft">{t('admin:layout.looseHint')}</p>
           <ul className="grid gap-1.5">
             {loose.map((c) => (
-              <li key={c} className="flex items-center gap-2 rounded-xl bg-bg px-3 py-1.5">
-                <span className="flex-1 text-[15px] font-medium">{c}</span>
+              <li key={c} className="flex items-center gap-2 rounded-[10px] bg-bg px-3 py-1.5">
+                <span className="flex-1 text-base font-medium">{c}</span>
                 <MoveTo groups={groups} current={-1} category={c} onMove={moveTo} />
               </li>
             ))}
@@ -226,7 +229,7 @@ function LayoutForm({
           {t('admin:layout.save')}
         </button>
       </div>
-      <p role="status" className="text-[14px] text-soft">
+      <p role="status" className="text-sm text-soft">
         {saved ? t('admin:layout.saved') : ''}
       </p>
       <SaveError error={save.error} />
@@ -248,7 +251,7 @@ function MoveTo({
   const { t } = useTranslation();
   return (
     <select
-      className={`${input} min-h-9 w-auto text-[14px]`}
+      className={`${input} min-h-11 w-auto text-sm`}
       aria-label={t('admin:layout.moveTo', { name: category })}
       value={current}
       onChange={(e) => onMove(category, Number(e.target.value))}

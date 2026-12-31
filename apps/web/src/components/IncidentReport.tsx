@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/client';
 import { useCan } from '../admin/hooks';
 import { useClient, useLocationId } from '../service/ServiceProvider';
+import { button } from '../admin/ui';
 
 const KINDS: IncidentKind[] = ['REACTION', 'NEAR_MISS', 'OTHER'];
 const SEVERITIES: IncidentSeverity[] = ['LOW', 'MEDIUM', 'HIGH'];
@@ -41,7 +42,7 @@ export function IncidentReport(props: {
   return (
     <div className="mx-1 mt-6 grid gap-2">
       {sent && (
-        <p role="status" className="text-[14px] font-medium">
+        <p role="status" className="text-sm font-medium">
           {t('admin:incidents.sent')}
         </p>
       )}
@@ -51,7 +52,7 @@ export function IncidentReport(props: {
           setSent(false);
           setOpen(true);
         }}
-        className="press min-h-11 justify-self-start rounded-full border border-red/40 px-4 text-[14px] font-semibold text-red"
+        className="press min-h-11 justify-self-start rounded-[10px] border border-red/40 px-4 text-sm font-semibold text-red"
       >
         {t('admin:incidents.report')}
       </button>
@@ -107,12 +108,12 @@ export function PlateIncident({
           setOpen(true);
         }}
         aria-label={t('admin:incidents.reportPlate', { dish: plate.name })}
-        className="press min-h-9 rounded-full border border-red/40 px-3 text-[13px] font-semibold text-red"
+        className="press min-h-11 rounded-[10px] border border-red/40 px-3 text-sm font-semibold text-red"
       >
         {t('admin:incidents.report')}
       </button>
       {sent && (
-        <p role="status" className="text-[13px] font-medium">
+        <p role="status" className="text-sm font-medium">
           {t('admin:incidents.sent')}
         </p>
       )}
@@ -158,7 +159,7 @@ function IncidentForm({
   return (
     <form
       aria-labelledby={titleId}
-      className="grid gap-3 rounded-[18px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)]"
+      className="grid gap-3 rounded-[16px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)]"
       onSubmit={(e) => {
         e.preventDefault();
         send.mutate();
@@ -167,9 +168,9 @@ function IncidentForm({
       <h2 id={titleId} className="text-[17px] font-semibold">
         {t('admin:incidents.reportTitle', { table: label })}
       </h2>
-      <p className="text-[13.5px] text-soft">{t('admin:incidents.reportHow')}</p>
+      <p className="text-sm text-soft">{t('admin:incidents.reportHow')}</p>
       <div className="grid grid-cols-2 gap-2">
-        <label className="grid gap-1 text-[13px] font-medium text-soft">
+        <label className="grid gap-1 text-sm font-medium text-soft">
           {t('admin:incidents.field.seat')}
           <select
             className={field}
@@ -186,7 +187,7 @@ function IncidentForm({
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-[13px] font-medium text-soft">
+        <label className="grid gap-1 text-sm font-medium text-soft">
           {t('admin:incidents.plate')}
           <select className={field} value={plateId} onChange={(e) => setPlate(e.target.value)}>
             <option value="">{t('admin:incidents.noPlateChoice')}</option>
@@ -201,11 +202,11 @@ function IncidentForm({
         </label>
       </div>
       <fieldset className="grid gap-1">
-        <legend className="mb-1 text-[13px] font-medium text-soft">
+        <legend className="mb-1 text-sm font-medium text-soft">
           {t('admin:incidents.field.kind')}
         </legend>
         {KINDS.map((k) => (
-          <label key={k} className="flex min-h-9 items-center gap-2 text-[15px]">
+          <label key={k} className="flex min-h-11 items-center gap-2 text-base">
             <input
               type="radio"
               name={`${titleId}-kind`}
@@ -218,7 +219,7 @@ function IncidentForm({
         ))}
       </fieldset>
       <fieldset className="grid gap-1">
-        <legend className="mb-1 text-[13px] font-medium text-soft">
+        <legend className="mb-1 text-sm font-medium text-soft">
           {t('admin:incidents.field.severity')}
         </legend>
         <div className="flex gap-2">
@@ -228,7 +229,7 @@ function IncidentForm({
               type="button"
               aria-pressed={severity === s}
               onClick={() => setSeverity(s)}
-              className={`min-h-10 flex-1 rounded-full text-[14px] font-semibold ${
+              className={`min-h-11 flex-1 rounded-full text-sm font-semibold ${
                 severity === s ? 'bg-brand-soft font-semibold text-brand-ink' : 'bg-mist text-ink'
               }`}
             >
@@ -237,7 +238,7 @@ function IncidentForm({
           ))}
         </div>
       </fieldset>
-      <label className="grid gap-1 text-[13px] font-medium text-soft">
+      <label className="grid gap-1 text-sm font-medium text-soft">
         {t('admin:incidents.field.description')}
         <textarea
           required
@@ -250,7 +251,7 @@ function IncidentForm({
         />
       </label>
       {send.isError && (
-        <p role="alert" className="text-[14px] font-medium text-red">
+        <p role="alert" className="text-sm font-medium text-red">
           {t(`admin:errors.${send.error instanceof ApiError ? send.error.code : 'HTTP_ERROR'}`, {
             defaultValue: t('common:saveError'),
           })}
@@ -260,15 +261,11 @@ function IncidentForm({
         <button
           type="submit"
           disabled={send.isPending || !loc}
-          className="press min-h-11 rounded-full bg-red px-4 text-[14px] font-semibold text-white"
+          className="press min-h-11 rounded-[10px] bg-red px-4 text-sm font-semibold text-white"
         >
           {t('admin:incidents.send')}
         </button>
-        <button
-          type="button"
-          onClick={() => onClose(false)}
-          className="min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[14px] font-semibold"
-        >
+        <button type="button" onClick={() => onClose(false)} className={button}>
           {t('admin:incidents.cancel')}
         </button>
       </div>

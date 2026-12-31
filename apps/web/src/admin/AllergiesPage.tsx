@@ -31,7 +31,7 @@ export function AllergiesPage() {
   const { t } = useTranslation();
   const stored = useAdmin('allergyOptions').data;
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <PageHeader title={t('admin:nav.allergies')} description={t('admin:allergies.intro')} />
       {stored ? (
         <AllergiesForm stored={stored} />
@@ -72,23 +72,24 @@ function AllergiesForm({ stored }: { stored: AllergyOptions }) {
 
   return (
     <>
-      <section className="grid gap-3 rounded-2xl bg-card p-4" aria-labelledby="quick-title">
+      <section
+        className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card"
+        aria-labelledby="quick-title"
+      >
         <div>
           <h2 id="quick-title" className="text-[17px] font-semibold">
             {t('admin:allergies.quickTitle')}
           </h2>
-          <p className="text-[14px] text-soft">
-            {t('admin:allergies.quickIntro', { max: MAX_QUICK })}
-          </p>
+          <p className="text-sm text-soft">{t('admin:allergies.quickIntro', { max: MAX_QUICK })}</p>
         </div>
         <ul aria-label={t('admin:allergies.preview')} className="flex flex-wrap gap-1.5">
           {quick.map((k) => (
-            <li key={k} className="rounded-full bg-mist px-3 py-1.5 text-[13px] font-medium">
+            <li key={k} className="rounded-[6px] bg-mist px-3 py-1.5 text-sm font-medium">
               + {shortName(nameOf(k))}
             </li>
           ))}
           {quick.length === 0 && (
-            <li className="text-[13.5px] text-soft">{t('admin:allergies.noQuick')}</li>
+            <li className="text-sm text-soft">{t('admin:allergies.noQuick')}</li>
           )}
         </ul>
         {GROUPS.map((group) => {
@@ -98,7 +99,7 @@ function AllergiesForm({ stored }: { stored: AllergyOptions }) {
           if (inGroup.length === 0) return null;
           return (
             <fieldset key={group} className="grid gap-1">
-              <legend className="mb-1 text-[13.5px] font-semibold text-soft">
+              <legend className="mb-1 text-sm font-semibold text-soft">
                 {t(`tables:optionGroup.${group}`)}
               </legend>
               <div className="grid gap-x-4 sm:grid-cols-2">
@@ -120,12 +121,15 @@ function AllergiesForm({ stored }: { stored: AllergyOptions }) {
         })}
       </section>
 
-      <section className="grid gap-3 rounded-2xl bg-card p-4" aria-labelledby="own-title">
+      <section
+        className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card"
+        aria-labelledby="own-title"
+      >
         <div>
           <h2 id="own-title" className="text-[17px] font-semibold">
             {t('admin:allergies.ownTitle')}
           </h2>
-          <p className="text-[14px] text-soft">{t('admin:allergies.ownIntro')}</p>
+          <p className="text-sm text-soft">{t('admin:allergies.ownIntro')}</p>
         </div>
         {own.length > 0 && (
           <ul className="grid gap-2">
@@ -136,7 +140,7 @@ function AllergiesForm({ stored }: { stored: AllergyOptions }) {
               >
                 <span>
                   <b className="font-semibold">{o.name}</b>
-                  <span className="block text-[13px] text-soft">
+                  <span className="block text-sm text-soft">
                     {o.allergen
                       ? t('admin:allergies.matchedAs', {
                           allergen: ALLERGEN_NAMES[o.allergen]?.[lang] ?? o.allergen,
@@ -170,7 +174,7 @@ function AllergiesForm({ stored }: { stored: AllergyOptions }) {
           {t('admin:save')}
         </button>
         {saved && (
-          <span role="status" className="text-[14px] text-soft">
+          <span role="status" className="text-sm text-soft">
             {t('admin:allergies.saved')}
           </span>
         )}
@@ -196,7 +200,7 @@ function AddOwn({ taken, onAdd }: { taken: string[]; onAdd: (o: OwnAllergyOption
     setAllergen('');
   };
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-xl border border-line p-3">
+    <form onSubmit={submit} className="grid gap-3 rounded-[10px] border border-line p-3">
       <Field
         label={t('admin:allergies.name')}
         hint={duplicate ? t('admin:allergies.duplicate') : t('admin:allergies.nameHint')}

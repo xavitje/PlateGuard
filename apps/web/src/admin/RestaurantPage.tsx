@@ -25,7 +25,7 @@ export function RestaurantPage() {
   const profile = useAdmin('profile').data;
   const save = useAdminSave((c, l, p: LocationProfile) => c.saveProfile(l, p));
   return (
-    <div className="grid max-w-2xl gap-5">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <PageHeader title={t('admin:nav.restaurant')} description={t('admin:restaurant.intro')} />
       {profile ? (
         <ProfileForm
@@ -66,11 +66,11 @@ function StopRestaurant() {
         <h2 id="stop-title" className="text-[17px] font-semibold">
           {t('admin:restaurant.stopTitle')}
         </h2>
-        <p className="text-[14px] text-soft">{t('admin:restaurant.stopIntro')}</p>
+        <p className="text-sm text-soft">{t('admin:restaurant.stopIntro')}</p>
       </div>
       {asking ? (
         <form
-          className="grid gap-3 rounded-2xl bg-red/10 p-4 text-[14px]"
+          className="grid gap-3 rounded-[16px] bg-red/10 p-4 text-sm"
           onSubmit={(e) => {
             e.preventDefault();
             stop.mutate([typed], {
@@ -150,11 +150,11 @@ function Locations() {
         <h2 id="locations-title" className="text-[17px] font-semibold">
           {t('admin:restaurant.locations')}
         </h2>
-        <p className="text-[14px] text-soft">{t('admin:restaurant.locationsIntro')}</p>
+        <p className="text-sm text-soft">{t('admin:restaurant.locationsIntro')}</p>
       </div>
       <ul className="grid gap-3">
         {data.locations.map((l) => (
-          <li key={l.id} className="grid gap-3 rounded-2xl bg-card p-4">
+          <li key={l.id} className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card">
             <LocationRow
               location={l}
               here={l.id === here}
@@ -172,7 +172,7 @@ function Locations() {
         ))}
       </ul>
       {full ? (
-        <p className="rounded-2xl bg-card p-4 text-[14px] text-soft">
+        <p className="rounded-[16px] bg-card p-4 text-sm text-soft shadow-card">
           {t('admin:restaurant.limit', { count: data.maxLocations ?? 1 })}
         </p>
       ) : open === 'new' ? (
@@ -226,21 +226,19 @@ function LocationRow(props: {
   return (
     <div className="flex items-start gap-3">
       {l.photo ? (
-        <img src={l.photo} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
+        <img src={l.photo} alt="" className="size-14 shrink-0 rounded-[10px] object-cover" />
       ) : (
-        <div className="size-14 shrink-0 rounded-xl bg-line/60" aria-hidden />
+        <div className="size-14 shrink-0 rounded-[10px] bg-line/60" aria-hidden />
       )}
       <div className="grid min-w-0 flex-1 gap-0.5">
         <p className="font-semibold">
           {l.name}
           {props.here && (
-            <span className="ml-2 text-[13px] font-medium text-soft">
-              {t('admin:restaurant.here')}
-            </span>
+            <span className="ml-2 text-sm font-medium text-soft">{t('admin:restaurant.here')}</span>
           )}
         </p>
-        {l.address && <p className="text-[14px] text-soft">{l.address}</p>}
-        <p className="text-[13px] text-soft">
+        {l.address && <p className="text-sm text-soft">{l.address}</p>}
+        <p className="text-sm text-soft">
           {t('admin:restaurant.signInLink')} <span className="break-all text-ink">{link}</span>
         </p>
       </div>
@@ -274,7 +272,7 @@ function ProfileForm(props: {
   const set = (patch: Partial<LocationProfile>) => setForm((f) => ({ ...f, ...patch }));
   return (
     <form
-      className="grid gap-4 rounded-2xl bg-card p-4"
+      className="grid gap-4 rounded-[16px] bg-card p-4 shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate([form], { onSuccess: props.onSaved });
@@ -298,13 +296,13 @@ function ProfileForm(props: {
           onChange={(e) => set({ address: e.target.value })}
         />
       </Field>
-      <div className="grid gap-2 text-[13.5px] font-medium text-soft">
+      <div className="grid gap-2 text-sm font-medium text-soft">
         {t('admin:restaurant.photo')}
         {form.photo && (
           <img
             src={form.photo}
             alt={t('admin:restaurant.photoAlt', { name: form.name })}
-            className="aspect-[16/9] w-full rounded-xl object-cover"
+            className="aspect-[16/9] w-full rounded-[10px] object-cover"
           />
         )}
         <div className="flex flex-wrap gap-2">
@@ -334,7 +332,7 @@ function ProfileForm(props: {
           )}
         </div>
         {photoError && (
-          <p role="alert" className="text-[14px] font-medium text-red">
+          <p role="alert" className="text-sm font-medium text-red">
             {t('admin:restaurant.photoError')}
           </p>
         )}
@@ -345,9 +343,7 @@ function ProfileForm(props: {
         <button type="submit" className={primary} disabled={save.isPending || !form.name.trim()}>
           {props.submitLabel}
         </button>
-        {save.isSuccess && (
-          <span className="text-[14px] text-soft">{t('admin:restaurant.saved')}</span>
-        )}
+        {save.isSuccess && <span className="text-sm text-soft">{t('admin:restaurant.saved')}</span>}
       </div>
     </form>
   );

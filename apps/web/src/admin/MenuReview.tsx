@@ -101,7 +101,7 @@ export function MenuReview() {
   const dish = dishes.find((d) => d.id === queue[at]);
   if (!dish)
     return (
-      <p className="rounded-lg bg-green/10 p-3 text-[13.5px]">
+      <p className="rounded-[10px] bg-green/10 p-3 text-sm">
         {queue.length ? t('admin:review.done') : t('admin:review.nothing')}
       </p>
     );
@@ -120,15 +120,15 @@ export function MenuReview() {
     <div className="grid max-w-3xl gap-4">
       <p className="text-soft">{t('admin:review.intro')}</p>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[20px] font-semibold">{localName(dish, i18n.language)}</h2>
-        <span className="text-[13.5px] text-soft">
+        <h2 className="text-[22px] font-semibold">{localName(dish, i18n.language)}</h2>
+        <span className="text-sm text-soft">
           {t('admin:review.progress', { at: at + 1, total: queue.length })}
         </span>
       </div>
-      {dish.category && <p className="-mt-3 text-[13.5px] text-soft">{dish.category}</p>}
+      {dish.category && <p className="-mt-3 text-sm text-soft">{dish.category}</p>}
       <ul className="grid gap-3">
         {partsOf(dish, compById).map((c) => (
-          <li key={c.id} className="rounded-lg border border-line p-3">
+          <li key={c.id} className="rounded-[10px] border border-line p-3">
             <p className="font-medium">{localName(c, i18n.language)}</p>
             <ul className="mt-2 grid gap-2">
               {c.ingredientIds.map((id) => {
@@ -137,31 +137,37 @@ export function MenuReview() {
                 const why = !i.verifiedAt && blocked(i, answers[i.id]);
                 return (
                   <li key={id} className="grid gap-2">
-                    <div className="flex flex-wrap items-center gap-2 text-[14px]">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span
-                        className={i.verifiedAt ? 'text-green' : why ? 'text-red' : 'text-amber'}
+                        className={
+                          i.verifiedAt
+                            ? 'text-green'
+                            : why
+                              ? 'text-red'
+                              : 'text-[var(--pg-out-warn)]'
+                        }
                         aria-hidden
                       >
                         {i.verifiedAt ? '✓' : '●'}
                       </span>
                       <span className="font-medium">{localName(i, i18n.language)}</span>
                       {i.contains.map((a) => (
-                        <span key={a} className="rounded-full bg-red/10 px-2 text-[12px]">
+                        <span key={a} className="rounded-[6px] bg-red/10 px-2 text-sm">
                           {allergenLabel(allergens, a)}
                         </span>
                       ))}
                       {i.mayContain.map((a) => (
-                        <span key={a} className="rounded-full bg-amber/10 px-2 text-[12px]">
+                        <span key={a} className="rounded-[6px] bg-amber/10 px-2 text-sm">
                           {t('admin:import.may')} {allergenLabel(allergens, a)}
                         </span>
                       ))}
                       {i.contains.length + i.mayContain.length === 0 && (
-                        <span className="rounded-full bg-line px-2 text-[12px] text-soft">
+                        <span className="rounded-[6px] bg-line px-2 text-sm text-soft">
                           {t('admin:ingredients.noAllergens')}
                         </span>
                       )}
                       {i.verifiedAt && (
-                        <span className="text-[12px] text-soft">{t('admin:review.checked')}</span>
+                        <span className="text-sm text-soft">{t('admin:review.checked')}</span>
                       )}
                       {!i.verifiedAt && (
                         <span className="ml-auto flex min-w-0 gap-2">
@@ -203,14 +209,14 @@ export function MenuReview() {
                       />
                     )}
                     {why && why !== 'mix' && (
-                      <p className="text-[13px] text-red">
+                      <p className="text-sm text-red">
                         {why === 'vague'
                           ? t('admin:ingredients.vagueHint', { name: localName(i, i18n.language) })
                           : t('admin:review.library')}
                       </p>
                     )}
                     {editing === id && (
-                      <div className="rounded-lg border border-line-strong p-3">
+                      <div className="rounded-[10px] border border-line-strong p-3">
                         <IngredientForm
                           key={id}
                           row={i}
@@ -226,9 +232,9 @@ export function MenuReview() {
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-soft">{t('admin:review.shared')}</p>
+      <p className="text-sm text-soft">{t('admin:review.shared')}</p>
       {stuck.length > 0 && (
-        <p className="text-[13.5px] text-red">{t('admin:review.stuck', { count: stuck.length })}</p>
+        <p className="text-sm text-red">{t('admin:review.stuck', { count: stuck.length })}</p>
       )}
       <SaveError error={confirm.error ?? replace.error} />
       <div className="flex flex-wrap gap-3">

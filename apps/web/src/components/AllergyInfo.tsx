@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AllergyInfo } from '../allergy-info';
+import { button, primary } from '../admin/ui';
 
 const LONG_PRESS_MS = 500;
 
@@ -63,15 +64,10 @@ function Sheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="grid max-h-[85dvh] w-full max-w-md gap-3 overflow-y-auto rounded-[22px] bg-card p-5 shadow-xl"
+        className="grid max-h-[85dvh] w-full max-w-md gap-3 overflow-y-auto rounded-[16px] bg-card p-5 shadow-xl"
       >
         {children}
-        <button
-          ref={close}
-          type="button"
-          onClick={onClose}
-          className="press min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[15px] font-semibold"
-        >
+        <button ref={close} type="button" onClick={onClose} className={button}>
           {t('tables:info.close')}
         </button>
       </div>
@@ -83,12 +79,12 @@ function Examples({ info }: { info: AllergyInfo }) {
   const { t } = useTranslation();
   return (
     <>
-      <p className="text-[14.5px]">{info.about}</p>
+      <p className="text-base">{info.about}</p>
       <div>
-        <h3 className="mb-1.5 text-[13px] font-semibold text-soft">{t('tables:info.examples')}</h3>
+        <h3 className="mb-1.5 text-sm font-semibold text-soft">{t('tables:info.examples')}</h3>
         <ul className="flex flex-wrap gap-1.5">
           {info.examples.map((e) => (
-            <li key={e} className="rounded-full bg-mist px-2.5 py-1 text-[13px]">
+            <li key={e} className="rounded-[6px] bg-mist px-2.5 py-1 text-sm">
               {e}
             </li>
           ))}
@@ -113,17 +109,13 @@ export function AllergyInfoDialog({
   const { t } = useTranslation();
   return (
     <Sheet labelledBy="allergy-info-title" onClose={onClose}>
-      <h2 id="allergy-info-title" className="text-[20px] leading-tight font-bold">
+      <h2 id="allergy-info-title" className="text-[22px] leading-tight font-bold">
         {name}
       </h2>
       <Examples info={info} />
-      <p className="text-[12.5px] text-soft">{t('tables:info.note')}</p>
+      <p className="text-sm text-soft">{t('tables:info.note')}</p>
       {onAdd && (
-        <button
-          type="button"
-          onClick={onAdd}
-          className="press min-h-11 rounded-full bg-brand px-4 text-[15px] font-semibold text-white"
-        >
+        <button type="button" onClick={onAdd} className={primary}>
           {t('tables:info.add')}
         </button>
       )}
@@ -142,14 +134,14 @@ export function AllergyGuide({
   const { t } = useTranslation();
   return (
     <Sheet labelledBy="allergy-guide-title" onClose={onClose}>
-      <h2 id="allergy-guide-title" className="text-[20px] leading-tight font-bold">
+      <h2 id="allergy-guide-title" className="text-[22px] leading-tight font-bold">
         {t('tables:info.guideTitle')}
       </h2>
-      <p className="text-[12.5px] text-soft">{t('tables:info.note')}</p>
+      <p className="text-sm text-soft">{t('tables:info.note')}</p>
       <div className="grid">
         {items.map((i) => (
           <details key={i.key} className="border-b border-line py-2.5 last:border-b-0">
-            <summary className="min-h-8 cursor-pointer font-semibold">{i.name}</summary>
+            <summary className="min-h-11 cursor-pointer font-semibold">{i.name}</summary>
             <div className="grid gap-2.5 pt-2">
               <Examples info={i.info} />
             </div>

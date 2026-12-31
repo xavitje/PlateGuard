@@ -458,6 +458,7 @@ export function createMemoryClient(
       dishes: dishes.map((d) => ({
         ...d,
         ...(DEMO_PLACEMENT[d.id] ?? { course: 0, category: null, subcategory: null }),
+        priceCents: DEMO_PRICES[d.id] ?? null,
       })),
       cards: [],
       ingredients: DEMO_INGREDIENTS,

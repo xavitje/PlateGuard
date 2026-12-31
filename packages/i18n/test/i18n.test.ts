@@ -5,9 +5,8 @@ describe('i18n', () => {
   it('formats ICU plurals in English and Dutch', async () => {
     const en = await createI18n('en');
     const nl = await createI18n('nl');
-    expect(en.t('tables:seat.allergyCount', { count: 0 })).toBe('No allergy');
-    expect(en.t('tables:seat.allergyCount', { count: 2 })).toBe('2 allergies');
-    expect(nl.t('tables:seat.allergyCount', { count: 1 })).toBe('1 allergie');
+    expect(en.t('tables:allergyShort', { count: 2 })).toBe('2 allergies');
+    expect(nl.t('tables:allergyShort', { count: 1 })).toBe('1 allergie');
     expect(nl.t('common:outcome.DO_NOT_SERVE')).toBe('Niet serveren');
   });
 

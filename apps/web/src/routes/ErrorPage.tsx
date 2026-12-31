@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { Logo } from '../components/icons';
 import { reportError } from '../telemetry';
+import { primary } from '../admin/ui';
 
 /**
  * Every page that is not there, and every page that crashed: one calm screen in house style.
@@ -26,11 +27,8 @@ export function ErrorPage() {
       <h1 className="mx-1 mb-1 text-[32px] font-bold tracking-[-0.035em]">
         {t(`common:error.${key}.title`)}
       </h1>
-      <p className="mx-1 mb-6 text-[15px] text-soft">{t(`common:error.${key}.lead`)}</p>
-      <a
-        href="/"
-        className="press flex min-h-14 items-center justify-center rounded-2xl bg-brand text-[17px] font-semibold text-white"
-      >
+      <p className="mx-1 mb-6 text-base text-soft">{t(`common:error.${key}.lead`)}</p>
+      <a href="/" className={primary}>
         {t('common:error.home')}
       </a>
     </div>

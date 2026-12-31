@@ -29,7 +29,7 @@ export function StaffPage() {
             id: m.id,
             name: m.name,
             meta: (
-              <span className="text-[12.5px] font-normal text-soft">
+              <span className="text-sm font-normal text-soft">
                 {m.locked
                   ? t('admin:staff.locked')
                   : [...m.orgRoles, ...m.roles].map((r) => t(`admin:staff.roles.${r}`)).join(', ')}
@@ -101,7 +101,7 @@ function StaffForm({
       }}
     >
       <h2 className="text-xl font-semibold">{member?.name ?? t('admin:staff.new')}</h2>
-      {self && <p className="text-[13.5px] text-soft">{t('admin:staff.self')}</p>}
+      {self && <p className="text-sm text-soft">{t('admin:staff.self')}</p>}
       {!member && candidates.length > 0 && (
         <Field label={t('admin:staff.from')} hint={t('admin:staff.fromHint')}>
           <select className={input} value={from} onChange={(e) => setFrom(e.target.value)}>
@@ -126,9 +126,7 @@ function StaffForm({
         </Field>
       )}
       <fieldset className="grid gap-1.5">
-        <legend className="mb-1 text-[13.5px] font-medium text-soft">
-          {t('admin:staff.rolesHere')}
-        </legend>
+        <legend className="mb-1 text-sm font-medium text-soft">{t('admin:staff.rolesHere')}</legend>
         {grantable.map((r) => (
           <Toggle
             key={r}
@@ -140,7 +138,7 @@ function StaffForm({
           />
         ))}
         {member && member.orgRoles.length > 0 && (
-          <p className="text-[13.5px] text-soft">
+          <p className="text-sm text-soft">
             {t('admin:staff.orgRoles', {
               roles: member.orgRoles.map((r) => t(`admin:staff.roles.${r}`)).join(', '),
             })}
@@ -184,7 +182,7 @@ function StaffForm({
       {member && (
         <section className="grid gap-2 border-t border-line pt-4">
           <h3 className="font-semibold">{t('admin:staff.pin')}</h3>
-          <p className="text-[13.5px] text-soft">
+          <p className="text-sm text-soft">
             {member.locked
               ? t('admin:staff.lockedHint')
               : member.hasPin
@@ -216,7 +214,7 @@ function StaffForm({
         <section className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
           {confirmRemove ? (
             <>
-              <span className="text-[14px]">
+              <span className="text-sm">
                 {t('admin:staff.removeConfirm', { name: member.name })}
               </span>
               <button

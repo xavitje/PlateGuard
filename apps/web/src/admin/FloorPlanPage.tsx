@@ -31,7 +31,7 @@ export function FloorPlanPage() {
     <div className="grid max-w-4xl gap-5">
       <PageHeader title={t('admin:nav.floorPlan')} description={t('admin:floors.intro')} />
       {settings && (
-        <section className="rounded-2xl bg-card p-4">
+        <section className="rounded-[16px] bg-card p-4 shadow-card">
           <Toggle
             label={t('admin:floors.passCheck')}
             hint={t('admin:floors.passCheckHint')}
@@ -121,7 +121,7 @@ function FloorCard({
     <section
       data-tour="floor"
       aria-label={floor.name}
-      className="grid gap-4 rounded-[18px] bg-card p-4 shadow-card sm:p-5"
+      className="grid gap-4 rounded-[16px] bg-card p-4 shadow-card sm:p-5"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <form
@@ -173,7 +173,7 @@ function FloorCard({
           </span>
         </div>
       </div>
-      {floor.hidden && <p className="text-[13.5px] text-soft">{t('admin:floors.hiddenHint')}</p>}
+      {floor.hidden && <p className="text-sm text-soft">{t('admin:floors.hiddenHint')}</p>}
       <SaveError error={save.error} />
 
       <FloorPlanCanvas
@@ -203,7 +203,7 @@ function FloorCard({
         />
       )}
       {removed.length > 0 && (
-        <p className="text-[13.5px] text-soft">
+        <p className="text-sm text-soft">
           {t('admin:floors.removed')}{' '}
           {removed.map((tb, i) => (
             <span key={tb.id}>
@@ -247,7 +247,7 @@ function TableForm({
   });
   return (
     <form
-      className="grid gap-3 rounded-[14px] border border-line p-3 sm:p-4"
+      className="grid gap-3 rounded-[10px] border border-line p-3 sm:p-4"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate([body(true)], { onSuccess: onDone });
@@ -256,7 +256,7 @@ function TableForm({
       <h3 className="font-semibold">
         {table ? t('admin:floors.tableTitle', { label: table.label }) : t('admin:floors.addTable')}
       </h3>
-      {table?.inUse && <p className="text-[13.5px] text-soft">{t('admin:floors.inUse')}</p>}
+      {table?.inUse && <p className="text-sm text-soft">{t('admin:floors.inUse')}</p>}
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t('admin:floors.label')}>
           <input

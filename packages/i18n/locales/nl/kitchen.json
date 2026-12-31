@@ -77,5 +77,6 @@
     "noPrinter": "Er is geen keukenprinter. Laat de bediening elk allergiebord mondeling of op papier doorgeven tot dit scherm terug is.",
     "retry": "Opnieuw proberen",
     "auto": "Deze melding verdwijnt vanzelf zodra het scherm weer bijgewerkt is."
-  }
+  },
+  "emptyHint": "Een nieuw bord verschijnt hier vanzelf."
 }

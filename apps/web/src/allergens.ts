@@ -130,3 +130,7 @@ export function quickChoices(options: AllergyOptions | undefined, lang: Lang): A
 
 /** For a button: the name without its explanation in brackets, which the list shows in full. */
 export const shortName = (name: string) => name.replace(/\s*\([^)]*\)$/, '');
+
+/** One allergy of a guest by name: a condition, one of the restaurant's ingredients or free text. */
+export const guestAllergyName = (a: GuestAllergy, lang: Lang) =>
+  a.custom ?? a.ingredient?.name ?? guestAllergenName(a.allergen ?? '', lang);

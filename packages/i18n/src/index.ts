@@ -9,7 +9,7 @@ export type Namespace = (typeof NAMESPACES)[number];
 
 /**
  * A configured i18next instance with ICU messages (plurals, variables).
- * Keys are always written in full in code: t('tables:seat.allergyCount', { count }).
+ * Keys are always written in full in code: t('tables:allergyShort', { count }).
  */
 export async function createI18n(locale: Locale, extra: Partial<InitOptions> = {}): Promise<i18n> {
   const instance = i18next.createInstance();

@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { segmentItem, segmentTrack } from '../components/segment';
+import { button, input, panel } from './ui';
 import { amountText, euro } from '../money';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { PageHeader } from '../shell/TabsLayout';
@@ -109,19 +111,14 @@ export function RevenuePage() {
           month: 'short',
         });
   const peak = Math.max(1, ...(r?.periods.map((p) => p.totalCents) ?? []));
-  const input = 'min-h-10 rounded-[11px] border border-line bg-raised px-3 text-[14.5px]';
-  const card = 'grid content-start gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5';
-  const row = 'flex justify-between gap-3 tabular-nums';
+  const card = `${panel} grid content-start gap-3 p-5 sm:p-6`;
+  const row = 'flex justify-between gap-3 border-t border-line pt-3 tabular-nums';
 
   return (
     <>
       <PageHeader title={t('admin:nav.revenue')} description={t('admin:revenue.intro')} />
       <div className="mb-5 grid gap-3">
-        <div
-          role="radiogroup"
-          aria-label={t('admin:revenue.period')}
-          className="flex flex-wrap gap-1 rounded-[12px] bg-line/60 p-1 sm:w-fit"
-        >
+        <div role="radiogroup" aria-label={t('admin:revenue.period')} className={segmentTrack}>
           {PRESETS.map((p) => (
             <button
               key={p}
@@ -129,16 +126,14 @@ export function RevenuePage() {
               role="radio"
               aria-checked={preset === p}
               onClick={() => setRange(presetRange(p, today))}
-              className={`min-h-9 rounded-[9px] px-3.5 text-[14px] font-medium transition-colors duration-150 ${
-                preset === p ? 'bg-raised font-semibold text-ink shadow-sm' : 'text-soft'
-              }`}
+              className={segmentItem(preset === p)}
             >
               {t(`admin:revenue.preset.${p}`)}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-[13px] font-medium">
+          <label className="grid gap-1.5 font-semibold">
             {t('admin:revenue.from')}
             <input
               type="date"
@@ -147,7 +142,7 @@ export function RevenuePage() {
               onChange={(e) => setRange({ ...range, from: e.target.value })}
             />
           </label>
-          <label className="grid gap-1 text-[13px] font-medium">
+          <label className="grid gap-1.5 font-semibold">
             {t('admin:revenue.to')}
             <input
               type="date"
@@ -156,12 +151,7 @@ export function RevenuePage() {
               onChange={(e) => setRange({ ...range, to: e.target.value })}
             />
           </label>
-          <button
-            type="button"
-            className="min-h-10 rounded-[11px] bg-mist px-4 text-[14px] font-semibold disabled:opacity-50"
-            disabled={!r}
-            onClick={download}
-          >
+          <button type="button" className={button} disabled={!r} onClick={download}>
             {t('admin:revenue.csv.download')}
           </button>
         </div>
@@ -175,42 +165,42 @@ export function RevenuePage() {
       {!r && !q.isError && valid && <p className="text-soft">{t('common:loading')}</p>}
       {r && (
         <div className="grid gap-5">
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {(
-              [
-                ['total', euro(r.totalCents)],
-                ['bills', num.format(r.bills)],
-                ['average', euro(r.bills ? Math.round(r.totalCents / r.bills) : 0)],
-                ['tips', euro(r.tipCents)],
-              ] as const
-            ).map(([key, value]) => (
-              <li
-                key={key}
-                className="grid content-start gap-1 rounded-[16px] bg-card p-4 shadow-card"
-              >
-                <span className="text-[13px] font-medium text-soft">
-                  {t(`admin:revenue.tile.${key}`)}
-                </span>
-                <span className="text-[26px] leading-tight font-semibold tracking-[-0.02em] tabular-nums">
-                  {value}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="grid items-start gap-5 lg:grid-cols-2">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
             <section aria-label={t(`admin:revenue.per.${r.unit}`)} className={card}>
+              <dl className="mb-2 flex flex-wrap items-end gap-x-8 gap-y-3 tabular-nums">
+                {(
+                  [
+                    ['total', euro(r.totalCents)],
+                    ['bills', num.format(r.bills)],
+                    ['average', euro(r.bills ? Math.round(r.totalCents / r.bills) : 0)],
+                    ['tips', euro(r.tipCents)],
+                  ] as const
+                ).map(([key, value]) => (
+                  <div key={key} className={key === 'total' ? 'w-full' : ''}>
+                    <dt className="text-soft">{t(`admin:revenue.tile.${key}`)}</dt>
+                    <dd
+                      className={
+                        key === 'total'
+                          ? 'text-[clamp(40px,4.4vw,56px)] leading-[1.1] font-bold tracking-[-0.04em]'
+                          : 'text-[22px] font-bold'
+                      }
+                    >
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
               <h2 className="font-semibold">{t(`admin:revenue.per.${r.unit}`)}</h2>
-              <ul className="grid gap-1.5 text-[14px]">
+              <ul className="grid gap-1.5 text-sm">
                 {r.periods.map((p) => (
                   <li
                     key={p.period}
                     className="grid grid-cols-[7.5rem_1fr_auto] items-center gap-3"
                   >
                     <span className="text-soft">{periodLabel(p.period)}</span>
-                    <span className="h-2.5 rounded-full bg-line/60">
+                    <span className="h-4 rounded-[4px] bg-mist">
                       <span
-                        className="block h-full rounded-full bg-brand"
+                        className="block h-full rounded-[4px] bg-brand"
                         style={{ width: `${(Math.max(0, p.totalCents) / peak) * 100}%` }}
                       />
                     </span>
@@ -222,7 +212,7 @@ export function RevenuePage() {
 
             <div className="grid gap-5">
               <section aria-label={t('admin:revenue.vatTitle')} className={card}>
-                <h2 className="font-semibold">{t('admin:revenue.vatTitle')}</h2>
+                <h2 className="text-[22px] font-bold">{t('admin:revenue.vatTitle')}</h2>
                 {r.vat.length === 0 && <p className="text-soft">{t('admin:revenue.none')}</p>}
                 {r.vat.map((v) => (
                   <p key={v.rate} className={row}>
@@ -232,7 +222,7 @@ export function RevenuePage() {
                 ))}
               </section>
               <section aria-label={t('admin:revenue.paidTitle')} className={card}>
-                <h2 className="font-semibold">{t('admin:revenue.paidTitle')}</h2>
+                <h2 className="text-[22px] font-bold">{t('admin:revenue.paidTitle')}</h2>
                 {r.payments.length === 0 && <p className="text-soft">{t('admin:revenue.none')}</p>}
                 {r.payments.map((p) => (
                   <p key={p.method} className={row}>
@@ -251,24 +241,24 @@ export function RevenuePage() {
           </div>
 
           <section aria-label={t('admin:revenue.productsTitle')} className={card}>
-            <h2 className="font-semibold">{t('admin:revenue.productsTitle')}</h2>
+            <h2 className="text-[22px] font-bold">{t('admin:revenue.productsTitle')}</h2>
             {r.products.length === 0 ? (
               <p className="text-soft">{t('admin:revenue.none')}</p>
             ) : (
-              <table className="w-full text-[14px]">
+              <table className="w-full">
                 <thead>
-                  <tr className="text-left text-[13px] text-soft">
-                    <th className="py-1.5 font-medium">{t('admin:revenue.product')}</th>
-                    <th className="py-1.5 text-right font-medium">{t('admin:revenue.quantity')}</th>
-                    <th className="py-1.5 text-right font-medium">{t('admin:revenue.amount')}</th>
+                  <tr className="text-left text-sm text-soft">
+                    <th className="py-3 font-medium">{t('admin:revenue.product')}</th>
+                    <th className="py-3 text-right font-medium">{t('admin:revenue.quantity')}</th>
+                    <th className="py-3 text-right font-medium">{t('admin:revenue.amount')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {r.products.map((p) => (
                     <tr key={p.name} className="border-t border-line">
-                      <td className="py-1.5">{p.name}</td>
-                      <td className="py-1.5 text-right tabular-nums">{num.format(p.quantity)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{euro(p.totalCents)}</td>
+                      <td className="py-3">{p.name}</td>
+                      <td className="py-3 text-right tabular-nums">{num.format(p.quantity)}</td>
+                      <td className="py-3 text-right tabular-nums">{euro(p.totalCents)}</td>
                     </tr>
                   ))}
                 </tbody>

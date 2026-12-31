@@ -1,11 +1,9 @@
-/**
- * One look for every "pick one of a few" control: a quiet track with the chosen option lifted
- * onto a card. Filters that narrow a list use soft brand chips instead; solid brand blue is kept
- * for the one action that moves the work forward.
- */
-export const segmentTrack = 'scroll-x flex gap-1 rounded-[13px] bg-line/60 p-1';
+/** One look for every "pick one of a few" control and filter: pills, the chosen one solid green. */
+export const segmentTrack = 'flex flex-wrap gap-2';
 
 export const segmentItem = (active: boolean) =>
-  `min-h-10 flex-1 shrink-0 rounded-[10px] px-3 sm:flex-none sm:px-4 text-[14.5px] whitespace-nowrap transition-colors duration-150 ${
-    active ? 'bg-raised font-semibold text-ink shadow-sm' : 'font-medium text-soft hover:text-ink'
+  `press inline-flex min-h-11 shrink-0 items-center justify-center rounded-[10px] px-4 text-base font-semibold whitespace-nowrap no-underline transition-colors duration-150 ${
+    active
+      ? 'bg-green text-on-green'
+      : 'bg-card text-ink shadow-[inset_0_0_0_1.5px_var(--pg-line-strong)] hover:bg-hover'
   }`;

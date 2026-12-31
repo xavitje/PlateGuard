@@ -20,6 +20,7 @@ import {
   SaveError,
   LoadError,
   button,
+  danger,
 } from '../admin/ui';
 import { platformApi } from '../api/platform';
 
@@ -43,7 +44,7 @@ export function PlatformRestaurants() {
           id: r.id,
           name: r.name,
           meta: (
-            <span className="text-[12.5px] font-normal text-soft">
+            <span className="text-sm font-normal text-soft">
               {r.closedAt
                 ? t('platform:closed')
                 : t(`platform:plans.${r.plan}`, { defaultValue: r.plan })}
@@ -174,8 +175,8 @@ function Restaurant({ restaurant }: { restaurant: PlatformRestaurant }) {
   return (
     <div className="grid gap-5">
       <div>
-        <h3 className="text-[20px] font-semibold">{restaurant.name}</h3>
-        <p className="text-[13.5px] text-soft">
+        <h3 className="text-[22px] font-semibold">{restaurant.name}</h3>
+        <p className="text-sm text-soft">
           {t('platform:since', {
             date: new Date(restaurant.createdAt).toLocaleDateString(i18n.language),
           })}{' '}
@@ -184,7 +185,7 @@ function Restaurant({ restaurant }: { restaurant: PlatformRestaurant }) {
             ? t('platform:contact', { email: restaurant.ownerEmail })
             : t('platform:noContact')}
         </p>
-        <p className="text-[13.5px] text-soft">
+        <p className="text-sm text-soft">
           {t('platform:plates30', { count: restaurant.plates30 })} ·{' '}
           {restaurant.lastActivity
             ? t('platform:lastActivity', {
@@ -231,7 +232,7 @@ function Closed({ restaurant }: { restaurant: PlatformRestaurant }) {
     },
   });
   return (
-    <div className="grid gap-3 rounded-[12px] bg-mist/60 p-4 text-[14px]">
+    <div className="grid gap-3 rounded-[10px] bg-mist/60 p-4 text-sm">
       <p className="font-semibold">
         {t('platform:closedOn', { date: date(restaurant.closedAt!) })}
       </p>
@@ -279,20 +280,20 @@ function Remove({ restaurant }: { restaurant: PlatformRestaurant }) {
   if (!asking)
     return (
       <div className="border-t border-line pt-4">
-        <button type="button" className={`${button} text-red`} onClick={() => setAsking(true)}>
+        <button type="button" className={danger} onClick={() => setAsking(true)}>
           {t('platform:remove')}
         </button>
       </div>
     );
   return (
     <form
-      className="grid gap-3 rounded-[12px] bg-red/10 p-4 text-[14px]"
+      className="grid gap-3 rounded-[10px] bg-red/10 p-4 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         if (ready) remove.mutate();
       }}
     >
-      <h4 className="text-[16px] font-semibold">
+      <h4 className="text-base font-semibold">
         {t('platform:removeTitle', { name: restaurant.name })}
       </h4>
       <p>
@@ -320,11 +321,7 @@ function Remove({ restaurant }: { restaurant: PlatformRestaurant }) {
       </Field>
       <SaveError error={remove.error} />
       <div className="flex flex-wrap gap-2">
-        <button
-          type="submit"
-          className={`${button} text-red`}
-          disabled={!ready || remove.isPending}
-        >
+        <button type="submit" className={danger} disabled={!ready || remove.isPending}>
           {t('platform:removeYes')}
         </button>
         <button
@@ -377,7 +374,7 @@ function LocationPeople({ location }: { location: PlatformRestaurant['locations'
   return (
     <section className="grid gap-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h4 className="text-[16px] font-semibold">{location.name}</h4>
+        <h4 className="text-base font-semibold">{location.name}</h4>
         <button
           type="button"
           className={primarySoft}
@@ -387,15 +384,15 @@ function LocationPeople({ location }: { location: PlatformRestaurant['locations'
           {t('platform:open')}
         </button>
       </div>
-      <p className="-mt-2 text-[12.5px] text-soft">{t('platform:openHint')}</p>
+      <p className="-mt-2 text-sm text-soft">{t('platform:openHint')}</p>
       <SaveError error={open.error} />
       <div>
-        <p className="text-[13px] text-soft">
+        <p className="text-sm text-soft">
           {t('platform:signInLink')}:{' '}
           <span className="font-mono break-all text-ink select-all">{link}</span>
         </p>
       </div>
-      <h5 className="text-[13.5px] font-medium text-soft">{t('platform:people')}</h5>
+      <h5 className="text-sm font-medium text-soft">{t('platform:people')}</h5>
       <LoadError error={staff.error} />
       <ul className="grid gap-2">
         {(staff.data ?? []).map((m) => (
@@ -464,10 +461,10 @@ function Person({
   });
   const roles = [...member.orgRoles, ...member.roles].map((r) => t(`admin:staff.roles.${r}`));
   return (
-    <li className="grid gap-2 rounded-[12px] bg-mist/60 px-3 py-2.5 sm:grid-cols-[1fr_8rem_auto] sm:items-center">
+    <li className="grid gap-2 rounded-[10px] bg-mist/60 px-3 py-2.5 sm:grid-cols-[1fr_8rem_auto] sm:items-center">
       <span>
         <span className="font-medium">{member.name}</span>{' '}
-        <span className="text-[13px] text-soft">
+        <span className="text-sm text-soft">
           {roles.join(', ')}
           {member.locked
             ? ` · ${t('platform:locked')}`

@@ -21,10 +21,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { AssessmentDetails } from './AssessmentDetails';
-import { ChevronLeft, Plus } from './icons';
+import { ChevronLeft } from './icons';
 import { OutcomeBadge } from './OutcomeBadge';
 import { segmentItem, segmentTrack } from './segment';
 import { tileStyle } from './tileColor';
+import { euro } from '../money';
+import { button, input, primary } from '../admin/ui';
 
 type Mode = 'grid' | 'list';
 const MODE_KEY = 'pg.dishPicker';
@@ -125,6 +127,7 @@ export function DishPicker({
           course: DRINK_COURSE,
           category: d.category,
           subcategory: null,
+          priceCents: d.priceCents,
         }) as unknown as MenuDish,
     ),
   ];
@@ -176,12 +179,12 @@ export function DishPicker({
 
   return (
     <>
-      <div className="mx-1.5 mt-4 mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-[13px] font-semibold tracking-normal text-soft">{title}</h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[22px] font-bold">{title}</h2>
         <div
           role="group"
           aria-label={t('tables:pick.view')}
-          className="flex rounded-full bg-mist p-0.5 text-[13px] font-semibold"
+          className="flex overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1.5px_var(--pg-line-strong)]"
         >
           {(['list', 'grid'] as const).map((m) => (
             <button
@@ -189,7 +192,7 @@ export function DishPicker({
               type="button"
               aria-pressed={mode === m}
               onClick={() => choose(m)}
-              className={`min-h-8 rounded-full px-3 ${mode === m ? 'bg-raised text-ink shadow-sm' : 'text-soft'}`}
+              className={`min-h-11 px-4 text-sm font-semibold ${mode === m ? 'bg-green text-on-green' : 'text-soft'}`}
             >
               {t(`tables:pick.${m}`)}
             </button>
@@ -197,11 +200,7 @@ export function DishPicker({
         </div>
       </div>
       {cards.length > 1 && (
-        <div
-          role="tablist"
-          aria-label={t('tables:pick.cards')}
-          className={`${segmentTrack} mx-1.5 mb-2`}
-        >
+        <div role="tablist" aria-label={t('tables:pick.cards')} className={`${segmentTrack} mb-3`}>
           {cards.map((c) => (
             <button
               key={c.id}
@@ -219,7 +218,7 @@ export function DishPicker({
         {added ? t('tables:pick.added', { dish: added }) : ''}
       </p>
       {blocked && (
-        <p role="alert" className="mx-1.5 mb-2 rounded-[12px] bg-red/10 p-3 text-[14px] text-red">
+        <p role="alert" className="mb-3 rounded-[10px] bg-red/10 p-3 font-semibold text-red">
           {t('tables:drinks.notSafe', { name: blocked })}
         </p>
       )}
@@ -314,25 +313,21 @@ function ConfirmDoNotServe({
           e.preventDefault();
           if (ok) onConfirm(note.trim());
         }}
-        className="grid w-full max-w-md gap-3 rounded-[22px] bg-card p-5 shadow-xl"
+        className="grid w-full max-w-md gap-3 rounded-[16px] bg-card p-5 shadow-xl"
       >
         <OutcomeBadge outcome="DO_NOT_SERVE" />
-        <h2 id="dns-title" className="text-[20px] leading-tight font-bold">
+        <h2 id="dns-title" className="text-[22px] leading-tight font-bold">
           {t('tables:confirmStop.title', { dish: dish.name })}
         </h2>
-        <p id="dns-body" className="text-[14.5px] text-soft">
+        <p id="dns-body" className="text-base text-soft">
           {t('tables:confirmStop.body')}
         </p>
         {onAdjust && (
-          <button
-            type="button"
-            onClick={onAdjust}
-            className="press min-h-11 rounded-full bg-brand px-4 text-[15px] font-semibold text-white"
-          >
+          <button type="button" onClick={onAdjust} className={primary}>
             {t('tables:adjust.instead')}
           </button>
         )}
-        <label className="grid gap-1.5 text-[14px] font-semibold">
+        <label className="grid gap-1.5 text-sm font-semibold">
           {t('tables:confirmStop.note')}
           <textarea
             ref={field}
@@ -342,21 +337,17 @@ function ConfirmDoNotServe({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t('tables:confirmStop.placeholder')}
-            className="rounded-xl border border-line-strong bg-bg px-3 py-2 text-base font-normal"
+            className="rounded-[10px] border border-line-strong bg-bg px-3 py-2 text-base font-normal"
           />
         </label>
         <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="press min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[15px] font-semibold"
-          >
+          <button type="button" onClick={onCancel} className={button}>
             {t('tables:confirmStop.cancel')}
           </button>
           <button
             type="submit"
             disabled={!ok}
-            className="press min-h-11 rounded-full bg-red px-4 text-[15px] font-semibold text-white disabled:opacity-40"
+            className="press min-h-11 rounded-[10px] bg-red px-4 text-base font-semibold text-white disabled:opacity-40"
           >
             {t('tables:confirmStop.confirm')}
           </button>
@@ -410,9 +401,9 @@ function AdjustDish({
           e.preventDefault();
           onOrder(choices);
         }}
-        className="grid max-h-[90dvh] w-full max-w-md gap-3 overflow-y-auto rounded-[22px] bg-card p-5 shadow-xl"
+        className="grid max-h-[90dvh] w-full max-w-md gap-3 overflow-y-auto rounded-[16px] bg-card p-5 shadow-xl"
       >
-        <h2 id="adjust-title" className="text-[20px] leading-tight font-bold">
+        <h2 id="adjust-title" className="text-[22px] leading-tight font-bold">
           {t('tables:adjust.title', { dish: dish.name })}
         </h2>
         {adjustable(dish).map((c) => {
@@ -445,7 +436,7 @@ function AdjustDish({
                 current.substituteId === o.choice.substituteId;
           return (
             <fieldset key={c.id} className="grid gap-1.5">
-              <legend className="mb-1.5 text-[14px] font-semibold">{c.name}</legend>
+              <legend className="mb-1.5 text-sm font-semibold">{c.name}</legend>
               <div className={segmentTrack}>
                 {options.map((o) => (
                   <button
@@ -464,29 +455,22 @@ function AdjustDish({
         })}
         <div
           role="status"
-          className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 gap-y-1 rounded-xl bg-bg p-3"
+          className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 gap-y-1 rounded-[10px] bg-bg p-3"
         >
-          <span className="text-[14px] font-semibold">{t('tables:adjust.verdict')}</span>
+          <span className="text-sm font-semibold">{t('tables:adjust.verdict')}</span>
           {guest.length > 0 ? <OutcomeBadge outcome={result.outcome} /> : <span />}
           <AssessmentDetails result={result} dish={dish} />
           {omitRefused && (
-            <span className="col-span-full text-[12.5px] text-soft">
+            <span className="col-span-full text-sm text-soft">
               {t('tables:adjust.omitNotEnough')}
             </span>
           )}
         </div>
         <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="press min-h-11 rounded-full bg-mist px-4 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[15px] font-semibold"
-          >
+          <button type="button" onClick={onCancel} className={button}>
             {t('tables:confirmStop.cancel')}
           </button>
-          <button
-            type="submit"
-            className="press min-h-11 rounded-full bg-brand px-4 text-[15px] font-semibold text-white"
-          >
+          <button type="submit" className={primary}>
             {t('tables:order')}
           </button>
         </div>
@@ -531,11 +515,6 @@ function DishList({ dishes, judged, verdictOf, groupOf, arranged, onOrder, onAdj
         ] as const,
     )
     .filter(([, list]) => list.length > 0);
-  const chip = (active: boolean) =>
-    `min-h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium whitespace-nowrap ${
-      active ? 'bg-brand-soft font-semibold text-brand-ink' : 'bg-card text-ink'
-    }`;
-
   return (
     <>
       <input
@@ -544,14 +523,14 @@ function DishList({ dishes, judged, verdictOf, groupOf, arranged, onOrder, onAdj
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('tables:pick.search')}
         aria-label={t('tables:pick.search')}
-        className="mb-2 min-h-11 w-full rounded-full border border-line bg-card px-4 text-base"
+        className={`${input} mb-3`}
       />
-      <div role="group" aria-label={t('tables:pick.filter')} className="scroll-x mb-2 flex gap-1.5">
+      <div role="group" aria-label={t('tables:pick.filter')} className={`${segmentTrack} mb-4`}>
         <button
           type="button"
           aria-pressed={group === null}
           onClick={() => setGroup(null)}
-          className={chip(group === null)}
+          className={segmentItem(group === null)}
         >
           {t('tables:pick.all')}
         </button>
@@ -561,7 +540,7 @@ function DishList({ dishes, judged, verdictOf, groupOf, arranged, onOrder, onAdj
             type="button"
             aria-pressed={group === g}
             onClick={() => setGroup(group === g ? null : g)}
-            className={chip(group === g)}
+            className={segmentItem(group === g)}
           >
             {g}
           </button>
@@ -571,71 +550,91 @@ function DishList({ dishes, judged, verdictOf, groupOf, arranged, onOrder, onAdj
             type="button"
             aria-pressed={hideStop}
             onClick={() => setHideStop(!hideStop)}
-            className={chip(hideStop)}
+            className={segmentItem(hideStop)}
           >
             {t('tables:pick.hideStop')}
           </button>
         )}
       </div>
-      <section className="rounded-[18px] bg-card px-3.5 py-1">
-        {shown.length === 0 && <p className="py-3 text-sm text-soft">{t('tables:pick.none')}</p>}
-        {shown.map(([g, list]) => (
-          <div key={g}>
-            <h3 className="pt-3 text-[13px] font-semibold tracking-normal text-soft">{g}</h3>
+      {shown.length === 0 && <p className="py-3 text-soft">{t('tables:pick.none')}</p>}
+      {shown.map(([g, list]) => (
+        <section key={g} className="mb-6">
+          <h3 className="mb-2 font-semibold">{g}</h3>
+          <div className={tiles}>
             {list.map((dish) => {
               const result = judged ? verdictOf(dish.id) : null;
               return (
-                <div
+                <DishTile
                   key={dish.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-line py-3 last:border-b-0"
-                >
-                  <span className="grid min-w-0 justify-items-start gap-1">
-                    <span className="break-words">
-                      <b className="text-[15px] font-semibold">{dish.name}</b>
-                      {dish.subcategory && (
-                        <span className="ml-1.5 text-[12.5px] text-soft">{dish.subcategory}</span>
-                      )}
-                    </span>
-                    {result && <OutcomeBadge outcome={result.outcome} />}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    {onAdjust && !isDrink(dish) && adjustable(dish).length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => onAdjust(dish)}
-                        aria-label={t('tables:adjust.open', { dish: dish.name })}
-                        className="press inline-flex min-h-9 items-center rounded-full bg-mist px-3 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[13px] font-semibold"
-                      >
-                        {t('tables:adjust.button')}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onOrder(dish)}
-                      aria-label={t('tables:orderDish', { dish: dish.name })}
-                      className="press inline-flex min-h-9 items-center gap-1 rounded-full bg-brand-soft px-3 text-[13px] font-semibold text-brand-ink"
-                    >
-                      <Plus width={14} height={14} />
-                      {t('tables:order')}
-                    </button>
-                  </span>
-                  {result && <AssessmentDetails result={result} dish={dish} />}
-                </div>
+                  dish={dish}
+                  result={result}
+                  onOrder={() => onOrder(dish)}
+                  onAdjust={
+                    onAdjust && !isDrink(dish) && adjustable(dish).length > 0
+                      ? () => onAdjust(dish)
+                      : undefined
+                  }
+                />
               );
             })}
           </div>
-        ))}
-      </section>
+        </section>
+      ))}
     </>
   );
 }
 
-const TONE: Partial<Record<Assessment['outcome'], string>> = {
-  DO_NOT_SERVE: 'border-[var(--pg-out-stop)]',
-  UNKNOWN: 'border-[var(--pg-out-unknown)]',
-  CAUTION: 'border-[var(--pg-out-warn)]',
-  ADAPTABLE: 'border-[var(--pg-out-adjust)]',
-};
+const tiles = 'grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(184px,1fr))]';
+
+/** A dish to tap. The whole tile orders it; changing it is a button of its own on top. */
+function DishTile({
+  dish,
+  result,
+  onOrder,
+  onAdjust,
+}: {
+  dish: MenuDish;
+  result: Assessment | null;
+  onOrder: () => void;
+  onAdjust?: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className={`press relative flex min-h-[104px] flex-col items-start gap-1.5 rounded-[12px] px-4 py-3.5 hover:bg-hover ${
+        result?.outcome === 'DO_NOT_SERVE'
+          ? 'bg-[light-dark(#fdf6f4,#2c2523)] shadow-[inset_0_0_0_1px_var(--pg-line)]'
+          : 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line)]'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={onOrder}
+        aria-label={t('tables:orderDish', { dish: dish.name })}
+        className="max-w-full text-left leading-tight font-semibold break-words hyphens-auto after:absolute after:inset-0 after:rounded-[12px]"
+      >
+        {dish.name}
+      </button>
+      {result && <AssessmentDetails result={result} dish={dish} />}
+      <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-1.5 pt-1">
+        <span className="text-soft tabular-nums">
+          {dish.priceCents !== null && euro(dish.priceCents)}
+        </span>
+        {result && <OutcomeBadge outcome={result.outcome} />}
+      </span>
+      {onAdjust && (
+        <button
+          type="button"
+          onClick={onAdjust}
+          aria-label={t('tables:adjust.open', { dish: dish.name })}
+          className="relative z-10 -mx-1 min-h-11 px-1 text-sm font-semibold text-brand-ink underline underline-offset-2"
+        >
+          {t('tables:adjust.button')}
+        </button>
+      )}
+    </div>
+  );
+}
 
 function DishGrid({
   dishes,
@@ -657,7 +656,7 @@ function DishGrid({
   const inGroup = all.find(([g]) => g === group)?.[1] ?? [];
   const subs = [...new Set(inGroup.flatMap((d) => (d.subcategory ? [d.subcategory] : [])))];
   const tile =
-    'press grid min-h-[88px] content-between gap-1.5 rounded-2xl border-2 p-3 text-left shadow-sm';
+    'press grid min-h-[104px] content-between gap-1.5 rounded-[12px] px-4 py-3.5 text-left';
 
   const crumbs = (
     <nav aria-label={t('tables:pick.path')} className="mb-2 flex flex-wrap items-center gap-1">
@@ -665,48 +664,35 @@ function DishGrid({
         <button
           type="button"
           onClick={() => (group ? setPath(sub ? [group] : []) : setSection(null))}
-          className="inline-flex min-h-9 items-center gap-0.5 pr-2 text-[14px] font-semibold text-brand-ink"
+          className="inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm font-semibold text-brand-ink"
         >
           <ChevronLeft width={18} height={18} />
           {sub ? group : group && top && section ? section.name : t('tables:pick.categories')}
         </button>
       )}
-      <span className="text-[14px] font-semibold">
+      <span className="text-sm font-semibold">
         {sub ?? group ?? (top && section?.name) ?? t('tables:pick.categories')}
       </span>
     </nav>
   );
 
-  const dishTile = (d: MenuDish) => {
-    const result = judged ? verdictOf(d.id) : null;
-    return (
-      <button
-        key={d.id}
-        type="button"
-        onClick={() => onOrder(d)}
-        aria-label={t('tables:orderDish', { dish: d.name })}
-        className={`${tile} bg-card ${result ? (TONE[result.outcome] ?? 'border-transparent') : 'border-transparent'}`}
-      >
-        <b className="text-[15px] leading-snug font-semibold">{d.name}</b>
-        {result && <OutcomeBadge outcome={result.outcome} />}
-      </button>
-    );
-  };
+  const dishTile = (d: MenuDish) => (
+    <DishTile
+      key={d.id}
+      dish={d}
+      result={judged ? verdictOf(d.id) : null}
+      onOrder={() => onOrder(d)}
+    />
+  );
   const folder = (
     name: string,
     list: MenuDish[],
     onClick: () => void,
     color = section?.color ?? 'brand',
   ) => (
-    <button
-      key={name}
-      type="button"
-      onClick={onClick}
-      style={tileStyle(color)}
-      className={`${tile} border-transparent`}
-    >
-      <b className="text-[16px] leading-snug font-semibold text-brand-ink">{name}</b>
-      <span className="text-[12.5px] text-soft">
+    <button key={name} type="button" onClick={onClick} style={tileStyle(color)} className={tile}>
+      <b className="text-base leading-snug font-semibold text-brand-ink">{name}</b>
+      <span className="text-sm text-soft">
         {t(list.every(isDrink) ? 'tables:pick.drinkCount' : 'tables:pick.dishCount', {
           count: list.length,
         })}
@@ -742,11 +728,11 @@ function DishGrid({
   }
 
   return (
-    <section className="rounded-[18px] bg-card/60 p-0.5">
+    <section>
       {crumbs}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{body}</div>
+      <div className={tiles}>{body}</div>
       {added && group && (
-        <p aria-hidden="true" className="mt-2 text-[13px] font-medium text-soft">
+        <p aria-hidden="true" className="mt-2 text-sm font-medium text-soft">
           {t('tables:pick.added', { dish: added })}
         </p>
       )}

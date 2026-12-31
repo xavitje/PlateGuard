@@ -34,26 +34,26 @@ export function StartPage() {
     });
 
   return (
-    <div className="grid max-w-3xl gap-4">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <PageHeader title={t('admin:start.title')} description={t('admin:start.intro')} />
 
       <Step n={1} title={t('admin:start.step1')} done={read}>
         {read ? (
-          <p className="text-[14.5px] text-soft">
+          <p className="text-base text-soft">
             {t('admin:start.step1Done', { count: dishes.length })}
           </p>
         ) : (
           <>
-            <p className="mb-3 text-[14.5px] text-soft">{t('admin:start.step1Text')}</p>
+            <p className="mb-3 text-base text-soft">{t('admin:start.step1Text')}</p>
             <MenuImport onReview={() => navigate('/admin/recipes?tab=review')} />
           </>
         )}
       </Step>
 
       <Step n={2} title={t('admin:start.step2')} done={checked}>
-        <p className="text-[14.5px] text-soft">{t('admin:start.step2Text')}</p>
+        <p className="text-base text-soft">{t('admin:start.step2Text')}</p>
         {read && !checked && (
-          <p className="mt-2 text-[14.5px] font-semibold text-amber">
+          <p className="mt-2 text-base font-semibold text-[var(--pg-out-warn)]">
             {t('admin:start.step2Open', { count: draft.warnings.length })}
           </p>
         )}
@@ -68,7 +68,7 @@ export function StartPage() {
       </Step>
 
       <Step n={3} title={t('admin:start.step3')} done={live}>
-        <p className="text-[14.5px] text-soft">{t('admin:start.step3Text')}</p>
+        <p className="text-base text-soft">{t('admin:start.step3Text')}</p>
         {read && !live && (
           <Link
             to="/admin/menus"
@@ -80,13 +80,11 @@ export function StartPage() {
       </Step>
 
       <Step n={4} title={t('admin:start.step4')} done={false}>
-        <p className="text-[14.5px] text-soft">{t('admin:start.step4Text')}</p>
+        <p className="text-base text-soft">{t('admin:start.step4Text')}</p>
         {published && slug && (
           <div className="mt-3 grid gap-3">
             <div className="grid gap-1">
-              <span className="text-[13px] font-semibold text-soft">
-                {t('admin:start.guestLink')}
-              </span>
+              <span className="text-sm font-semibold text-soft">{t('admin:start.guestLink')}</span>
               <span className="flex flex-wrap items-center gap-2">
                 <a
                   href={`/menu/${slug}`}
@@ -113,7 +111,7 @@ export function StartPage() {
               </button>
             </span>
             {card.error && (
-              <p role="alert" className="text-[13.5px] text-red">
+              <p role="alert" className="text-sm text-red">
                 {t('admin:menu.cardError')}
               </p>
             )}
@@ -121,9 +119,9 @@ export function StartPage() {
         )}
       </Step>
 
-      <section className="rounded-[18px] border border-dashed border-line p-4 sm:p-5">
-        <h2 className="mb-1 text-[16.5px] font-semibold">{t('admin:start.nextTitle')}</h2>
-        <p className="text-[14.5px] text-soft">{t('admin:start.nextText')}</p>
+      <section className="rounded-[16px] border border-dashed border-line p-4 sm:p-5">
+        <h2 className="mb-1 text-base font-semibold">{t('admin:start.nextTitle')}</h2>
+        <p className="text-base text-soft">{t('admin:start.nextText')}</p>
       </section>
     </div>
   );
@@ -142,9 +140,9 @@ function Step({
 }) {
   const { t } = useTranslation();
   return (
-    <section className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+    <section className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 rounded-[16px] bg-card p-4 shadow-card sm:p-5">
       <span
-        className={`grid size-8 place-items-center rounded-full text-[15px] font-semibold ${
+        className={`grid size-8 place-items-center rounded-full text-base font-semibold ${
           done ? 'bg-brand text-white' : 'bg-brand-soft text-brand-ink'
         }`}
         aria-hidden="true"

@@ -23,7 +23,7 @@ export function PlatformStats() {
     });
   const cols = ['signups', 'plates', 'warnings', 'overrides', 'incidents'] as const;
   return (
-    <section className="mb-8">
+    <section className="my-8">
       <h2 className="mb-3 text-[22px] font-bold tracking-[-0.02em]">{t('platform:stats.title')}</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile
@@ -51,13 +51,13 @@ export function PlatformStats() {
           })}
         />
       </div>
-      <div className="overflow-x-auto rounded-[14px] bg-card shadow-card">
-        <table className="w-full min-w-[640px] text-[14px] whitespace-nowrap tabular-nums">
-          <caption className="px-4 pt-3 text-left text-[13.5px] font-medium text-soft">
+      <div className="overflow-x-auto rounded-[16px] bg-card shadow-card">
+        <table className="w-full min-w-[640px] text-sm whitespace-nowrap tabular-nums">
+          <caption className="px-4 pt-3 text-left text-sm font-medium text-soft">
             {t('platform:stats.weekly')}
           </caption>
           <thead>
-            <tr className="border-b border-line text-left text-[12.5px] text-soft">
+            <tr className="border-b border-line text-left text-sm text-soft">
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('platform:stats.week')}
               </th>
@@ -90,10 +90,10 @@ export function PlatformStats() {
 
 export function Tile({ label, value, note }: { label: string; value: number; note: ReactNode }) {
   return (
-    <div className="rounded-[14px] bg-card p-4 shadow-card">
-      <p className="text-[13px] font-medium text-soft">{label}</p>
+    <div className="rounded-[16px] bg-card p-5 shadow-card">
+      <p className="text-sm font-medium text-soft">{label}</p>
       <p className="text-[28px] font-bold tracking-[-0.02em] tabular-nums">{value}</p>
-      <p className="text-[12.5px] text-soft">{note}</p>
+      <p className="text-sm text-soft">{note}</p>
     </div>
   );
 }

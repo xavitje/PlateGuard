@@ -178,7 +178,7 @@ function Spotlight({ rect }: { rect: DOMRect }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed z-40 rounded-[14px] shadow-[0_0_0_4px_#e3a83b,0_0_0_10px_rgba(227,168,59,0.35),0_0_28px_10px_rgba(227,168,59,0.45)] transition-all duration-200 motion-safe:animate-pulse"
+      className="pointer-events-none fixed z-40 rounded-[10px] shadow-[0_0_0_4px_#e3a83b,0_0_0_10px_rgba(227,168,59,0.35),0_0_28px_10px_rgba(227,168,59,0.45)] transition-all duration-200 motion-safe:animate-pulse"
       style={{
         top: rect.top - pad,
         left: rect.left - pad,
@@ -253,13 +253,13 @@ export function Tour() {
         aria-labelledby="tour-title"
         onKeyDown={(e) => e.key === 'Escape' && close()}
         // At the top, unless it would hide what the step points at: then at the bottom.
-        className={`fixed inset-x-2 z-50 grid gap-2 rounded-[18px] bg-card p-3.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45),0_0_0_1px_var(--pg-line-strong)] [--tour-top:8px] sm:inset-x-auto sm:right-4 sm:w-[360px] lg:right-6 lg:gap-3 lg:p-5 lg:[--tour-top:24px] ${
+        className={`fixed inset-x-2 z-50 grid gap-2 rounded-[16px] bg-card p-3.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45),0_0_0_1px_var(--pg-line-strong)] [--tour-top:8px] sm:inset-x-auto sm:right-4 sm:w-[360px] lg:right-6 lg:gap-3 lg:p-5 lg:[--tour-top:24px] ${
           below
             ? 'bottom-[calc(env(safe-area-inset-bottom)+84px)] lg:bottom-6'
             : 'top-[max(env(safe-area-inset-top),var(--tour-top))]'
         }`}
       >
-        <div className="flex items-center justify-between gap-3 text-[12px] font-semibold text-soft lg:text-[13px]">
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-soft lg:text-sm">
           <span className="text-brand-ink">{t(`tour:parts.${step.part}`)}</span>
           <span>{t('tour:progress', { step: index + 1, total: steps.length })}</span>
         </div>
@@ -276,10 +276,10 @@ export function Tour() {
             style={{ width: `${((index + 1) / steps.length) * 100}%` }}
           />
         </div>
-        <h2 id="tour-title" className="text-[16px] leading-tight font-bold lg:text-[19px]">
+        <h2 id="tour-title" className="text-base leading-tight font-bold lg:text-[19px]">
           {t(`tour:steps.${step.part}.${step.id}.title`)}
         </h2>
-        <p className="text-[13.5px] leading-snug lg:text-[15px]">
+        <p className="text-sm leading-snug lg:text-base">
           {/* No tables yet: the step points at the button that adds them. */}
           {t(
             `tour:steps.${step.part}.${step.id}.${found === 'tables-empty' ? 'emptyBody' : 'body'}`,
@@ -299,7 +299,7 @@ export function Tour() {
             <button
               type="button"
               onClick={close}
-              className="press min-h-10 px-1.5 text-[14px] font-medium text-soft"
+              className="press min-h-10 px-1.5 text-sm font-medium text-soft"
             >
               {t('tour:skip')}
             </button>
@@ -309,7 +309,7 @@ export function Tour() {
             <button
               type="button"
               onClick={() => go(index - 1)}
-              className="press min-h-10 rounded-[10px] bg-mist px-3.5 text-[14px] font-semibold shadow-[inset_0_0_0_1px_var(--pg-line-strong)]"
+              className="press min-h-10 rounded-[10px] bg-mist px-3.5 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--pg-line-strong)]"
             >
               {t('tour:back')}
             </button>

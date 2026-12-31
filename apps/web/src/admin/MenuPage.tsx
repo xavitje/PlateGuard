@@ -147,8 +147,8 @@ function CardSettings({
           />
         </Field>
       </div>
-      <p className="text-[13px] text-soft">{t('admin:menu.cards.timesHint')}</p>
-      {half && <p className="text-[13.5px] text-red">{t('admin:menu.cards.bothTimes')}</p>}
+      <p className="text-sm text-soft">{t('admin:menu.cards.timesHint')}</p>
+      {half && <p className="text-sm text-red">{t('admin:menu.cards.bothTimes')}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t('admin:menu.cards.startsOn')}>
           <input
@@ -168,8 +168,8 @@ function CardSettings({
           />
         </Field>
       </div>
-      <p className="text-[13px] text-soft">{t('admin:menu.cards.datesHint')}</p>
-      {backwards && <p className="text-[13.5px] text-red">{t('admin:menu.cards.endsBefore')}</p>}
+      <p className="text-sm text-soft">{t('admin:menu.cards.datesHint')}</p>
+      {backwards && <p className="text-sm text-red">{t('admin:menu.cards.endsBefore')}</p>}
       <SaveError error={save.error ?? copy.error ?? remove.error} />
       <div className="flex flex-wrap gap-2">
         <button className={primary} disabled={save.isPending || half || backwards || !name.trim()}>
@@ -263,9 +263,9 @@ function MoveDishes({
     setLast(i);
   };
   return (
-    <div className="grid gap-3 rounded-[14px] border border-line p-3">
-      <p className="text-[13.5px] text-soft">{t('admin:menu.move.hint')}</p>
-      <label className="flex items-center gap-2 text-[14px] font-semibold">
+    <div className="grid gap-3 rounded-[10px] border border-line p-3">
+      <p className="text-sm text-soft">{t('admin:menu.move.hint')}</p>
+      <label className="flex items-center gap-2 text-sm font-semibold">
         <input
           type="checkbox"
           checked={picked.size === dishes.length}
@@ -273,7 +273,7 @@ function MoveDishes({
         />
         {t('admin:menu.move.all')}
       </label>
-      <ul className="grid gap-1 text-[14px]">
+      <ul className="grid gap-1 text-sm">
         {dishes.map((d, i) => (
           <li key={d.id}>
             <label className="flex items-center gap-2">
@@ -291,7 +291,7 @@ function MoveDishes({
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-2 text-[14px]">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
         <label className="flex items-center gap-2">
           {t('admin:menu.move.to')}
           <select
@@ -380,11 +380,11 @@ export function MenuPage() {
     <div className="grid max-w-3xl gap-5">
       <PageHeader title={t('admin:nav.menus')} description={t('admin:menu.intro')} />
       <CardPicker cards={cards} open={card.id} onOpen={setPicked} />
-      <p className="rounded-[14px] bg-mist px-4 py-3 text-[14px] text-soft">
+      <p className="rounded-[10px] bg-mist px-4 py-3 text-sm text-soft">
         {t('admin:menu.drinksNote', { count: drinkCount })}
       </p>
 
-      <section className="rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+      <section className="rounded-[16px] bg-card p-4 shadow-card sm:p-5">
         <CardSettings
           key={card.id}
           card={card}
@@ -394,7 +394,7 @@ export function MenuPage() {
         />
       </section>
 
-      <section className="grid gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+      <section className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-semibold">
@@ -405,7 +405,7 @@ export function MenuPage() {
                   })
                 : t('admin:menu.neverPublished')}
             </p>
-            <p className="text-[14px] text-soft">
+            <p className="text-sm text-soft">
               {draft.changed ? t('admin:menu.changed') : t('admin:menu.upToDate')}
             </p>
           </div>
@@ -435,19 +435,19 @@ export function MenuPage() {
               </button>
             )
           ) : (
-            <p className="text-[13.5px] text-soft">{t('admin:menu.publishNotAllowed')}</p>
+            <p className="text-sm text-soft">{t('admin:menu.publishNotAllowed')}</p>
           )}
         </div>
         {confirming && (
-          <p className="text-[14px]">{t('admin:menu.publishNote', { count: on.length })}</p>
+          <p className="text-sm">{t('admin:menu.publishNote', { count: on.length })}</p>
         )}
         <SaveError error={publish.error} />
         {draft.warnings.length > 0 && (
-          <div role="status" className="rounded-[12px] bg-amber/10 p-3">
-            <p className="mb-1 text-[14px] font-semibold text-amber">
+          <div role="status" className="rounded-[10px] bg-amber/10 p-3">
+            <p className="mb-1 text-sm font-semibold text-[var(--pg-out-warn)]">
               {t('admin:menu.warnings', { count: draft.warnings.length })}
             </p>
-            <ul className="grid gap-0.5 text-[13.5px]">
+            <ul className="grid gap-0.5 text-sm">
               {draft.warnings.map((w) => (
                 <li key={`${w.dishId}-${w.code}-${w.name}`}>
                   {t(`admin:menu.warning.${w.code}`, {
@@ -462,7 +462,7 @@ export function MenuPage() {
         )}
       </section>
 
-      <section className="rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+      <section className="rounded-[16px] bg-card p-4 shadow-card sm:p-5">
         <h2 className="mb-3 text-lg font-semibold">{t('admin:menu.dishes')}</h2>
         <div className="mb-3 grid">
           <MoveDishes
@@ -517,9 +517,9 @@ export function MenuPage() {
       </section>
 
       {draft.versions.length > 0 && (
-        <section className="rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+        <section className="rounded-[16px] bg-card p-4 shadow-card sm:p-5">
           <h2 className="mb-2 text-lg font-semibold">{t('admin:menu.history')}</h2>
-          <ul className="grid gap-1 text-[14px]">
+          <ul className="grid gap-1 text-sm">
             {draft.versions.map((v) => (
               <li key={v.id} className="flex flex-wrap justify-between gap-x-3">
                 <span>
@@ -545,11 +545,11 @@ export function MenuPage() {
             ))}
           </ul>
           {cardError && (
-            <p role="alert" className="mt-2 text-[13.5px] text-red">
+            <p role="alert" className="mt-2 text-sm text-red">
               {t('admin:menu.cardError')}
             </p>
           )}
-          <p className="mt-2 text-[13px] text-soft">{t('admin:menu.cardHint')}</p>
+          <p className="mt-2 text-sm text-soft">{t('admin:menu.cardHint')}</p>
         </section>
       )}
     </div>

@@ -199,7 +199,7 @@ export function FloorPlanCanvas({
       <div
         role="group"
         aria-label={t('admin:floors.plan')}
-        className="relative aspect-[16/10] w-full touch-none overflow-hidden rounded-[14px] border border-line bg-mist [background-image:radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px]"
+        className="relative aspect-[16/10] w-full touch-none overflow-hidden rounded-[10px] border border-line bg-well [background-image:radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px]"
       >
         {/* Positions are inside a margin, so a table at the edge still shows whole. */}
         <div ref={canvas} className={PLAN_AREA}>
@@ -247,11 +247,11 @@ export function FloorPlanCanvas({
               >
                 {/* The label stays upright when the table turns. */}
                 <span style={{ transform: `rotate(${-p.rotation}deg)` }}>
-                  <b className="block text-lg leading-none font-semibold sm:text-[15px] sm:leading-tight">
+                  <b className="block text-lg leading-none font-semibold sm:text-base sm:leading-tight">
                     {tb.label}
                   </b>
                   {/* On a phone the table is too small for the seats; they are in its form. */}
-                  <span className="hidden text-[11.5px] whitespace-nowrap text-soft sm:block">
+                  <span className="hidden text-sm whitespace-nowrap text-soft sm:block">
                     {t('admin:floors.seats', { count: tb.seats })}
                   </span>
                 </span>
@@ -268,7 +268,7 @@ export function FloorPlanCanvas({
           })}
         </div>
       </div>
-      <p className="mt-1.5 text-[12.5px] text-soft">{t('admin:floors.dragHint')}</p>
+      <p className="mt-1.5 text-sm text-soft">{t('admin:floors.dragHint')}</p>
       {chosen && (
         <div
           role="toolbar"
@@ -296,7 +296,7 @@ export function FloorPlanCanvas({
               {t('admin:floors.resetShape')}
             </button>
           )}
-          <span className="text-[12.5px] text-soft">{t('admin:floors.resizeHint')}</span>
+          <span className="text-sm text-soft">{t('admin:floors.resizeHint')}</span>
         </div>
       )}
     </div>

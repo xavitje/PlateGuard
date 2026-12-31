@@ -147,17 +147,17 @@ function Ingredients() {
         meta: (
           <>
             {missingAllergens(rawIngredient(r.id) ?? r).contains.length > 0 && (
-              <span className="rounded-full bg-amber/15 px-2 text-[12px] font-semibold text-amber">
+              <span className="rounded-[6px] bg-amber/15 px-2 text-sm font-semibold text-[var(--pg-out-warn)]">
                 {t('admin:ingredients.libraryBadge')}
               </span>
             )}
             {vague(rawIngredient(r.id) ?? r) && !r.verifiedAt && (
-              <span className="rounded-full bg-red/15 px-2 text-[12px] font-semibold text-red">
+              <span className="rounded-[6px] bg-red/15 px-2 text-sm font-semibold text-red">
                 {t('admin:ingredients.vagueBadge')}
               </span>
             )}
             {!r.verifiedAt && (
-              <span className="rounded-full bg-amber/15 px-2 text-[12px] font-semibold text-amber">
+              <span className="rounded-[6px] bg-amber/15 px-2 text-sm font-semibold text-[var(--pg-out-warn)]">
                 {t('admin:ingredients.unverified')}
               </span>
             )}
@@ -276,9 +276,7 @@ export function IngredientForm({
         {row ? localName(row, i18n.language) : t('admin:ingredients.new')}
       </h2>
       {row && row.usedIn > 0 && (
-        <p className="text-[13.5px] text-soft">
-          {t('admin:ingredients.usedIn', { count: row.usedIn })}
-        </p>
+        <p className="text-sm text-soft">{t('admin:ingredients.usedIn', { count: row.usedIn })}</p>
       )}
       <NameFields names={names} onBlur={fill} />
       <Field label={t('admin:ingredients.synonyms')} hint={t('admin:ingredients.synonymsHint')}>
@@ -297,14 +295,16 @@ export function IngredientForm({
         onChange={setMayContain}
       />
       {autoFilled && (
-        <p className="text-[13.5px] text-soft">{t('admin:ingredients.libraryAutoFilled')}</p>
+        <p className="text-sm text-soft">{t('admin:ingredients.libraryAutoFilled')}</p>
       )}
       {expected.contains.length > 0 && (
         <div
           role={unconfirmed.length > 0 ? 'alert' : 'status'}
-          className={`grid gap-2 rounded-[12px] p-3 text-[13.5px] ${unconfirmed.length > 0 ? 'bg-amber/10' : 'bg-line/40'}`}
+          className={`grid gap-2 rounded-[10px] p-3 text-sm ${unconfirmed.length > 0 ? 'bg-amber/10' : 'bg-line/40'}`}
         >
-          <p className={`font-semibold ${unconfirmed.length > 0 ? 'text-amber' : ''}`}>
+          <p
+            className={`font-semibold ${unconfirmed.length > 0 ? 'text-[var(--pg-out-warn)]' : ''}`}
+          >
             {t('admin:ingredients.libraryTitle', {
               name,
               allergens: list(expected.contains),
@@ -361,7 +361,7 @@ export function IngredientForm({
         </div>
       )}
       {expected.mayContain.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-soft">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-soft">
           <span>
             {t('admin:ingredients.libraryTraces', { allergens: list(expected.mayContain) })}
           </span>
@@ -419,14 +419,14 @@ export function IngredientForm({
         }}
       />
       {isVague && (
-        <p className={`text-[13.5px] ${verified ? 'text-soft' : 'text-amber'}`}>
+        <p className={`text-sm ${verified ? 'text-soft' : 'text-[var(--pg-out-warn)]'}`}>
           {t(verified ? 'admin:ingredients.vagueOverruled' : 'admin:ingredients.vagueHint', {
             name,
           })}
         </p>
       )}
       {changedAllergens && verified && row?.verifiedAt && (
-        <p className="text-[13.5px] text-soft">{t('admin:ingredients.reverify')}</p>
+        <p className="text-sm text-soft">{t('admin:ingredients.reverify')}</p>
       )}
       <SaveError error={save.error} />
       <div>
@@ -481,19 +481,17 @@ function Alternatives({
   };
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-1 text-[13.5px] font-medium text-soft">
+      <legend className="mb-1 text-sm font-medium text-soft">
         {t('admin:ingredients.alternatives')} <span className="font-normal">({value.length})</span>
       </legend>
-      <p className="-mt-1 text-[12.5px] text-soft">
-        {t('admin:ingredients.alternativesHint', { name })}
-      </p>
+      <p className="-mt-1 text-sm text-soft">{t('admin:ingredients.alternativesHint', { name })}</p>
       {value.map((a) => {
         const alt = all.find((i) => i.id === a.replacementId);
         return (
-          <div key={a.replacementId} className="grid gap-1 rounded-[12px] bg-line/40 p-3">
+          <div key={a.replacementId} className="grid gap-1 rounded-[10px] bg-line/40 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[14.5px]">
-                {name} <span className="font-semibold text-amber">→</span>{' '}
+              <span className="text-base">
+                {name} <span className="font-semibold text-[var(--pg-out-warn)]">→</span>{' '}
                 <span className="font-semibold">{alt?.name ?? '…'}</span>
               </span>
               <button
@@ -505,7 +503,7 @@ function Alternatives({
               </button>
             </div>
             {alt && !alt.verifiedAt && (
-              <p className="flex flex-wrap items-center gap-2 text-[13px] text-amber">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--pg-out-warn)]">
                 {t('admin:ingredients.alternativeUnverified')}
                 {onOpen && (
                   <button type="button" className={button} onClick={() => onOpen(alt.id)}>
@@ -578,7 +576,7 @@ function DeleteIngredient({ row, onDeleted }: { row: IngredientResponse; onDelet
   const remove = useAdminSave((c, l, id: string) => c.deleteIngredient(l, id));
   if (users.length > 0)
     return (
-      <p className="rounded-[12px] bg-line/40 p-3 text-[13.5px] text-soft">
+      <p className="rounded-[10px] bg-line/40 p-3 text-sm text-soft">
         {t('admin:ingredients.deleteInUse', {
           count: users.length,
           components: users.map((c) => c.name).join(', '),
@@ -588,7 +586,7 @@ function DeleteIngredient({ row, onDeleted }: { row: IngredientResponse; onDelet
   return (
     <div className="grid gap-2 border-t border-line pt-4">
       {asking ? (
-        <div role="alert" className="grid gap-2 rounded-[12px] bg-red/10 p-3 text-[13.5px]">
+        <div role="alert" className="grid gap-2 rounded-[10px] bg-red/10 p-3 text-sm">
           <p className="font-semibold">{t('admin:ingredients.deleteConfirm')}</p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -753,7 +751,7 @@ function ComponentForm({
           />
         )}
       />
-      <p className="-mt-2 text-[12.5px] text-soft">{t('admin:components.substitutesHint')}</p>
+      <p className="-mt-2 text-sm text-soft">{t('admin:components.substitutesHint')}</p>
       <CheckList
         label={t('admin:components.equipment')}
         items={equipment}
@@ -810,7 +808,7 @@ function Duplicates({ names }: { names: string[] }) {
   const done = merge.data;
   if (!doubled && !done) return null;
   return (
-    <div className="grid gap-2 rounded-lg border border-amber/40 bg-amber/10 p-3 text-[13.5px]">
+    <div className="grid gap-2 rounded-[10px] border border-amber/40 bg-amber/10 p-3 text-sm">
       {done ? (
         <>
           <p>{t('admin:duplicates.done', { dishes: done.dishes, components: done.components })}</p>
@@ -959,7 +957,7 @@ function DishForm({
         </Field>
       </div>
       <fieldset className="grid gap-2">
-        <legend className="mb-1 text-[13.5px] font-medium text-soft">
+        <legend className="mb-1 text-sm font-medium text-soft">
           {t('admin:dishes.components')}
         </legend>
         <ol className="grid gap-1.5">
@@ -1043,7 +1041,7 @@ export function DeleteDish({ row, onDeleted }: { row: DishResponse; onDeleted: (
   return (
     <div className="grid gap-2 border-t border-line pt-4">
       {asking ? (
-        <div role="alert" className="grid gap-2 rounded-[12px] bg-red/10 p-3 text-[13.5px]">
+        <div role="alert" className="grid gap-2 rounded-[10px] bg-red/10 p-3 text-sm">
           <p className="font-semibold">
             {t('admin:dishes.deleteConfirm', { name: localName(row, i18n.language) })}
           </p>
@@ -1114,10 +1112,10 @@ function DishAlternatives({
   if (swaps.length + whole.length === 0) return null;
   return (
     <fieldset className="grid gap-1.5">
-      <legend className="mb-1 text-[13.5px] font-medium text-soft">
+      <legend className="mb-1 text-sm font-medium text-soft">
         {t('admin:dishes.alternatives')}
       </legend>
-      <p className="-mt-1 text-[12.5px] text-soft">{t('admin:dishes.alternativesHint')}</p>
+      <p className="-mt-1 text-sm text-soft">{t('admin:dishes.alternativesHint')}</p>
       <div className="rounded-[10px] border border-line bg-card px-3 py-1">
         {swaps.map((i) => (
           <Toggle
@@ -1128,7 +1126,7 @@ function DishAlternatives({
           />
         ))}
         {whole.map((w) => (
-          <p key={`${w.from}>${w.to}`} className="py-1 text-[14.5px]">
+          <p key={`${w.from}>${w.to}`} className="py-1 text-base">
             {t('admin:dishes.alternativeWhole', w)}
           </p>
         ))}

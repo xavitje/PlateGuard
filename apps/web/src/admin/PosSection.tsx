@@ -16,8 +16,8 @@ import { useClient, useLocationId } from '../service/ServiceProvider';
 import { useAdmin, useAdminSave } from './hooks';
 import { button, Field, input, primary } from './ui';
 
-const card = 'grid gap-4 rounded-[18px] bg-card p-4 shadow-card sm:p-5';
-const step = 'grid gap-3 rounded-[12px] border border-line p-3';
+const card = 'grid gap-4 rounded-[16px] bg-card p-4 shadow-card sm:p-5';
+const step = 'grid gap-3 rounded-[10px] border border-line p-3';
 
 /**
  * The POS link, for now a Square test account: connect it, set up the webhook, link the items
@@ -32,7 +32,7 @@ export function PosSection() {
         <h2 id="pos" className="text-lg font-semibold">
           {t('admin:pos.title')}
         </h2>
-        <p className="text-[14px] text-soft">{t('admin:pos.how')}</p>
+        <p className="text-sm text-soft">{t('admin:pos.how')}</p>
       </div>
       {status === undefined ? (
         <p className="text-soft">{t('common:loading')}</p>
@@ -58,7 +58,7 @@ function PosError({ error }: { error: unknown }) {
           defaultValue: t(`admin:errors.${code}`, { defaultValue: t('common:saveError') }),
         });
   return (
-    <p role="alert" className="text-[14px] font-medium text-red">
+    <p role="alert" className="text-sm font-medium text-red">
       {text}
     </p>
   );
@@ -85,7 +85,7 @@ function Connect({ secretsReady }: { secretsReady: boolean }) {
   return (
     <div className="grid gap-3">
       {!secretsReady && (
-        <p role="alert" className="rounded-[12px] bg-amber/15 p-3 text-[14px]">
+        <p role="alert" className="rounded-[10px] bg-amber/15 p-3 text-sm">
           {t('admin:pos.noSecretKey')}
         </p>
       )}
@@ -102,7 +102,7 @@ function Connect({ secretsReady }: { secretsReady: boolean }) {
           ))}
         </select>
       </Field>
-      <p className="text-[14px]">{t(`admin:pos.connectHow.${provider}`)}</p>
+      <p className="text-sm">{t(`admin:pos.connectHow.${provider}`)}</p>
       <form
         className="grid gap-3 sm:grid-cols-2"
         onSubmit={(e) => {
@@ -137,7 +137,7 @@ function Connect({ secretsReady }: { secretsReady: boolean }) {
           </>
         )}
         {provider === 'lightspeed-k' && (
-          <label className="flex items-center gap-2 text-[14px] sm:col-span-2">
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />
             {t('admin:pos.liveAccount')}
           </label>
@@ -159,18 +159,18 @@ function Connected({ connection: c }: { connection: PosConnection }) {
   const disconnect = useAdminSave((cl, l) => cl.disconnectPos(l));
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line p-3">
         <div>
           <p className="font-medium">
             {c.locationName || t(`admin:pos.providers.${c.provider}`, { defaultValue: c.provider })}
             {c.sandbox && (
-              <span className="ml-2 rounded-full bg-amber/15 px-2 py-0.5 text-[12px] font-semibold">
+              <span className="ml-2 rounded-[6px] bg-amber/15 px-2 py-0.5 text-sm font-semibold">
                 {t('admin:pos.sandbox')}
               </span>
             )}
           </p>
           {c.locationName && (
-            <p className="text-[13px] text-soft">
+            <p className="text-sm text-soft">
               {t(`admin:pos.providers.${c.provider}`, { defaultValue: c.provider })}
               {c.externalLocationId && ` · ${c.externalLocationId}`}
             </p>
@@ -191,7 +191,7 @@ function Connected({ connection: c }: { connection: PosConnection }) {
         )}
       </div>
       <PosError error={disconnect.error} />
-      <p className="text-[14px]">
+      <p className="text-sm">
         {t('admin:pos.webhookElsewhere')}{' '}
         <Link to="/admin/webhooks" className="font-medium text-brand">
           {t('admin:nav.webhooks')}
@@ -217,7 +217,7 @@ export function Webhook({ connection: c }: { connection: PosConnection }) {
     return (
       <div className={step}>
         <h3 className="font-semibold">{t('admin:pos.webhookTitle')}</h3>
-        <p className="text-[14px]">{t('admin:pos.noWebhooks')}</p>
+        <p className="text-sm">{t('admin:pos.noWebhooks')}</p>
       </div>
     );
   const mplus = c.provider === 'mplus';
@@ -225,7 +225,7 @@ export function Webhook({ connection: c }: { connection: PosConnection }) {
     <div className={step}>
       <h3 className="font-semibold">{t('admin:pos.webhookTitle')}</h3>
       {ready ? (
-        <p className="text-[14px]">
+        <p className="text-sm">
           {c.lastEventAt
             ? t('admin:pos.webhookLast', {
                 time: new Intl.DateTimeFormat(i18n.language, {
@@ -236,7 +236,7 @@ export function Webhook({ connection: c }: { connection: PosConnection }) {
             : t('admin:pos.webhookWaiting')}
         </p>
       ) : (
-        <ol className="grid list-decimal gap-1 pl-5 text-[14px]">
+        <ol className="grid list-decimal gap-1 pl-5 text-sm">
           <li>{t(mplus ? 'admin:pos.mplusStep1' : 'admin:pos.webhookStep1')}</li>
           <li>{t(mplus ? 'admin:pos.mplusStep2' : 'admin:pos.webhookStep2')}</li>
           <li>{t(mplus ? 'admin:pos.mplusStep3' : 'admin:pos.webhookStep3')}</li>
@@ -246,7 +246,7 @@ export function Webhook({ connection: c }: { connection: PosConnection }) {
         <input
           readOnly
           aria-label={t('admin:pos.webhookUrl')}
-          className={`${input} font-mono text-[13px]`}
+          className={`${input} font-mono text-sm`}
           value={url}
           onFocus={(e) => e.currentTarget.select()}
         />
@@ -264,9 +264,7 @@ export function Webhook({ connection: c }: { connection: PosConnection }) {
         </button>
       </div>
       {ready && c.webhookUrl !== url && (
-        <p className="text-[13px] text-soft">
-          {t('admin:pos.webhookOther', { url: c.webhookUrl })}
-        </p>
+        <p className="text-sm text-soft">{t('admin:pos.webhookOther', { url: c.webhookUrl })}</p>
       )}
       <form
         className="flex flex-wrap items-end gap-2"
@@ -326,7 +324,7 @@ function Items({ sandbox, canImport }: { sandbox: boolean; canImport: boolean })
   return (
     <div className={step}>
       <h3 className="font-semibold">{t('admin:pos.itemsTitle')}</h3>
-      <p className="text-[14px] text-soft">
+      <p className="text-sm text-soft">
         {t(sandbox ? 'admin:pos.itemsHow' : 'admin:pos.itemsHowLive')}
       </p>
       <div hidden={!sandbox}>
@@ -347,10 +345,10 @@ function Items({ sandbox, canImport }: { sandbox: boolean; canImport: boolean })
             imp.mutate([text], { onSuccess: () => setText('') });
           }}
         >
-          <label className="grid gap-1 text-[14px]">
+          <label className="grid gap-1 text-sm">
             {t('admin:pos.importLabel')}
             <textarea
-              className={`${input} min-h-24 font-mono text-[13px]`}
+              className={`${input} min-h-24 font-mono text-sm`}
               value={text}
               placeholder={'1001;Broodsoep\n1002;Pasta pesto'}
               onChange={(e) => setText(e.target.value)}
@@ -361,7 +359,7 @@ function Items({ sandbox, canImport }: { sandbox: boolean; canImport: boolean })
               {imp.isPending ? t('admin:pos.importing') : t('admin:pos.import')}
             </button>
             {imp.data && (
-              <span className="text-[14px] text-soft" role="status">
+              <span className="text-sm text-soft" role="status">
                 {t('admin:pos.imported', { imported: imp.data.imported, linked: imp.data.linked })}
               </span>
             )}
@@ -372,7 +370,7 @@ function Items({ sandbox, canImport }: { sandbox: boolean; canImport: boolean })
       {list === undefined ? (
         items.isLoading && <p className="text-soft">{t('common:loading')}</p>
       ) : list.length === 0 ? (
-        <p className="text-[14px]">{t('admin:pos.noItems')}</p>
+        <p className="text-sm">{t('admin:pos.noItems')}</p>
       ) : (
         <ul className="grid gap-1">
           {list.map((item) => (
@@ -380,7 +378,7 @@ function Items({ sandbox, canImport }: { sandbox: boolean; canImport: boolean })
               key={item.externalId}
               className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]"
             >
-              <span className="text-[14.5px]">{item.name}</span>
+              <span className="text-base">{item.name}</span>
               <select
                 aria-label={t('admin:pos.dishFor', { name: item.name })}
                 className={input}
@@ -435,7 +433,7 @@ function TestOrder() {
   return (
     <div className={step}>
       <h3 className="font-semibold">{t('admin:pos.testTitle')}</h3>
-      <p className="text-[14px] text-soft">{t('admin:pos.testHow')}</p>
+      <p className="text-sm text-soft">{t('admin:pos.testHow')}</p>
       <form
         className="grid gap-2"
         onSubmit={(e) => {
@@ -531,9 +529,9 @@ function TestOrder() {
           </button>
         </div>
       </form>
-      {linked.length === 0 && <p className="text-[13px] text-soft">{t('admin:pos.linkFirst')}</p>}
+      {linked.length === 0 && <p className="text-sm text-soft">{t('admin:pos.linkFirst')}</p>}
       {result && (
-        <p role="status" className="text-[14px] font-medium">
+        <p role="status" className="text-sm font-medium">
           {t('admin:pos.placed')} <Summary result={result} />
         </p>
       )}
@@ -569,15 +567,15 @@ export function Events() {
         </span>
       </div>
       {result && (
-        <p role="status" className="text-[14px] font-medium">
+        <p role="status" className="text-sm font-medium">
           {t('admin:pos.synced', { count: result.orders })} <Summary result={result} />
         </p>
       )}
       <PosError error={sync.error} />
       {list.length === 0 ? (
-        <p className="text-[14px] text-soft">{t('admin:pos.noEvents')}</p>
+        <p className="text-sm text-soft">{t('admin:pos.noEvents')}</p>
       ) : (
-        <ul className="grid gap-2 text-[14px]">
+        <ul className="grid gap-2 text-sm">
           {list.map((e) => (
             <EventRow key={e.id} event={e} time={time.format(new Date(e.receivedAt))} />
           ))}
@@ -601,15 +599,15 @@ function EventRow({ event: e, time }: { event: PosEvent; time: string }) {
     <li className="grid gap-1 rounded-[10px] border border-line px-3 py-2">
       <div className="flex flex-wrap items-baseline gap-x-3">
         <span className="tabular-nums text-soft">{time}</span>
-        <span className="rounded-full bg-mist px-2 text-[12.5px] font-medium">
+        <span className="rounded-[6px] bg-mist px-2 text-sm font-medium">
           {t(`admin:pos.log.source.${e.source}`)}
         </span>
         {o?.table && (
           <span className="font-medium">{t('admin:pos.log.table', { table: o.table })}</span>
         )}
-        <span className="font-mono text-[12.5px] text-soft">{e.orderId?.slice(-8) ?? ''}</span>
+        <span className="font-mono text-sm text-soft">{e.orderId?.slice(-8) ?? ''}</span>
         {problem && (
-          <span className="rounded-full bg-red/10 px-2 text-[12.5px] font-semibold text-red">
+          <span className="rounded-[6px] bg-red/10 px-2 text-sm font-semibold text-red">
             {t('admin:pos.log.attention')}
           </span>
         )}
@@ -689,12 +687,12 @@ function AllergyButtons() {
   return (
     <div className={step}>
       <h3 className="font-semibold">{t('admin:pos.buttonsTitle')}</h3>
-      <p className="text-[14px] text-soft">{t('admin:pos.buttonsHow')}</p>
+      <p className="text-sm text-soft">{t('admin:pos.buttonsHow')}</p>
       <PosError error={read.error ?? set.error} />
       {list === undefined ? (
         read.isLoading && <p className="text-soft">{t('common:loading')}</p>
       ) : list.length === 0 ? (
-        <p className="text-[14px]">{t('admin:pos.buttonsNone')}</p>
+        <p className="text-sm">{t('admin:pos.buttonsNone')}</p>
       ) : (
         <ul className="grid gap-1">
           {list.map((b) => (
@@ -702,7 +700,7 @@ function AllergyButtons() {
               key={b.name}
               className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]"
             >
-              <span className="text-[14.5px]">{b.name}</span>
+              <span className="text-base">{b.name}</span>
               <select
                 aria-label={t('admin:pos.buttonFor', { name: b.name })}
                 className={input}

@@ -75,7 +75,7 @@ export function DrinksPage() {
     .map((d) => ({
       ...d,
       meta: (
-        <span className="shrink-0 text-[13px] text-soft tabular-nums">
+        <span className="shrink-0 text-sm text-soft tabular-nums">
           {[d.category, d.priceCents !== null && euro(d.priceCents)].filter(Boolean).join(' · ')}
         </span>
       ),
@@ -227,14 +227,14 @@ function DrinkForm({
         onChange={setMayContain}
       />
       {autoFilled && (
-        <p className="text-[13.5px] text-soft">{t('admin:ingredients.libraryAutoFilled')}</p>
+        <p className="text-sm text-soft">{t('admin:ingredients.libraryAutoFilled')}</p>
       )}
       {expected.contains.length > 0 && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-2 rounded-[12px] bg-amber/10 p-3 text-[13.5px]"
+          className="flex flex-wrap items-center gap-2 rounded-[10px] bg-amber/10 p-3 text-sm"
         >
-          <span className="font-semibold text-amber">
+          <span className="font-semibold text-[var(--pg-out-warn)]">
             {t('admin:drinks.expected', {
               allergens: expected.contains.map((c) => allergenLabel(allergens, c)).join(', '),
             })}
@@ -248,7 +248,7 @@ function DrinkForm({
           </button>
         </div>
       )}
-      <p className="text-[13.5px] text-soft">{t('admin:drinks.variantHint')}</p>
+      <p className="text-sm text-soft">{t('admin:drinks.variantHint')}</p>
       <Toggle
         label={t('admin:drinks.allergensChecked')}
         hint={t('admin:drinks.allergensCheckedHint')}
@@ -308,7 +308,7 @@ function DrinkScan({ existing, onDone }: { existing: DishResponse[]; onDone: () 
   return (
     <section
       aria-label={t('admin:drinks.scan')}
-      className="mb-5 grid max-w-3xl gap-4 rounded-[18px] bg-card p-4 shadow-card sm:p-5"
+      className="mb-5 grid max-w-3xl gap-4 rounded-[16px] bg-card p-4 shadow-card sm:p-5"
     >
       <p className="text-soft">{t('admin:drinks.scanIntro')}</p>
       <div className="flex flex-wrap items-center gap-3">
@@ -324,7 +324,7 @@ function DrinkScan({ existing, onDone }: { existing: DishResponse[]; onDone: () 
             onChange={(e) => setFiles([...(e.target.files ?? [])])}
           />
         </label>
-        <span className="min-w-0 truncate text-[13.5px] text-soft">
+        <span className="min-w-0 truncate text-sm text-soft">
           {files.length === 0 ? t('admin:import.noFiles') : files.map((f) => f.name).join(', ')}
         </span>
         <button
@@ -337,18 +337,18 @@ function DrinkScan({ existing, onDone }: { existing: DishResponse[]; onDone: () 
         </button>
       </div>
       {read.error?.message === 'TOO_LARGE' ? (
-        <p className="text-[13.5px] text-red">{t('admin:import.tooLarge')}</p>
+        <p className="text-sm text-red">{t('admin:import.tooLarge')}</p>
       ) : (
         <SaveError error={read.error} />
       )}
       {save.isSuccess && !drinks && (
-        <p className="rounded-lg bg-green/10 p-3 text-[13.5px]">
+        <p className="rounded-[10px] bg-green/10 p-3 text-sm">
           {t('admin:drinks.added', { count: save.data })}
         </p>
       )}
       {drinks && (
         <>
-          <p className="rounded-lg border border-amber/40 bg-amber/10 p-3 text-[13.5px]">
+          <p className="rounded-[10px] border border-amber/40 bg-amber/10 p-3 text-sm">
             {t('admin:drinks.check')}
           </p>
           {drinks.length === 0 && <p className="text-soft">{t('admin:drinks.none')}</p>}
@@ -366,7 +366,7 @@ function DrinkScan({ existing, onDone }: { existing: DishResponse[]; onDone: () 
                     }}
                   />
                   <span className="font-semibold">{localName(d, i18n.language)}</span>
-                  <span className="text-[13px] text-soft">
+                  <span className="text-sm text-soft">
                     {[
                       d.category,
                       d.priceCents !== null && euro(d.priceCents),

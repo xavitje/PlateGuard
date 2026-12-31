@@ -14,12 +14,12 @@ export function WebhooksPage() {
       {status === undefined ? (
         <p className="text-soft">{t('common:loading')}</p>
       ) : status.connection ? (
-        <section className="grid gap-4 rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+        <section className="grid gap-4 rounded-[16px] bg-card p-4 shadow-card sm:p-5">
           <Webhook connection={status.connection} />
           <Events />
         </section>
       ) : (
-        <p className="text-[14.5px]">
+        <p className="text-base">
           {t('admin:webhooks.none')}{' '}
           <Link to="/admin/integrations" className="font-medium text-brand">
             {t('admin:webhooks.toIntegrations')}

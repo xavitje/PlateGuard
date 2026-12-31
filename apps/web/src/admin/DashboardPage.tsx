@@ -3,6 +3,7 @@ import type { Outcome } from '@plateguard/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { segmentItem, segmentTrack } from '../components/segment';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useClient, useLocationId } from '../service/ServiceProvider';
 import { PageHeader } from '../shell/TabsLayout';
@@ -43,11 +44,7 @@ export function DashboardPage() {
         title={t('admin:nav.dashboard')}
         description={group ? t('admin:dashboard.introGroup') : t('admin:dashboard.intro')}
         actions={
-          <div
-            role="radiogroup"
-            aria-label={t('admin:dashboard.period')}
-            className="flex rounded-[12px] bg-line/60 p-1"
-          >
+          <div role="radiogroup" aria-label={t('admin:dashboard.period')} className={segmentTrack}>
             {PERIODS.map((p) => (
               <button
                 key={p}
@@ -55,9 +52,7 @@ export function DashboardPage() {
                 role="radio"
                 aria-checked={days === p}
                 onClick={() => setDays(p)}
-                className={`min-h-9 rounded-[9px] px-3.5 text-[14px] font-medium transition-colors duration-150 ${
-                  days === p ? 'bg-raised font-semibold text-ink shadow-sm' : 'text-soft'
-                }`}
+                className={segmentItem(days === p)}
               >
                 {t('admin:dashboard.days', { count: p })}
               </button>
@@ -73,14 +68,14 @@ export function DashboardPage() {
           <Tiles f={d.total} mins={mins} />
 
           <div className="grid items-start gap-5 lg:grid-cols-2">
-            <section className="grid gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+            <section className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card sm:p-5">
               <h2 className="font-semibold">{t('admin:dashboard.outcomesTitle')}</h2>
-              <p className="text-[13.5px] text-soft">{t('admin:dashboard.outcomesHow')}</p>
+              <p className="text-sm text-soft">{t('admin:dashboard.outcomesHow')}</p>
               <ul className="grid gap-2">
                 {OUTCOMES.map((o) => (
                   <li key={o} className="flex items-center justify-between gap-3">
                     <OutcomeBadge outcome={o} />
-                    <span className="text-[15px] font-semibold tabular-nums">
+                    <span className="text-base font-semibold tabular-nums">
                       {num.format(d.total.outcomes[o] ?? 0)}
                     </span>
                   </li>
@@ -88,15 +83,15 @@ export function DashboardPage() {
               </ul>
             </section>
 
-            <section className="grid gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+            <section className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card sm:p-5">
               <h2 className="font-semibold">{t('admin:dashboard.unknownTitle')}</h2>
-              <p className="text-[13.5px] text-soft">{t('admin:dashboard.unknownHow')}</p>
+              <p className="text-sm text-soft">{t('admin:dashboard.unknownHow')}</p>
               {d.unknownItems.length === 0 ? (
                 <p className="text-soft">{t('admin:dashboard.unknownNone')}</p>
               ) : (
                 <ul className="grid gap-1.5">
                   {d.unknownItems.map((u) => (
-                    <li key={u.label} className="flex justify-between gap-3 text-[15px]">
+                    <li key={u.label} className="flex justify-between gap-3 text-base">
                       <span>{u.label}</span>
                       <span className="font-semibold tabular-nums">{num.format(u.count)}</span>
                     </li>
@@ -106,11 +101,11 @@ export function DashboardPage() {
             </section>
           </div>
 
-          <section className="grid gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5">
+          <section className="grid gap-3 rounded-[16px] bg-card p-4 shadow-card sm:p-5">
             <h2 className="font-semibold">{t('admin:dashboard.perLocation')}</h2>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-[14px]">
-                <thead className="text-[12.5px] text-soft">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="text-sm text-soft">
                   <tr className="border-b border-line">
                     <th className="py-2 pr-3 font-medium">{t('admin:dashboard.col.location')}</th>
                     {COLUMNS.map((c) => (
@@ -212,7 +207,7 @@ function Tiles({ f, mins }: { f: DashboardFigures; mins: (m: number | null) => s
           key={tile.key}
           className="grid content-start gap-1 rounded-[16px] bg-card p-4 shadow-card"
         >
-          <span className="text-[13px] font-medium text-soft">
+          <span className="text-sm font-medium text-soft">
             {t(`admin:dashboard.tile.${tile.key}`)}
           </span>
           <span
@@ -222,7 +217,7 @@ function Tiles({ f, mins }: { f: DashboardFigures; mins: (m: number | null) => s
           >
             {tile.value}
           </span>
-          {tile.note && <span className="text-[12.5px] text-soft">{tile.note}</span>}
+          {tile.note && <span className="text-sm text-soft">{tile.note}</span>}
         </li>
       ))}
     </ul>

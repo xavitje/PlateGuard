@@ -17,5 +17,9 @@
     "stop": "Do not serve · {count}",
     "warn": "Check · {count}",
     "unknown": "Unknown · {count}"
-  }
+  },
+  "toView": "Still to view",
+  "viewed": "Already viewed",
+  "allViewed": "Everything has been seen",
+  "allViewedHint": "A new alert shows up here by itself."
 }

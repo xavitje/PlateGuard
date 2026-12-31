@@ -17,5 +17,9 @@
     "stop": "Niet serveren · {count}",
     "warn": "Let op · {count}",
     "unknown": "Onbekend · {count}"
-  }
+  },
+  "toView": "Nog bekijken",
+  "viewed": "Al bekeken",
+  "allViewed": "Alles is gezien",
+  "allViewedHint": "Een nieuwe melding verschijnt hier vanzelf."
 }
