@@ -77,5 +77,6 @@
     "noPrinter": "There is no kitchen printer. Have the waiters pass on every allergy plate in person or on paper until this screen is back.",
     "retry": "Try again",
     "auto": "This message goes away by itself as soon as the screen updates again."
-  }
+  },
+  "emptyHint": "A new plate shows up here by itself."
 }

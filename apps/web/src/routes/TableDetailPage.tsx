@@ -618,7 +618,7 @@ export function TableDetailPage() {
               {canPay && (
                 <button
                   type="button"
-                  className={`${primary} min-h-16 w-full text-[19px]`}
+                  className={`${primary} min-h-16 w-full text-[19px]!`}
                   onClick={() => setParams({ pay: '1' })}
                 >
                   {t('tables:pay.title')}

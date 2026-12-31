@@ -2,16 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { AlertResponse } from '@plateguard/contracts';
-import type { AlertKind } from '@plateguard/domain';
 import { OutcomeBadge } from '../components/OutcomeBadge';
 import { useAlerts, useMarkAlertsRead } from '../service/ServiceProvider';
-import { PageTitle } from '../shell/TabsLayout';
-
-const KIND_STYLE: Record<AlertKind, string> = {
-  stop: 'bg-[var(--pg-out-stop-bg)] text-[var(--pg-out-stop)]',
-  warn: 'bg-[var(--pg-out-warn-bg)] text-[var(--pg-out-warn)]',
-  unknown: 'bg-[var(--pg-out-none-bg)] text-[var(--pg-out-none)]',
-};
+import { button, panel } from '../admin/ui';
+import { Plate } from '../components/Plate';
+import { segmentItem, segmentTrack } from '../components/segment';
+import { PageHeader } from '../shell/TabsLayout';
 
 const FILTERS = ['all', 'unread', 'stop', 'warn', 'unknown'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -30,38 +26,40 @@ export function AlertsPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const unread = alerts.filter((a) => !a.read).length;
   const shown = alerts.filter((a) => shows(filter, a));
+  const list = (items: AlertResponse[]) => (
+    <ul>
+      {items.map((a) => (
+        <li key={a.id}>
+          <AlertRow alert={a} onOpen={() => !a.read && markRead.mutate([a.id])} />
+        </li>
+      ))}
+    </ul>
+  );
+  const open = shown.filter((a) => !a.read);
+  const viewed = shown.filter((a) => a.read);
   return (
     <>
-      <PageTitle>{t('alerts:title')}</PageTitle>
-      <div className="mx-1.5 mb-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-soft">
-          {isPending ? t('common:loading') : t('alerts:counts', { open: alerts.length, unread })}
-        </p>
-        <button
-          type="button"
-          disabled={unread === 0 || markRead.isPending}
-          onClick={() => markRead.mutate(undefined)}
-          className="min-h-11 text-sm font-semibold text-brand-ink disabled:text-soft disabled:opacity-60"
-        >
-          {t('alerts:markAll')}
-        </button>
-      </div>
-      <div
-        role="group"
-        aria-label={t('alerts:filter')}
-        className="scroll-x mb-3 flex gap-1.5 px-0.5"
-      >
+      <PageHeader
+        title={t('alerts:title')}
+        actions={
+          <button
+            type="button"
+            disabled={unread === 0 || markRead.isPending}
+            onClick={() => markRead.mutate(undefined)}
+            className={button}
+          >
+            {t('alerts:markAll')}
+          </button>
+        }
+      />
+      <div role="group" aria-label={t('alerts:filter')} className={`${segmentTrack} mb-5`}>
         {FILTERS.map((f) => (
           <button
             key={f}
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-11 shrink-0 rounded-[10px] px-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 ${
-              filter === f
-                ? 'bg-brand-soft text-brand-ink shadow-[inset_0_0_0_1px_var(--pg-brand-ink)]'
-                : 'bg-card text-ink shadow-[inset_0_0_0_1px_var(--pg-line)]'
-            }`}
+            className={segmentItem(filter === f)}
           >
             {t(`alerts:filters.${f}`, {
               count: alerts.filter((a) => shows(f, a)).length,
@@ -70,79 +68,83 @@ export function AlertsPage() {
         ))}
       </div>
       {isError && (
-        <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
+        <p role="alert" className="mb-3 text-red">
           {t('common:loadError')}
         </p>
       )}
-      <section className="grid gap-2">
-        {!isPending && shown.length === 0 && (
-          <p className="rounded-[16px] bg-card px-4 py-4 text-sm text-soft shadow-card">
-            {alerts.length === 0 ? t('alerts:empty') : t('alerts:emptyFilter')}
-          </p>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <section className={`${panel} overflow-hidden`}>
+          <div className="p-5">
+            <h2 className="text-[22px] font-bold">{t('alerts:toView')}</h2>
+            <p className="text-soft" aria-live="polite">
+              {isPending
+                ? t('common:loading')
+                : t('alerts:counts', { open: alerts.length, unread })}
+            </p>
+          </div>
+          {list(open)}
+          {!isPending && open.length === 0 && (
+            <div className="grid justify-items-center gap-3 px-6 pt-4 pb-10 text-center">
+              <span className="plate size-[140px]!" aria-hidden="true" />
+              {alerts.length > 0 && unread === 0 && (
+                <p className="text-[22px] font-bold">{t('alerts:allViewed')}</p>
+              )}
+              <p className="text-soft">
+                {alerts.length === 0
+                  ? t('alerts:empty')
+                  : unread === 0
+                    ? t('alerts:allViewedHint')
+                    : t('alerts:emptyFilter')}
+              </p>
+            </div>
+          )}
+        </section>
+        {viewed.length > 0 && (
+          <section className={`${panel} overflow-hidden`}>
+            <h2 className="p-5 text-[22px] font-bold">{t('alerts:viewed')}</h2>
+            {list(viewed)}
+          </section>
         )}
-        {shown.map((a) => (
-          <Link
-            key={a.id}
-            to={`/tables/${a.table}?seat=${a.seat}`}
-            onClick={() => {
-              if (!a.read) markRead.mutate([a.id]);
-            }}
-            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-[16px] bg-card p-3.5 text-ink no-underline shadow-card transition-shadow duration-150 hover:shadow-float ${
-              a.read ? 'opacity-60' : ''
-            }`}
-          >
-            <span
-              className={`row-span-2 mt-0.5 grid size-10 place-items-center rounded-[10px] ${KIND_STYLE[a.kind]}`}
-              aria-hidden="true"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M10.3 3.7 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
-                <path d="M12 9v4M12 17h.01" />
-              </svg>
-            </span>
-            <span className="flex items-center gap-2">
-              {!a.read && (
-                <span className="size-2 shrink-0 rounded-full bg-brand" aria-hidden="true" />
-              )}
-              <b className={a.read ? 'font-medium' : 'font-semibold'}>
-                {t('tables:table', { label: a.table })}
-              </b>
-              <span className="sr-only">
-                {a.read ? t('alerts:readLabel') : t('alerts:unreadLabel')}
-              </span>
-            </span>
-            <span className="row-span-2">
-              <OutcomeBadge outcome={a.result.outcome} />
-            </span>
-            <span className="text-sm text-soft">
-              {a.rejected && (
-                <b className="block font-semibold text-red">
-                  {t('alerts:rejected', { reason: a.rejected.reason })}
-                </b>
-              )}
-              {t('alerts:ordered', { seat: a.seat, dish: a.dishName })}
-              {a.result.modifications.length > 0 &&
-                ` · ${a.result.modifications
-                  .map((m) =>
-                    m.action === 'SUBSTITUTE'
-                      ? `${m.componentName} → ${m.substitute?.name}`
-                      : `− ${m.componentName}`,
-                  )
-                  .join(', ')}`}
-            </span>
-          </Link>
-        ))}
-      </section>
-      <p className="mx-1.5 mt-3 text-sm text-soft">{t('alerts:fromOrders')}</p>
+      </div>
+      <p className="mt-4 text-sm text-soft">{t('alerts:fromOrders')}</p>
     </>
+  );
+}
+
+function AlertRow({ alert: a, onOpen }: { alert: AlertResponse; onOpen: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Link
+      to={`/tables/${a.table}?seat=${a.seat}`}
+      onClick={onOpen}
+      className="flex gap-4 border-t border-line px-5 py-5 text-ink no-underline hover:bg-hover"
+    >
+      <Plate n={a.seat} allergy />
+      <span className="grid min-w-0 flex-1 gap-1.5">
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <b className="text-[20px] font-bold">{t('tables:table', { label: a.table })}</b>
+          <span className="sr-only">
+            {a.read ? t('alerts:readLabel') : t('alerts:unreadLabel')}
+          </span>
+          <OutcomeBadge outcome={a.result.outcome} />
+        </span>
+        {a.rejected && (
+          <b className="font-semibold text-red">
+            {t('alerts:rejected', { reason: a.rejected.reason })}
+          </b>
+        )}
+        <span>
+          {t('alerts:ordered', { seat: a.seat, dish: a.dishName })}
+          {a.result.modifications.length > 0 &&
+            ` · ${a.result.modifications
+              .map((m) =>
+                m.action === 'SUBSTITUTE'
+                  ? `${m.componentName} → ${m.substitute?.name}`
+                  : `− ${m.componentName}`,
+              )
+              .join(', ')}`}
+        </span>
+      </span>
+    </Link>
   );
 }

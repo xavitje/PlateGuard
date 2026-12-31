@@ -11,7 +11,6 @@
   "languageNote": "English is the default. Your admin can add more languages.",
   "switchUser": "Switch user",
   "signOut": "Sign out",
-  "signedInAs": "Signed in as {name}",
   "workplace": "Where you work",
   "places": {
     "tables": {

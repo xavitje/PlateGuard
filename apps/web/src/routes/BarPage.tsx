@@ -15,7 +15,8 @@ import {
   usePour,
 } from '../service/ServiceProvider';
 import { useOutbox } from '../offline';
-import { PageTitle } from '../shell/TabsLayout';
+import { button, fillScreen, panel, primarySoft } from '../admin/ui';
+import { PageHeader } from '../shell/TabsLayout';
 import { Link } from 'react-router';
 import { useCan } from '../admin/hooks';
 
@@ -68,134 +69,151 @@ export function BarPage() {
         }}
       />
     );
+  const tables = queue.data ?? [];
   return (
-    <>
-      <PageTitle>{t('tables:bar.title')}</PageTitle>
-      {can('till.close') && (
-        <div className="mx-1.5 mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Link
-            to="/bar/close"
-            className="inline-flex min-h-11 items-center font-medium text-brand-ink no-underline"
-          >
-            {t('tables:close.title')} ›
-          </Link>
-          <button
-            type="button"
-            onClick={() => void openDrawer()}
-            className="min-h-11 font-medium text-brand-ink"
-          >
-            {t('tables:bar.drawer')}
-          </button>
-          {drawer && (
-            <span role="status" className="text-sm text-soft">
-              {t(`tables:bar.drawer_${drawer}`)}
-            </span>
-          )}
-        </div>
-      )}
+    <div className={fillScreen}>
+      <PageHeader
+        title={t('tables:bar.title')}
+        actions={
+          can('till.close') && (
+            <div className="flex flex-wrap items-center gap-3">
+              {drawer && (
+                <span role="status" className="text-sm text-soft">
+                  {t(`tables:bar.drawer_${drawer}`)}
+                </span>
+              )}
+              <button type="button" onClick={() => void openDrawer()} className={button}>
+                {t('tables:bar.drawer')}
+              </button>
+              <Link to="/bar/close" className={button}>
+                {t('tables:close.title')}
+              </Link>
+            </div>
+          )
+        }
+      />
       {waiting.length > refused && (
-        <p role="status" className="mx-1.5 mb-3 text-sm text-soft">
+        <p role="status" className="mb-3 text-soft">
           {t('tables:bar.waiting', { count: waiting.length - refused })}
         </p>
       )}
       {refused > 0 && (
-        <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
+        <p role="alert" className="mb-3 text-red">
           {t('tables:bar.refused', { count: refused })}
         </p>
       )}
-      {(queue.data ?? []).length > 0 && (
-        <>
-          <h2 className="mx-1.5 mb-2 text-sm font-semibold tracking-normal text-soft">
-            {t('tables:bar.fromTables')}
-          </h2>
-          <section
-            aria-label={t('tables:bar.fromTables')}
-            className="mb-4 rounded-[16px] bg-card px-3.5 py-1 shadow-card"
-          >
-            {queue.data!.map((q) => (
-              <div
-                key={q.lineId}
-                className="flex items-center justify-between gap-2 border-b border-line py-2 text-base last:border-b-0"
-              >
-                <span>
-                  <b className="font-semibold">
-                    {q.quantity}× {q.name}
-                  </b>
-                  <span className="text-sm text-soft">
-                    {' '}
-                    · {t('tables:table', { label: q.table })}
-                    {q.seat !== null && ` · ${t('tables:bill.seat', { seat: q.seat })}`}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  disabled={pour.isPending}
-                  onClick={() => pour.mutate(q.lineId)}
-                  aria-label={t('tables:bar.poured', { name: q.name, table: q.table })}
-                  className="min-h-11 rounded-[10px] bg-brand px-4 text-sm font-semibold text-white"
-                >
-                  {t('tables:bar.done')}
-                </button>
-              </div>
-            ))}
-          </section>
-        </>
-      )}
       {menu.isError && !menu.data && (
-        <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
+        <p role="alert" className="mb-3 text-red">
           {t('common:loadError')}
         </p>
       )}
-      {menu.data && drinks.length === 0 && (
-        <p className="mx-1.5 text-sm text-soft">{t('tables:bar.noDrinks')}</p>
-      )}
-      {drinks.length > 0 && (
-        <DrinkMenu drinks={drinks} layout={menu.data?.layout} onAdd={(d) => add(d.id, 1)} />
-      )}
-      {lines.length > 0 && (
-        <>
-          <h2 className="mx-1.5 mt-4 mb-2 text-sm font-semibold tracking-normal text-soft">
-            {t('tables:bar.order')}
-          </h2>
+      <div className="grid items-start gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[264px_minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+        {tables.length > 0 ? (
           <section
-            aria-label={t('tables:bar.order')}
-            className="rounded-[16px] bg-card px-3.5 py-1 shadow-card"
+            aria-label={t('tables:bar.fromTables')}
+            className={`${panel} flex min-h-0 flex-col`}
           >
-            {lines.map((l) => (
-              <div
-                key={l.dishId}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-b border-line py-2 text-base last:border-b-0"
-              >
-                <span className="tabular-nums text-soft">{l.quantity}×</span>
-                <span>{l.name}</span>
-                <span className="tabular-nums">{euro(l.quantity * l.unitCents)}</span>
-                <button
-                  type="button"
-                  onClick={() => add(l.dishId, -1)}
-                  aria-label={t('tables:bar.less', { name: l.name })}
-                  className="relative grid size-7 place-items-center rounded-full bg-mist text-soft after:absolute after:-inset-2 after:content-['']"
+            <h2 className="p-5 text-[22px] font-bold">{t('tables:bar.fromTables')}</h2>
+            <ul className="min-h-0 flex-1 overflow-y-auto">
+              {tables.map((q) => (
+                <li
+                  key={q.lineId}
+                  className="flex items-center justify-between gap-3 border-t border-line px-5 py-3"
                 >
-                  −
-                </button>
-              </div>
-            ))}
+                  <span className="min-w-0">
+                    <b className="block font-semibold">
+                      {q.quantity}× {q.name}
+                    </b>
+                    <span className="text-sm text-soft">
+                      {t('tables:table', { label: q.table })}
+                      {q.seat !== null && ` · ${t('tables:bill.seat', { seat: q.seat })}`}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={pour.isPending}
+                    onClick={() => pour.mutate(q.lineId)}
+                    aria-label={t('tables:bar.poured', { name: q.name, table: q.table })}
+                    className={primarySoft}
+                  >
+                    {t('tables:bar.done')}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </section>
-          <PayPanel
-            bill={{ lines, totalCents, paidCents: 0 }}
-            splittable={false}
-            onPay={(payment) =>
-              sell.mutateAsync({
-                sale: {
-                  lines: lines.map(({ dishId, quantity }) => ({ dishId, quantity })),
-                  payment,
-                },
-                lines,
-              })
-            }
-            onPaid={setReceipt}
-          />
-        </>
-      )}
-    </>
+        ) : (
+          <div className={`${panel} p-5 max-lg:hidden`}>
+            <p className="text-[22px] font-bold">{t('tables:bar.fromTables')}</p>
+            <p className="text-soft">{t('tables:bar.nothingWaiting')}</p>
+          </div>
+        )}
+        <div className="min-w-0 lg:overflow-y-auto lg:p-0.5">
+          {menu.data && drinks.length === 0 && (
+            <p className="text-soft">{t('tables:bar.noDrinks')}</p>
+          )}
+          {drinks.length > 0 && (
+            <DrinkMenu drinks={drinks} layout={menu.data?.layout} onAdd={(d) => add(d.id, 1)} />
+          )}
+        </div>
+        {lines.length > 0 ? (
+          <div className={`${panel} flex min-h-0 flex-col lg:overflow-y-auto`}>
+            <section aria-label={t('tables:bar.order')} className="flex-1">
+              <h2 className="p-5 text-[22px] font-bold">{t('tables:bar.order')}</h2>
+              <ul>
+                {lines.map((l) => (
+                  <li
+                    key={l.dishId}
+                    className="flex items-center gap-3 border-t border-line px-5 py-3 tabular-nums"
+                  >
+                    <span className="min-w-0 flex-1 font-semibold">
+                      {l.quantity}× <span>{l.name}</span>
+                    </span>
+                    <span>{euro(l.quantity * l.unitCents)}</span>
+                    <button
+                      type="button"
+                      onClick={() => add(l.dishId, -1)}
+                      aria-label={t('tables:bar.less', { name: l.name })}
+                      className="-my-2 -mr-2.5 grid size-11 place-items-center rounded-full text-[22px] text-soft hover:bg-hover"
+                    >
+                      −
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <p
+              className="flex justify-between border-t border-line px-5 py-3 text-[22px] font-bold tabular-nums"
+              aria-live="polite"
+            >
+              <span>{t('tables:bill.total')}</span>
+              <span>{euro(totalCents)}</span>
+            </p>
+            <div className="grid gap-3 px-5 pb-5">
+              <PayPanel
+                bill={{ lines, totalCents, paidCents: 0 }}
+                splittable={false}
+                onPay={(payment) =>
+                  sell.mutateAsync({
+                    sale: {
+                      lines: lines.map(({ dishId, quantity }) => ({ dishId, quantity })),
+                      payment,
+                    },
+                    lines,
+                  })
+                }
+                onPaid={setReceipt}
+              />
+              <p className="text-sm text-soft">{t('tables:bar.notStored')}</p>
+            </div>
+          </div>
+        ) : (
+          <div className={`${panel} p-5 max-lg:hidden`}>
+            <p className="text-[22px] font-bold">{t('tables:bar.order')}</p>
+            <p className="text-soft">{t('tables:bar.empty')}</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

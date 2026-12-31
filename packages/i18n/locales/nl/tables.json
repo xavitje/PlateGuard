@@ -202,7 +202,9 @@
       "net": "Excl. btw {rate}%"
     },
     "waiting": "Op dit apparaat {count, plural, one {staat nog # verkoop} other {staan nog # verkopen}} die zonder internet zijn gedaan. Sluit de dag af als die verstuurd {count, plural, one {is} other {zijn}}.",
-    "back": "Terug naar de bar"
+    "back": "Terug naar de bar",
+    "expected": "Verwacht in de kas",
+    "counted": "Geteld"
   },
   "auditfile": {
     "title": "Auditfile voor de Belastingdienst",

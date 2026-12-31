@@ -71,11 +71,10 @@
   color-scheme: dark;
 }
 
-/* The kitchen display follows the app's light or dark choice, with deeper layers and bigger targets. */
+/* The kitchen wall is green; its paper tickets follow the app's light or dark choice, with bigger targets. */
 [data-theme='kitchen'] {
-  --pg-mist: light-dark(#eee8dc, #0b120f);
-  --pg-bg: light-dark(#ffffff, #111a16);
-  --pg-card: light-dark(#f5f0e6, #1b2b24);
+  --pg-bg: light-dark(#f5f0e6, #1b2b24);
+  --pg-card: light-dark(#ffffff, #111a16);
   --pg-ok-bg: light-dark(#e3f1e6, #1f2b22);
   --pg-target-min: var(--pg-target-kitchen);
 }

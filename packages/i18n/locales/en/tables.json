@@ -202,7 +202,9 @@
       "net": "Excl. VAT {rate}%"
     },
     "waiting": "This device still holds {count, plural, one {# sale} other {# sales}} made without internet. Close the day once {count, plural, one {it is} other {they are}} sent.",
-    "back": "Back to the bar"
+    "back": "Back to the bar",
+    "expected": "Expected in the drawer",
+    "counted": "Counted"
   },
   "auditfile": {
     "title": "Auditfile for the tax office",

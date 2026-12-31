@@ -94,7 +94,7 @@ export function PayPanel({
   const card = (
     <button
       type="button"
-      className={`${primary} min-h-16 w-full text-[19px]`}
+      className={`${primary} min-h-16 w-full text-[19px]!`}
       disabled={!valid || pending}
       onClick={() => submit('CARD')}
     >
@@ -104,7 +104,7 @@ export function PayPanel({
   const cash = (
     <button
       type="button"
-      className={`${splittable ? primarySoft : button} min-h-16 w-full text-[19px]`}
+      className={`${splittable ? primarySoft : button} min-h-16 w-full text-[19px]!`}
       disabled={!valid || pending || (tenderedCents !== null && change === null)}
       onClick={() => submit('CASH')}
     >

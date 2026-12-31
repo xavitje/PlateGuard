@@ -7,7 +7,9 @@ import { useClient, useSession } from '../service/ServiceProvider';
 import { deviceLocation, getPlatformToken, rememberLocation, setPlatformToken } from '../session';
 import { platformApi } from '../api/platform';
 import { HomeRedirect } from '../shell/HomeRedirect';
-import { primary } from '../admin/ui';
+import { input, primary } from '../admin/ui';
+import { Logo } from '../components/icons';
+import { Keypad } from '../components/Keypad';
 
 /**
  * One sign-in screen for everyone. Staff on a shared device type their first name and PIN: the
@@ -94,33 +96,39 @@ export function LoginPage() {
       : platform.error instanceof ApiError && platform.error.code === 'LOGIN_INVALID'
         ? t(forgot ? 'auth:resetInvalid' : 'platform:invalid')
         : t('common:loadError');
-  const field =
-    'min-h-14 rounded-[16px] border border-line bg-card px-4 text-[17px] outline-none focus:border-brand';
-  const label = 'mx-1.5 text-sm font-semibold text-soft';
-  const link = 'font-semibold text-brand underline-offset-2 hover:underline';
+  const field = `${input} min-h-16 text-[19px]!`;
+  const label = 'font-semibold';
+  const link = 'min-h-11 font-semibold underline underline-offset-4';
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md bg-mist px-4 pt-[max(env(safe-area-inset-top),24px)] pb-[max(env(safe-area-inset-bottom),24px)]">
-      <h1 className="mx-1 mb-1 text-[32px] font-bold tracking-[-0.035em]">{t('auth:title')}</h1>
-      {known && !isEmail && (
-        <p className="mx-1 mb-5 flex items-baseline gap-2 text-sm text-soft">
-          {known.location.name}
-          <button
-            type="button"
-            onClick={() => {
-              setSlug(null);
-              setPlace('');
-              login.reset();
-            }}
-            className={link}
-          >
-            {t('auth:otherRestaurant')}
-          </button>
-        </p>
-      )}
-
-      <form onSubmit={submit} className="mt-4 grid gap-3">
-        <label className="grid gap-1.5">
+    <form
+      onSubmit={submit}
+      className="grid min-h-dvh grid-rows-[auto_1fr] bg-mist md:grid-cols-2 md:grid-rows-1"
+    >
+      <div className="on-green flex flex-col justify-center gap-7 bg-green px-[clamp(20px,5vw,64px)] pt-[max(env(safe-area-inset-top),32px)] pb-8 text-on-green">
+        <Logo size={56} />
+        <div>
+          {known && !isEmail && (
+            <p className="flex flex-wrap items-center gap-x-4 text-[19px] text-on-green-soft">
+              {known.location.name}
+              <button
+                type="button"
+                onClick={() => {
+                  setSlug(null);
+                  setPlace('');
+                  login.reset();
+                }}
+                className={`${link} text-base text-on-green`}
+              >
+                {t('auth:otherRestaurant')}
+              </button>
+            </p>
+          )}
+          <h1 className="text-[clamp(38px,4.6vw,60px)] leading-[1.1] font-bold tracking-[-0.03em]">
+            {t('auth:welcome')}
+          </h1>
+        </div>
+        <label className="grid max-w-[460px] gap-2">
           <span className={label}>{t('auth:who')}</span>
           <input
             type="text"
@@ -134,112 +142,123 @@ export function LoginPage() {
             className={field}
           />
         </label>
+      </div>
 
-        {isEmail ? (
-          <>
-            {forgot && <p className="mx-1.5 text-sm text-soft">{t('auth:resetHint')}</p>}
-            <label className="grid gap-1.5">
-              <span className={label}>{t('platform:code')}</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                className={`${field} text-center text-2xl tracking-[0.5em]`}
-              />
-            </label>
-            <PasswordField
-              label={forgot ? t('auth:newPassword') : t('platform:password')}
-              isNew={forgot}
-              value={password}
-              onChange={setPassword}
-              className={field}
-              labelClass={label}
-            />
-            {platformError && (
-              <p role="alert" className="mx-1.5 text-sm text-red">
-                {platformError}
-              </p>
-            )}
-          </>
-        ) : choosing ? (
-          <>
-            <label className="grid gap-1.5">
-              <span className={label}>{t('auth:restaurant')}</span>
-              <input
-                type="text"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={300}
-                placeholder={t('auth:restaurantPlaceholder')}
-                value={typedPlace}
-                onChange={(e) => setPlace(e.target.value)}
+      <div className="flex flex-col items-center px-[clamp(20px,5vw,64px)] pt-8 pb-[max(env(safe-area-inset-bottom),32px)] md:justify-center">
+        <div className="grid w-full max-w-[380px] gap-4">
+          <h2 className="text-[22px] font-bold">{t('auth:title')}</h2>
+          {isEmail ? (
+            <>
+              {forgot && <p className="text-sm text-soft">{t('auth:resetHint')}</p>}
+              <label className="grid gap-2">
+                <span className={label}>{t('platform:code')}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  className={`${field} text-center text-[28px]! tracking-[0.5em]`}
+                />
+              </label>
+              <PasswordField
+                label={forgot ? t('auth:newPassword') : t('platform:password')}
+                isNew={forgot}
+                value={password}
+                onChange={setPassword}
                 className={field}
+                labelClass={label}
               />
-            </label>
-            <p
-              className={`mx-1.5 text-sm ${unknownPlace ? 'text-red' : 'text-soft'}`}
-              role={unknownPlace ? 'alert' : undefined}
-            >
-              {unknownPlace ? t('auth:restaurantUnknown') : t('auth:restaurantHint')}
-            </p>
-          </>
-        ) : known ? (
-          <>
-            {!known.hasStaff && <p className="mx-1.5 text-sm text-soft">{t('auth:noStaff')}</p>}
-            <label className="grid gap-1.5">
-              <span className={label}>{t('auth:pin')}</span>
-              <input
-                type="password"
-                inputMode="numeric"
-                autoComplete="off"
-                pattern="\d{4,6}"
-                maxLength={6}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                className={`${field} text-center text-2xl tracking-[0.5em]`}
-              />
-            </label>
-            {message && (
-              <p role="alert" className="mx-1.5 text-sm text-red">
-                {message}
+              {platformError && (
+                <p role="alert" className="text-sm text-red">
+                  {platformError}
+                </p>
+              )}
+            </>
+          ) : choosing ? (
+            <>
+              <label className="grid gap-2">
+                <span className={label}>{t('auth:restaurant')}</span>
+                <input
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={300}
+                  placeholder={t('auth:restaurantPlaceholder')}
+                  value={typedPlace}
+                  onChange={(e) => setPlace(e.target.value)}
+                  className={field}
+                />
+              </label>
+              <p
+                className={`text-sm ${unknownPlace ? 'text-red' : 'text-soft'}`}
+                role={unknownPlace ? 'alert' : undefined}
+              >
+                {unknownPlace ? t('auth:restaurantUnknown') : t('auth:restaurantHint')}
               </p>
-            )}
-          </>
-        ) : place.isError ? (
-          <p role="alert" className="mx-1 text-sm text-red">
-            {t('common:loadError')}
-          </p>
-        ) : null}
+            </>
+          ) : known ? (
+            <>
+              {!known.hasStaff && <p className="text-sm text-soft">{t('auth:noStaff')}</p>}
+              <label className="grid gap-2">
+                <span className={label}>{t('auth:pin')}</span>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  pattern="\d{4,6}"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                  className={`${field} text-center text-[28px]! tracking-[0.5em]`}
+                />
+              </label>
+              {message && (
+                <p role="alert" className="text-sm text-red">
+                  {message}
+                </p>
+              )}
+              {/* A phone brings its own number keys. */}
+              <div className="max-md:hidden">
+                <Keypad
+                  digits
+                  onKey={(k) => setPin(k === '⌫' ? pin.slice(0, -1) : (pin + k).slice(0, 6))}
+                />
+              </div>
+            </>
+          ) : place.isError ? (
+            <p role="alert" className="mx-1 text-sm text-red">
+              {t('common:loadError')}
+            </p>
+          ) : null}
 
-        <button
-          type="submit"
-          disabled={!ready || login.isPending || platform.isPending}
-          className={`${primary} mt-1 min-h-16 text-[19px]`}
-        >
-          {choosing ? t('auth:next') : forgot ? t('auth:resetPassword') : t('auth:signIn')}
-        </button>
-      </form>
-
-      {isEmail ? (
-        <button
-          type="button"
-          onClick={() => {
-            setForgot(!forgot);
-            setPassword('');
-            platform.reset();
-          }}
-          className={`mx-1.5 mt-4 text-sm ${link}`}
-        >
-          {forgot ? t('auth:backToSignIn') : t('auth:forgotPassword')}
-        </button>
-      ) : (
-        <p className="mx-1.5 mt-6 text-sm text-soft">{t('auth:shiftNote')}</p>
-      )}
-    </div>
+          <button
+            type="submit"
+            disabled={!ready || login.isPending || platform.isPending}
+            className={`${primary} min-h-16 text-[19px]!`}
+          >
+            {choosing ? t('auth:next') : forgot ? t('auth:resetPassword') : t('auth:signIn')}
+          </button>
+          {isEmail ? (
+            <button
+              type="button"
+              onClick={() => {
+                setForgot(!forgot);
+                setPassword('');
+                platform.reset();
+              }}
+              className={`justify-self-start ${link}`}
+            >
+              {forgot ? t('auth:backToSignIn') : t('auth:forgotPassword')}
+            </button>
+          ) : (
+            <p className="text-center text-sm text-soft">{t('auth:shiftNote')}</p>
+          )}
+        </div>
+      </div>
+    </form>
   );
 }
 
@@ -262,7 +281,7 @@ function PasswordField({
   const { t } = useTranslation();
   const [shown, setShown] = useState(false);
   return (
-    <label className="grid gap-1.5">
+    <label className="grid gap-2">
       <span className={labelClass}>{label}</span>
       <span className="relative grid">
         <input
@@ -278,12 +297,12 @@ function PasswordField({
           type="button"
           aria-pressed={shown}
           onClick={() => setShown(!shown)}
-          className="absolute inset-y-0 right-2 my-auto h-10 rounded-[10px] px-3 text-sm font-semibold text-brand"
+          className="absolute inset-y-0 right-2 my-auto h-11 rounded-[10px] px-3 text-sm font-semibold text-brand-ink"
         >
           {shown ? t('auth:hidePassword') : t('auth:showPassword')}
         </button>
       </span>
-      {isNew && <span className="mx-1.5 text-sm text-soft">{t('auth:passwordRule')}</span>}
+      {isNew && <span className="text-sm text-soft">{t('auth:passwordRule')}</span>}
     </label>
   );
 }
