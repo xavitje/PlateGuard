@@ -90,16 +90,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3 {
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
+/* In the base layer, so a class on the element wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
 
-button {
-  cursor: pointer;
-  font: inherit;
+  button {
+    cursor: pointer;
+    font: inherit;
+  }
 }
 
 button:focus-visible,

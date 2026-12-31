@@ -611,7 +611,7 @@ function DishTile({
         type="button"
         onClick={onOrder}
         aria-label={t('tables:orderDish', { dish: dish.name })}
-        className="text-left leading-tight font-semibold after:absolute after:inset-0 after:rounded-[12px]"
+        className="max-w-full text-left leading-tight font-semibold break-words hyphens-auto after:absolute after:inset-0 after:rounded-[12px]"
       >
         {dish.name}
       </button>

@@ -23,7 +23,7 @@ export function PlatformStats() {
     });
   const cols = ['signups', 'plates', 'warnings', 'overrides', 'incidents'] as const;
   return (
-    <section className="mb-8">
+    <section className="my-8">
       <h2 className="mb-3 text-[22px] font-bold tracking-[-0.02em]">{t('platform:stats.title')}</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile

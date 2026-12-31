@@ -37,7 +37,7 @@ import { TabsLayout } from './shell/TabsLayout';
 /**
  * Four surfaces:
  *  - the public site at "/" (signed out) with the free start at /signup,
- *  - the app: tables, alerts, profile and admin in one frame (sidebar on a laptop, tab bar on a phone),
+ *  - the app: tables, alerts, profile and admin in one frame (green rail on a laptop, tab bar on a phone),
  *  - kitchen display, full screen without tabs (device mode),
  *  - public guest menu per location,
  *  - platform administration at /platform, for the people who run PlateGuard itself.

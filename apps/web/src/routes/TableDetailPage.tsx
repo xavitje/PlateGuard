@@ -189,9 +189,7 @@ export function TableDetailPage() {
     })),
   );
 
-  const guests = (table?.bySeat ?? []).filter(
-    (s) => s.allergies.length > 0 || s.noAllergy || s.orders.length > 0,
-  ).length;
+  const guests = table?.bySeat.length ?? 0;
   const bill = table?.bill;
   const canPay = !!bill && bill.totalCents > bill.paidCents && can('bill.pay');
 

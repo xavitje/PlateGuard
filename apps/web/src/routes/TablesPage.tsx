@@ -109,7 +109,7 @@ export function TablesPage() {
                 <div
                   role="group"
                   aria-label={floor.name}
-                  className="relative aspect-[100/82] w-full rounded-[16px] bg-well"
+                  className="relative aspect-[4/5] w-full sm:aspect-[100/82] rounded-[16px] bg-well"
                 >
                   <div className={PLAN_AREA}>
                     {tables.map((tb) => {
@@ -156,9 +156,12 @@ function TablePanel({ table: tb }: { table: TableSummary }) {
   const table = useTable(tb.label).data;
   const menu = useMenu().data;
   const can = useCan();
-  const seats = (table?.bySeat ?? [])
-    .filter((s) => s.allergies.length > 0 || s.noAllergy || s.orders.length > 0)
-    .sort((a, b) => a.seat - b.seat);
+  const seats = [...(table?.bySeat ?? [])].sort((a, b) => a.seat - b.seat);
+  // Drinks have no plate at the seat: they come from the bill.
+  const drinksAt = (seat: number) =>
+    (table?.bill?.lines ?? []).flatMap(
+      (l) => (l.seat === seat && menu?.drinks.find((d) => d.id === l.dishId)?.name) || [],
+    );
   const bill = table?.bill;
   const to = `/tables/${tb.label}`;
   return (
@@ -201,7 +204,8 @@ function TablePanel({ table: tb }: { table: TableSummary }) {
                     : t(s.noAllergy ? 'tables:noAllergy' : 'tables:notAsked')}
                 </span>
                 <span className="block text-sm text-soft">
-                  {ordered.map(({ dish }) => dish.name).join(', ') || t('tables:nothingOrdered')}
+                  {[...ordered.map(({ dish }) => dish.name), ...drinksAt(s.seat)].join(', ') ||
+                    t('tables:nothingOrdered')}
                 </span>
               </span>
               {outcome && <OutcomeBadge outcome={outcome} />}
@@ -344,7 +348,9 @@ function TableTile({
           className="absolute -top-2.5 -right-2 rounded-[6px] bg-[#c62a2f] px-2 py-1 text-[13px] leading-tight font-bold whitespace-nowrap text-white"
           style={rotation ? { transform: `rotate(${-rotation}deg)` } : undefined}
         >
-          {t('tables:flag')}
+          {/* On a phone the word would cover the plates. */}
+          <span className="@min-[90px]:hidden">!</span>
+          <span className="hidden @min-[90px]:inline">{t('tables:flag')}</span>
         </span>
       )}
     </Link>

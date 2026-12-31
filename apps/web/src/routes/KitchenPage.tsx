@@ -377,7 +377,7 @@ function TicketList({
               const tk = plates[0];
               const on = plates.some((p) => p.plateId === selected);
               return (
-                <li key={tk.plateId} className="shrink-0 max-md:min-w-[62%]">
+                <li key={tk.plateId} className="shrink-0 max-md:max-w-[88%] max-md:min-w-[62%]">
                   <button
                     onClick={() => onSelect(tk.plateId)}
                     aria-current={on}
