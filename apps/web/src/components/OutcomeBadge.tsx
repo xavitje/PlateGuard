@@ -10,12 +10,12 @@ const STYLE: Record<Outcome, string> = {
   CLEAR: 'bg-[var(--pg-out-none-bg)] text-[var(--pg-out-none)]',
 };
 
-/** Outcome as a pill. Never green: "none found" is neutral grey. Unknown is always hatched. */
+/** Outcome as a tag. Never green: "none found" is neutral grey. Unknown is always hatched. */
 export function OutcomeBadge({ outcome }: { outcome: Outcome }) {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-semibold leading-tight whitespace-nowrap ${STYLE[outcome]}`}
+      className={`inline-flex items-center gap-1 rounded-[6px] px-[9px] py-1 text-sm leading-[1.3] font-semibold whitespace-nowrap ${STYLE[outcome]}`}
       data-outcome={outcome}
     >
       {t(`common:outcome.${outcome}`)}

@@ -7,6 +7,7 @@ import { useClient, useSession } from '../service/ServiceProvider';
 import { deviceLocation, getPlatformToken, rememberLocation, setPlatformToken } from '../session';
 import { platformApi } from '../api/platform';
 import { HomeRedirect } from '../shell/HomeRedirect';
+import { primary } from '../admin/ui';
 
 /**
  * One sign-in screen for everyone. Staff on a shared device type their first name and PIN: the
@@ -94,8 +95,8 @@ export function LoginPage() {
         ? t(forgot ? 'auth:resetInvalid' : 'platform:invalid')
         : t('common:loadError');
   const field =
-    'min-h-14 rounded-2xl border border-line bg-card px-4 text-[17px] outline-none focus:border-brand';
-  const label = 'mx-1.5 text-[13px] font-semibold text-soft';
+    'min-h-14 rounded-[16px] border border-line bg-card px-4 text-[17px] outline-none focus:border-brand';
+  const label = 'mx-1.5 text-sm font-semibold text-soft';
   const link = 'font-semibold text-brand underline-offset-2 hover:underline';
 
   return (
@@ -217,7 +218,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={!ready || login.isPending || platform.isPending}
-          className="press mt-1 min-h-14 rounded-2xl bg-brand text-[17px] font-semibold text-white disabled:opacity-50"
+          className={`${primary} mt-1 min-h-16 text-[19px]`}
         >
           {choosing ? t('auth:next') : forgot ? t('auth:resetPassword') : t('auth:signIn')}
         </button>
@@ -231,12 +232,12 @@ export function LoginPage() {
             setPassword('');
             platform.reset();
           }}
-          className={`mx-1.5 mt-4 text-[13px] ${link}`}
+          className={`mx-1.5 mt-4 text-sm ${link}`}
         >
           {forgot ? t('auth:backToSignIn') : t('auth:forgotPassword')}
         </button>
       ) : (
-        <p className="mx-1.5 mt-6 text-[12.5px] text-soft">{t('auth:shiftNote')}</p>
+        <p className="mx-1.5 mt-6 text-sm text-soft">{t('auth:shiftNote')}</p>
       )}
     </div>
   );
@@ -277,12 +278,12 @@ function PasswordField({
           type="button"
           aria-pressed={shown}
           onClick={() => setShown(!shown)}
-          className="absolute inset-y-0 right-2 my-auto h-10 rounded-[10px] px-3 text-[14px] font-semibold text-brand"
+          className="absolute inset-y-0 right-2 my-auto h-10 rounded-[10px] px-3 text-sm font-semibold text-brand"
         >
           {shown ? t('auth:hidePassword') : t('auth:showPassword')}
         </button>
       </span>
-      {isNew && <span className="mx-1.5 text-[12.5px] text-soft">{t('auth:passwordRule')}</span>}
+      {isNew && <span className="mx-1.5 text-sm text-soft">{t('auth:passwordRule')}</span>}
     </label>
   );
 }

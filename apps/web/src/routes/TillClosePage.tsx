@@ -16,6 +16,7 @@ import {
 } from '../service/ServiceProvider';
 import { useOutbox } from '../offline';
 import { PageTitle } from '../shell/TabsLayout';
+import { button, primary } from '../admin/ui';
 
 const row = 'flex justify-between gap-3 tabular-nums';
 const dateTime = (iso: string) => new Date(iso).toLocaleString('nl-NL');
@@ -67,20 +68,20 @@ function Report({ r, title }: { r: TillReportResponse; title: string }) {
   return (
     <section
       aria-label={title}
-      className="receipt grid gap-1.5 rounded-[18px] bg-card p-4 text-[14.5px]"
+      className="receipt grid gap-1.5 rounded-[16px] bg-card p-4 text-base shadow-card"
     >
       <h2 className="text-[17px] font-semibold">{title}</h2>
-      {r.closedAt && <p className="text-[13px] text-soft">{dateTime(r.closedAt)}</p>}
+      {r.closedAt && <p className="text-sm text-soft">{dateTime(r.closedAt)}</p>}
       <p className={row}>
         <span>{t('tables:close.bills')}</span>
         <span>{r.bills}</span>
       </p>
-      <p className={`${row} text-[16px] font-semibold`}>
+      <p className={`${row} text-base font-semibold`}>
         <span>{t('tables:close.turnover')}</span>
         <span>{euro(r.totalCents)}</span>
       </p>
       {r.vat.map((v) => (
-        <p key={v.rate} className={`${row} text-[13px] text-soft`}>
+        <p key={v.rate} className={`${row} text-sm text-soft`}>
           <span>{t('tables:receipt.vat', { rate: v.rate, net: euro(v.netCents) })}</span>
           <span>{euro(v.vatCents)}</span>
         </p>
@@ -122,7 +123,7 @@ function Report({ r, title }: { r: TillReportResponse; title: string }) {
         )}
       </div>
       {r.open.bills > 0 && (
-        <p role="note" className="mt-1 text-[13px] font-semibold text-red">
+        <p role="note" className="mt-1 text-sm font-semibold text-red">
           {t('tables:close.open', { bills: r.open.bills, paid: euro(r.open.paidCents) })}
         </p>
       )}
@@ -152,7 +153,7 @@ export function TillClosePage() {
     <>
       <Link
         to="/bar"
-        className="inline-flex min-h-10 items-center gap-0.5 px-1 font-medium text-brand-ink no-underline print:hidden"
+        className="inline-flex min-h-11 items-center gap-0.5 px-1 font-medium text-brand-ink no-underline print:hidden"
       >
         <ChevronLeft width={20} height={20} />
         {t('tables:bar.title')}
@@ -167,18 +168,10 @@ export function TillClosePage() {
         <>
           <Report r={closed} title={t('tables:close.closedTitle')} />
           <div className="mt-3 grid grid-cols-2 gap-2 print:hidden">
-            <button
-              type="button"
-              className="min-h-11 rounded-[13px] bg-mist font-semibold"
-              onClick={() => window.print()}
-            >
+            <button type="button" className={button} onClick={() => window.print()}>
               {t('tables:receipt.print')}
             </button>
-            <button
-              type="button"
-              className="min-h-11 rounded-[13px] bg-mist font-semibold"
-              onClick={() => download(closed, t)}
-            >
+            <button type="button" className={button} onClick={() => download(closed, t)}>
               {t('tables:close.csv.download')}
             </button>
           </div>
@@ -189,12 +182,12 @@ export function TillClosePage() {
             <Report r={r} title={t('tables:close.sinceLast')} />
             <section
               aria-label={t('tables:close.count')}
-              className="mt-3 grid gap-3 rounded-[18px] bg-card p-3.5"
+              className="mt-3 grid gap-3 rounded-[16px] bg-card p-3.5 shadow-card"
             >
-              <label className="grid gap-1 text-[13px] text-soft">
+              <label className="grid gap-1 text-sm text-soft">
                 {t('tables:close.countedCash')} (€)
                 <input
-                  className="min-h-11 rounded-[11px] border border-line bg-raised px-3 text-[15px] tabular-nums"
+                  className="min-h-11 rounded-[10px] border border-line bg-raised px-3 text-base tabular-nums"
                   inputMode="decimal"
                   value={counted}
                   onChange={(e) => setCounted(e.target.value)}
@@ -206,15 +199,15 @@ export function TillClosePage() {
                   <span>{euro(countedCents - r.expectedCashCents)}</span>
                 </p>
               )}
-              <p className="text-[12.5px] text-soft">{t('tables:close.hint')}</p>
+              <p className="text-sm text-soft">{t('tables:close.hint')}</p>
               {waiting > 0 && (
-                <p role="alert" className="text-[14px] text-red">
+                <p role="alert" className="text-sm text-red">
                   {t('tables:close.waiting', { count: waiting })}
                 </p>
               )}
               <button
                 type="button"
-                className="min-h-12 rounded-[13px] bg-brand px-3 font-semibold text-white disabled:opacity-50"
+                className={primary}
                 disabled={countedCents === null || close.isPending || waiting > 0}
                 onClick={() =>
                   countedCents !== null &&
@@ -234,14 +227,14 @@ export function TillClosePage() {
       )}
       {(closes.data ?? []).length > 0 && (
         <div className="print:hidden">
-          <h2 className="mx-1.5 mt-5 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+          <h2 className="mx-1.5 mt-5 mb-2 text-sm font-semibold tracking-normal text-soft">
             {t('tables:close.earlier')}
           </h2>
-          <section className="rounded-[18px] bg-card px-3.5 py-1">
+          <section className="rounded-[16px] bg-card px-3.5 py-1 shadow-card">
             {closes.data!.map((z) => (
               <div
                 key={z.seqTo}
-                className="flex items-center justify-between gap-2 border-b border-line py-2.5 text-[14.5px] last:border-b-0"
+                className="flex items-center justify-between gap-2 border-b border-line py-2.5 text-base last:border-b-0"
               >
                 <span>
                   {z.closedAt && dateTime(z.closedAt)}
@@ -249,7 +242,7 @@ export function TillClosePage() {
                 </span>
                 <button
                   type="button"
-                  className="min-h-9 rounded-full bg-mist px-3 text-[13px] font-semibold"
+                  className="min-h-11 rounded-[10px] bg-mist px-3 text-sm font-semibold"
                   onClick={() => download(z, t)}
                 >
                   CSV
@@ -296,17 +289,17 @@ function AuditfileSection() {
       setState('error');
     }
   };
-  const input = 'min-h-11 w-full rounded-[11px] border border-line bg-mist px-3 text-[15px]';
+  const input = 'min-h-11 w-full rounded-[10px] border border-line bg-mist px-3 text-base';
   return (
     <div className="print:hidden">
-      <h2 className="mx-1.5 mt-5 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+      <h2 className="mx-1.5 mt-5 mb-2 text-sm font-semibold tracking-normal text-soft">
         {t('tables:auditfile.title')}
       </h2>
       <section
         aria-label={t('tables:auditfile.title')}
-        className="grid gap-3 rounded-[18px] bg-card p-4 text-[14.5px]"
+        className="grid gap-3 rounded-[16px] bg-card p-4 text-base shadow-card"
       >
-        <p className="text-[13px] text-soft">{t('tables:auditfile.hint')}</p>
+        <p className="text-sm text-soft">{t('tables:auditfile.hint')}</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="grid gap-1">
             <span className="font-medium">{t('tables:auditfile.from')}</span>
@@ -344,7 +337,7 @@ function AuditfileSection() {
         )}
         <button
           type="button"
-          className="min-h-12 rounded-[13px] bg-brand px-3 font-semibold text-white disabled:opacity-50"
+          className={primary}
           disabled={!valid || state === 'busy'}
           onClick={() => void get()}
         >

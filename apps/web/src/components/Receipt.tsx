@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { euro } from '../money';
 import { useClient, useLocationId } from '../service/ServiceProvider';
+import { button, primary } from '../admin/ui';
 
 /** The receipt of a paid bill, on screen and on paper (only this prints). */
 export function Receipt({
@@ -32,14 +33,14 @@ export function Receipt({
   return (
     <section
       aria-label={t('tables:receipt.title')}
-      className="receipt mx-auto mt-2 grid max-w-sm gap-2 rounded-[18px] bg-card p-4 text-[14.5px]"
+      className="receipt mx-auto mt-2 grid max-w-sm gap-2 rounded-[16px] bg-card p-4 text-base shadow-card"
     >
       <h2 className="text-center text-[17px] font-semibold">
         {bill.number === null
           ? t('tables:receipt.offline')
           : t('tables:receipt.number', { number: bill.number })}
       </h2>
-      <p className="text-center text-[13px] text-soft">
+      <p className="text-center text-sm text-soft">
         {place}
         {bill.closedAt && ` · ${new Date(bill.closedAt).toLocaleString('nl-NL')}`}
       </p>
@@ -53,12 +54,12 @@ export function Receipt({
           </p>
         ))}
       </div>
-      <p className={`${row} text-[16px] font-semibold`}>
+      <p className={`${row} text-base font-semibold`}>
         <span>{t('tables:bill.total')}</span>
         <span>{euro(bill.totalCents)}</span>
       </p>
       {bill.vat.map((v) => (
-        <p key={v.rate} className={`${row} text-[12.5px] text-soft`}>
+        <p key={v.rate} className={`${row} text-sm text-soft`}>
           <span>{t('tables:receipt.vat', { rate: v.rate, net: euro(v.netCents) })}</span>
           <span>{euro(v.vatCents)}</span>
         </p>
@@ -71,7 +72,7 @@ export function Receipt({
               <span>{euro(p.amountCents + p.tipCents)}</span>
             </p>
             {p.tenderedCents !== null && (
-              <p className={`${row} text-[12.5px] text-soft`}>
+              <p className={`${row} text-sm text-soft`}>
                 <span>{t('tables:receipt.change', { tendered: euro(p.tenderedCents) })}</span>
                 <span>{euro(p.tenderedCents - p.amountCents - p.tipCents)}</span>
               </p>
@@ -79,30 +80,22 @@ export function Receipt({
           </div>
         ))}
         {tips > 0 && (
-          <p className={`${row} text-[12.5px] text-soft`}>
+          <p className={`${row} text-sm text-soft`}>
             <span>{t('tables:receipt.tips')}</span>
             <span>{euro(tips)}</span>
           </p>
         )}
       </div>
       {sent && (
-        <p role="status" className="text-center text-[13px] text-soft print:hidden">
+        <p role="status" className="text-center text-sm text-soft print:hidden">
           {t('tables:receipt.sent')}
         </p>
       )}
       <div className="mt-2 grid grid-cols-2 gap-2 print:hidden">
-        <button
-          type="button"
-          className="min-h-11 rounded-[13px] bg-mist font-semibold"
-          onClick={() => void print()}
-        >
+        <button type="button" className={button} onClick={() => void print()}>
           {t('tables:receipt.print')}
         </button>
-        <button
-          type="button"
-          className="min-h-11 rounded-[13px] bg-brand font-semibold text-white"
-          onClick={onClose}
-        >
+        <button type="button" className={primary} onClick={onClose}>
           {t('tables:receipt.done')}
         </button>
       </div>

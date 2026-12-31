@@ -162,12 +162,12 @@ export function KitchenPage() {
               {t('kitchen:title')}
             </h1>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-2 text-[13.5px] font-semibold">
+              <span className="inline-flex items-center gap-2 px-2 text-sm font-semibold">
                 <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
                 {t('kitchen:queue', { count: real?.queue.length ?? 0 })}
               </span>
               {data?.passCheck && (
-                <span className="rounded-[11px] px-3 py-1.5 text-[13px] text-soft shadow-[inset_0_0_0_1px_var(--pg-line)]">
+                <span className="rounded-[10px] px-3 py-1.5 text-sm text-soft shadow-[inset_0_0_0_1px_var(--pg-line)]">
                   {t('kitchen:passCheckOn')}
                 </span>
               )}
@@ -175,7 +175,7 @@ export function KitchenPage() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="press inline-flex min-h-10 items-center rounded-[11px] px-3.5 text-[13.5px] font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-card"
+                  className="press inline-flex min-h-11 items-center rounded-[10px] px-3.5 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-card"
                 >
                   {t('kitchen:printList')}
                 </button>
@@ -183,7 +183,7 @@ export function KitchenPage() {
               <button
                 type="button"
                 onClick={exit}
-                className="press inline-flex min-h-10 items-center rounded-[11px] px-3.5 text-[13.5px] font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-card"
+                className="press inline-flex min-h-11 items-center rounded-[10px] px-3.5 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-card"
               >
                 {t('kitchen:exit')}
               </button>
@@ -202,14 +202,14 @@ export function KitchenPage() {
               {data.posTrouble > 0 && (
                 <p
                   role="alert"
-                  className="rounded-xl bg-[var(--pg-out-stop-bg)] px-3.5 py-3 text-[17px] font-semibold text-[var(--pg-out-stop)]"
+                  className="rounded-[10px] bg-[var(--pg-out-stop-bg)] px-3.5 py-3 text-[17px] font-semibold text-[var(--pg-out-stop)]"
                 >
                   {t('kitchen:posTrouble')}
                 </p>
               )}
               {data.queue.length === 0 && <p className="text-soft">{t('kitchen:empty')}</p>}
               {sample && (
-                <p className="rounded-xl bg-[#e3a83b]/15 px-3.5 py-2.5 text-[15px] shadow-[inset_0_0_0_1px_#e3a83b]">
+                <p className="rounded-[10px] bg-[#e3a83b]/15 px-3.5 py-2.5 text-base shadow-[inset_0_0_0_1px_#e3a83b]">
                   {t('tour:sample.note')}
                 </p>
               )}
@@ -221,9 +221,7 @@ export function KitchenPage() {
               />
               {data.ready.length > 0 && (
                 <>
-                  <h2 className="mt-3 text-[13px] font-semibold text-soft">
-                    {t('kitchen:atPass')}
-                  </h2>
+                  <h2 className="mt-3 text-sm font-semibold text-soft">{t('kitchen:atPass')}</h2>
                   <TicketList
                     tickets={data.ready}
                     selected={ticket?.plateId}
@@ -289,19 +287,19 @@ function ConnectionLost({
           {t('kitchen:offline.body')}
         </p>
         {since && (
-          <p className="text-[20px] opacity-90">{t('kitchen:offline.since', { time: since })}</p>
+          <p className="text-[22px] opacity-90">{t('kitchen:offline.since', { time: since })}</p>
         )}
-        <p className="rounded-2xl bg-black/25 px-5 py-4 text-[20px] leading-snug">
+        <p className="rounded-[16px] bg-black/25 px-5 py-4 text-[22px] leading-snug">
           {printers > 0 ? t('kitchen:offline.printer') : t('kitchen:offline.noPrinter')}
         </p>
         <button
           type="button"
           onClick={onRetry}
-          className="press mx-auto min-h-16 rounded-2xl bg-white px-8 text-[20px] font-semibold text-[#b4141b]"
+          className="press mx-auto min-h-16 rounded-[16px] bg-white px-8 text-[22px] font-semibold text-[#b4141b]"
         >
           {t('kitchen:offline.retry')}
         </button>
-        <p className="text-[16px] opacity-80">{t('kitchen:offline.auto')}</p>
+        <p className="text-base opacity-80">{t('kitchen:offline.auto')}</p>
       </div>
     </div>
   );
@@ -314,7 +312,7 @@ function PrintTickets({ tickets, now }: { tickets: KitchenTicketResponse[]; now:
   const name = useSubjectName();
   return (
     <div className="hidden bg-white text-black print:block">
-      <p className="mb-3 text-[12px]">{t('kitchen:printHeader', { time: time(now) })}</p>
+      <p className="mb-3 text-sm">{t('kitchen:printHeader', { time: time(now) })}</p>
       {groupTickets(tickets).map((g) => (
         <section key={`${g.table}-${g.course}`} className="mb-4 break-inside-avoid">
           <h2 className="border-b-2 border-black text-[18px] font-bold">
@@ -322,18 +320,18 @@ function PrintTickets({ tickets, now }: { tickets: KitchenTicketResponse[]; now:
           </h2>
           {g.lines.map(({ plates: [p, ...more] }) => (
             <div key={p.plateId} className="border-b border-black/30 py-1.5">
-              <p className="text-[15px] font-bold">
+              <p className="text-base font-bold">
                 {more.length > 0 && `${more.length + 1}× `}
                 {t('tables:seat.label', { seat: p.seat })} · {p.dishName}
                 {p.block && ` · ${t('kitchen:print.doNotServe').toUpperCase()}`}
               </p>
-              <p className="text-[12px]">
+              <p className="text-sm">
                 {t('kitchen:print.orderedAt', { time: time(p.orderedAt) })} ·{' '}
                 {p.allergies
                   .map((a) => `${name(a)} (${t(`common:severity.${a.severity}`)})`)
                   .join(', ')}
               </p>
-              <ul className="text-[13px]">
+              <ul className="text-sm">
                 {p.checklist.map((i) => (
                   <li key={i.id}>
                     ☐ <ItemLabel item={i} />
@@ -365,12 +363,12 @@ function TicketList({
     <div data-tour="tickets" className="grid gap-3">
       {groupTickets(tickets).map((g) => (
         <section key={`${g.table}-${g.course}`} className="grid min-w-0 gap-1.5">
-          <h3 className="flex items-baseline justify-between gap-2 px-1 text-[15px] font-semibold">
+          <h3 className="flex items-baseline justify-between gap-2 px-1 text-base font-semibold">
             <span>
               {t('tables:table', { label: g.table })}
               {g.course > 0 && <span className="text-soft"> · {courseLabel(t, g.course)}</span>}
             </span>
-            <span className="text-[13px] font-normal text-soft">{time(g.orderedAt)}</span>
+            <span className="text-sm font-normal text-soft">{time(g.orderedAt)}</span>
           </h3>
           <ul className="scroll-x -mx-3 flex gap-2 px-3 sm:mx-0 sm:px-0 md:grid md:content-start md:overflow-visible">
             {g.lines.map(({ plates }) => {
@@ -381,7 +379,7 @@ function TicketList({
                   <button
                     onClick={() => onSelect(tk.plateId)}
                     aria-current={on}
-                    className={`press grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl px-4 py-3.5 text-left ${
+                    className={`press grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-[16px] px-4 py-3.5 text-left ${
                       on
                         ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand)]'
                         : 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line)]'
@@ -389,13 +387,13 @@ function TicketList({
                   >
                     <b className="text-[19px] font-semibold tracking-[-0.02em]">
                       {plates.length > 1 && (
-                        <span className="mr-1.5 rounded-md bg-ink px-1.5 text-bg">
+                        <span className="mr-1.5 rounded-[10px] bg-ink px-1.5 text-bg">
                           {plates.length}×
                         </span>
                       )}
                       {t('tables:seat.label', { seat: tk.seat })} · {tk.dishName}
                     </b>
-                    <span className="row-span-2 rounded-[9px] bg-bg px-2 py-1 text-[15px] font-semibold tabular-nums shadow-[inset_0_0_0_1px_var(--pg-line)]">
+                    <span className="row-span-2 rounded-[9px] bg-bg px-2 py-1 text-base font-semibold tabular-nums shadow-[inset_0_0_0_1px_var(--pg-line)]">
                       {age(tk.orderedAt, now)}
                     </span>
                     <small className="text-soft">
@@ -487,23 +485,23 @@ function TicketCard({
     });
   const reject = (r: string) =>
     action.mutate({ kind: 'reject', plateId: ticket.plateId, reason: r });
-  const big = 'press min-h-16 rounded-2xl px-4 text-[19px] font-semibold';
+  const big = 'press min-h-16 rounded-[16px] px-4 text-[19px] font-semibold';
   const grey = `${big} bg-line disabled:opacity-50`;
 
   return (
     <section
       data-tour="ticket"
       aria-label={ticket.dishName}
-      className="m-3 mt-0 grid min-w-0 content-start gap-3.5 rounded-[18px] bg-card p-3.5 sm:p-[18px] md:m-0 md:rounded-none md:bg-transparent md:p-8 lg:px-10"
+      className="m-3 mt-0 grid min-w-0 content-start gap-3.5 rounded-[16px] bg-card p-3.5 sm:p-[18px] md:m-0 md:rounded-none md:bg-transparent md:p-8 lg:px-10 shadow-card"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
           {sample && (
-            <span className="mb-2 inline-block rounded-md bg-[#e3a83b] px-2 py-0.5 text-[13px] font-bold tracking-[0.06em] text-[#1c1a14] uppercase">
+            <span className="mb-2 inline-block rounded-[10px] bg-[#e3a83b] px-2 py-0.5 text-sm font-bold tracking-[0.06em] text-[#1c1a14] uppercase">
               {t('tour:sample.badge')}
             </span>
           )}
-          <p className="text-[15px] text-soft">
+          <p className="text-base text-soft">
             {t('tables:table', { label: ticket.table })} ·{' '}
             {t('tables:seat.label', { seat: ticket.seat })}
             {ticket.course > 0 && ` · ${courseLabel(t, ticket.course)}`}
@@ -514,11 +512,11 @@ function TicketCard({
         </div>
         <OutcomeBadge outcome={ticket.outcome} />
       </div>
-      <p className="text-[15px] text-soft">
+      <p className="text-base text-soft">
         {t('kitchen:orderedAt', { time: time(ticket.orderedAt), age: age(ticket.orderedAt, now) })}
       </p>
       {same > 0 && (
-        <p className="rounded-xl bg-line px-3.5 py-3 text-[17px] font-semibold">
+        <p className="rounded-[10px] bg-line px-3.5 py-3 text-[17px] font-semibold">
           {t('kitchen:same', { count: same })}
         </p>
       )}
@@ -526,7 +524,7 @@ function TicketCard({
         {ticket.allergies.map((a) => (
           <span
             key={a.allergen ?? a.ingredient?.id ?? a.custom}
-            className={`rounded-[10px] px-3.5 py-1.5 text-[15px] font-semibold ${
+            className={`rounded-[10px] px-3.5 py-1.5 text-base font-semibold ${
               a.severity === 'SEVERE'
                 ? 'bg-[var(--pg-out-stop-bg)] text-[var(--pg-out-stop)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--pg-out-stop)_45%,transparent)]'
                 : 'bg-[var(--pg-out-warn-bg)] text-[var(--pg-out-warn)]'
@@ -538,26 +536,29 @@ function TicketCard({
       </div>
 
       {ticket.waiterNote && (
-        <p className="rounded-xl bg-line px-3.5 py-3 text-[17px]">
+        <p className="rounded-[10px] bg-line px-3.5 py-3 text-[17px]">
           {t('kitchen:waiterNote', { note: ticket.waiterNote })}
         </p>
       )}
 
       {ticket.override && (
-        <p className="rounded-xl bg-[var(--pg-ok-bg)] px-3.5 py-3 text-[17px]">
+        <p className="rounded-[10px] bg-[var(--pg-ok-bg)] px-3.5 py-3 text-[17px]">
           {t('kitchen:override.approved', { reason: ticket.override.reason })}
         </p>
       )}
 
       {ticket.block && (
-        <p role="alert" className="rounded-xl bg-[var(--pg-out-stop-bg)] px-3.5 py-3 text-[17px]">
+        <p
+          role="alert"
+          className="rounded-[10px] bg-[var(--pg-out-stop-bg)] px-3.5 py-3 text-[17px]"
+        >
           {t(`kitchen:blocked.${ticket.block}`)}
         </p>
       )}
 
       {toCheck && ticket.checklist.length > 0 && (
         <fieldset className="grid gap-2">
-          <legend className="mb-1.5 text-[12px] font-bold tracking-[0.08em] text-soft uppercase">
+          <legend className="mb-1.5 text-sm font-bold tracking-[0.08em] text-soft uppercase">
             {t('kitchen:tickAll')}
           </legend>
           {/* Quick for a cook who checked the plate: still one deliberate tap on "checked" after. */}
@@ -565,7 +566,7 @@ function TicketCard({
             <button
               type="button"
               onClick={() => setTicked(new Set(ticket.checklist.map((i) => i.id)))}
-              className="press min-h-12 justify-self-start rounded-xl bg-line px-4 text-[16px] font-semibold"
+              className="press min-h-12 justify-self-start rounded-[10px] bg-line px-4 text-base font-semibold"
             >
               {t('kitchen:checkAll', { count: left })}
             </button>
@@ -573,7 +574,7 @@ function TicketCard({
           {ticket.checklist.map((item) => (
             <label
               key={item.id}
-              className={`flex min-h-16 cursor-pointer items-center gap-4 rounded-2xl px-4 py-3 text-[18px] leading-snug font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] ${
+              className={`flex min-h-16 cursor-pointer items-center gap-4 rounded-[16px] px-4 py-3 text-[18px] leading-snug font-semibold shadow-[inset_0_0_0_1px_var(--pg-line)] ${
                 ticked.has(item.id) ? 'bg-[var(--pg-ok-bg)]' : 'bg-bg md:bg-card'
               }`}
             >
@@ -600,7 +601,7 @@ function TicketCard({
       {approving && ticket.overridable ? (
         <form
           aria-label={t('kitchen:override.title')}
-          className="grid gap-2.5 rounded-xl border border-red/50 p-3"
+          className="grid gap-2.5 rounded-[10px] border border-red/50 p-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (consent && why.trim())
@@ -614,12 +615,12 @@ function TicketCard({
           {severe.length > 0 && (
             <p
               role="alert"
-              className="rounded-xl bg-[rgba(229,72,77,0.25)] px-3.5 py-3 text-[17px]"
+              className="rounded-[10px] bg-[rgba(229,72,77,0.25)] px-3.5 py-3 text-[17px]"
             >
               {t('kitchen:override.severe', { names: severe.map((a) => name(a)).join(', ') })}
             </p>
           )}
-          <label className="flex min-h-12 items-center gap-3 rounded-xl bg-bg px-3.5 text-[17px]">
+          <label className="flex min-h-12 items-center gap-3 rounded-[10px] bg-bg px-3.5 text-[17px]">
             <input
               type="checkbox"
               className="size-6 accent-[var(--pg-brand)]"
@@ -628,14 +629,14 @@ function TicketCard({
             />
             {t('kitchen:override.consent')}
           </label>
-          <label className="grid gap-1.5 text-[15px] text-soft">
+          <label className="grid gap-1.5 text-base text-soft">
             {t('kitchen:override.reason')}
             <textarea
               rows={2}
               maxLength={300}
               value={why}
               onChange={(e) => setWhy(e.target.value)}
-              className="rounded-xl bg-bg px-3.5 py-2.5 text-[17px] text-ink"
+              className="rounded-[10px] bg-bg px-3.5 py-2.5 text-[17px] text-ink"
             />
           </label>
           <div className="flex flex-wrap gap-2 [&>*]:flex-1">
@@ -662,13 +663,13 @@ function TicketCard({
             if (reason.trim()) reject(reason.trim());
           }}
         >
-          <p className="text-[15px]">{t('kitchen:rejectWhy')}</p>
+          <p className="text-base">{t('kitchen:rejectWhy')}</p>
           <div className="flex flex-wrap gap-2">
             {REASONS.map((r) => (
               <button
                 key={r}
                 type="button"
-                className="press rounded-full bg-line px-3.5 py-2 font-semibold"
+                className="press rounded-[10px] bg-line px-3.5 py-2 font-semibold"
                 onClick={() => reject(t(`kitchen:reasons.${r}`))}
               >
                 {t(`kitchen:reasons.${r}`)}
@@ -682,7 +683,7 @@ function TicketCard({
               value={reason}
               maxLength={300}
               onChange={(e) => setReason(e.target.value)}
-              className="min-h-12 rounded-xl bg-bg px-3.5 text-[17px]"
+              className="min-h-12 rounded-[10px] bg-bg px-3.5 text-[17px]"
             />
             <button className={`${grey} min-h-12`} disabled={!reason.trim() || action.isPending}>
               {t('kitchen:rejectSend')}

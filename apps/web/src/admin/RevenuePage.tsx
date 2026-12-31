@@ -109,8 +109,8 @@ export function RevenuePage() {
           month: 'short',
         });
   const peak = Math.max(1, ...(r?.periods.map((p) => p.totalCents) ?? []));
-  const input = 'min-h-10 rounded-[11px] border border-line bg-raised px-3 text-[14.5px]';
-  const card = 'grid content-start gap-3 rounded-[18px] bg-card p-4 shadow-card sm:p-5';
+  const input = 'min-h-11 rounded-[10px] border border-line bg-raised px-3 text-base';
+  const card = 'grid content-start gap-3 rounded-[16px] bg-card p-4 shadow-card sm:p-5';
   const row = 'flex justify-between gap-3 tabular-nums';
 
   return (
@@ -120,7 +120,7 @@ export function RevenuePage() {
         <div
           role="radiogroup"
           aria-label={t('admin:revenue.period')}
-          className="flex flex-wrap gap-1 rounded-[12px] bg-line/60 p-1 sm:w-fit"
+          className="flex flex-wrap gap-1 rounded-[10px] bg-line/60 p-1 sm:w-fit"
         >
           {PRESETS.map((p) => (
             <button
@@ -129,7 +129,7 @@ export function RevenuePage() {
               role="radio"
               aria-checked={preset === p}
               onClick={() => setRange(presetRange(p, today))}
-              className={`min-h-9 rounded-[9px] px-3.5 text-[14px] font-medium transition-colors duration-150 ${
+              className={`min-h-11 rounded-[9px] px-3.5 text-sm font-medium transition-colors duration-150 ${
                 preset === p ? 'bg-raised font-semibold text-ink shadow-sm' : 'text-soft'
               }`}
             >
@@ -138,7 +138,7 @@ export function RevenuePage() {
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-[13px] font-medium">
+          <label className="grid gap-1 text-sm font-medium">
             {t('admin:revenue.from')}
             <input
               type="date"
@@ -147,7 +147,7 @@ export function RevenuePage() {
               onChange={(e) => setRange({ ...range, from: e.target.value })}
             />
           </label>
-          <label className="grid gap-1 text-[13px] font-medium">
+          <label className="grid gap-1 text-sm font-medium">
             {t('admin:revenue.to')}
             <input
               type="date"
@@ -158,7 +158,7 @@ export function RevenuePage() {
           </label>
           <button
             type="button"
-            className="min-h-10 rounded-[11px] bg-mist px-4 text-[14px] font-semibold disabled:opacity-50"
+            className="min-h-11 rounded-[10px] bg-mist px-4 text-sm font-semibold disabled:opacity-50"
             disabled={!r}
             onClick={download}
           >
@@ -188,10 +188,10 @@ export function RevenuePage() {
                 key={key}
                 className="grid content-start gap-1 rounded-[16px] bg-card p-4 shadow-card"
               >
-                <span className="text-[13px] font-medium text-soft">
+                <span className="text-sm font-medium text-soft">
                   {t(`admin:revenue.tile.${key}`)}
                 </span>
-                <span className="text-[26px] leading-tight font-semibold tracking-[-0.02em] tabular-nums">
+                <span className="text-[22px] leading-tight font-semibold tracking-[-0.02em] tabular-nums">
                   {value}
                 </span>
               </li>
@@ -201,7 +201,7 @@ export function RevenuePage() {
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <section aria-label={t(`admin:revenue.per.${r.unit}`)} className={card}>
               <h2 className="font-semibold">{t(`admin:revenue.per.${r.unit}`)}</h2>
-              <ul className="grid gap-1.5 text-[14px]">
+              <ul className="grid gap-1.5 text-sm">
                 {r.periods.map((p) => (
                   <li
                     key={p.period}
@@ -255,9 +255,9 @@ export function RevenuePage() {
             {r.products.length === 0 ? (
               <p className="text-soft">{t('admin:revenue.none')}</p>
             ) : (
-              <table className="w-full text-[14px]">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[13px] text-soft">
+                  <tr className="text-left text-sm text-soft">
                     <th className="py-1.5 font-medium">{t('admin:revenue.product')}</th>
                     <th className="py-1.5 text-right font-medium">{t('admin:revenue.quantity')}</th>
                     <th className="py-1.5 text-right font-medium">{t('admin:revenue.amount')}</th>

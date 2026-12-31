@@ -36,7 +36,7 @@ export function ProfilePage() {
   };
 
   const row =
-    'flex min-h-12 w-full items-center justify-between border-b border-line py-3 text-left text-[15.5px] last:border-b-0';
+    'flex min-h-12 w-full items-center justify-between border-b border-line py-3 text-left text-base last:border-b-0';
 
   return (
     <>
@@ -49,7 +49,7 @@ export function ProfilePage() {
 
       {me && <AvatarPicker name={me.user.name} avatar={me.user.avatar} />}
 
-      <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+      <h2 className="mx-1.5 mt-4 mb-2 text-sm font-semibold tracking-normal text-soft">
         {t('profile:appearance')}
       </h2>
       <div role="radiogroup" aria-label={t('profile:appearance')} className={segmentTrack}>
@@ -69,7 +69,7 @@ export function ProfilePage() {
 
       <label
         htmlFor="profile-language"
-        className="mx-1.5 mt-4 mb-2 block text-[13px] font-semibold tracking-normal text-soft"
+        className="mx-1.5 mt-4 mb-2 block text-sm font-semibold tracking-normal text-soft"
       >
         {t('profile:language')}
       </label>
@@ -85,20 +85,23 @@ export function ProfilePage() {
           </option>
         ))}
       </select>
-      <p className="mx-1.5 mt-2 text-[13px] text-soft">{t('profile:languageNote')}</p>
+      <p className="mx-1.5 mt-2 text-sm text-soft">{t('profile:languageNote')}</p>
 
       {places.length > 1 && (
         // From a laptop up the sidebar already lists these places.
         <div className="lg:hidden">
-          <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+          <h2 className="mx-1.5 mt-4 mb-2 text-sm font-semibold tracking-normal text-soft">
             {t('profile:workplace')}
           </h2>
-          <nav aria-label={t('profile:workplace')} className="rounded-[18px] bg-card px-3.5">
+          <nav
+            aria-label={t('profile:workplace')}
+            className="rounded-[16px] bg-card px-3.5 shadow-card"
+          >
             {places.map((w) => (
               <Link key={w} to={WORKSPACE_PATH[w]} className={`${row} text-ink no-underline`}>
                 <span className="grid">
                   {t(`profile:places.${w}.name`)}
-                  <span className="text-[13px] text-soft">{t(`profile:places.${w}.hint`)}</span>
+                  <span className="text-sm text-soft">{t(`profile:places.${w}.hint`)}</span>
                 </span>
                 <span aria-hidden className="text-soft">
                   ›
@@ -111,15 +114,18 @@ export function ProfilePage() {
 
       {me && me.elsewhere.length > 0 && (
         <>
-          <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+          <h2 className="mx-1.5 mt-4 mb-2 text-sm font-semibold tracking-normal text-soft">
             {t('profile:otherLocations')}
           </h2>
-          <nav aria-label={t('profile:otherLocations')} className="rounded-[18px] bg-card px-3.5">
+          <nav
+            aria-label={t('profile:otherLocations')}
+            className="rounded-[16px] bg-card px-3.5 shadow-card"
+          >
             {me.elsewhere.map((l) => (
               <button key={l.id} type="button" className={row} onClick={() => switchTo(l.slug)}>
                 <span className="grid">
                   {l.name}
-                  <span className="text-[13px] text-soft">{t('profile:switchHint')}</span>
+                  <span className="text-sm text-soft">{t('profile:switchHint')}</span>
                 </span>
                 <span aria-hidden className="text-soft">
                   ›
@@ -130,11 +136,11 @@ export function ProfilePage() {
         </>
       )}
 
-      <section className="mt-4 rounded-[18px] bg-card px-3.5">
+      <section className="mt-4 rounded-[16px] bg-card px-3.5 shadow-card">
         <button type="button" onClick={startTour} className={row}>
           <span className="grid">
             {t('tour:open')}
-            <span className="text-[13px] text-soft">{t('tour:openHint')}</span>
+            <span className="text-sm text-soft">{t('tour:openHint')}</span>
           </span>
           <span aria-hidden className="text-soft">
             ›
@@ -142,7 +148,7 @@ export function ProfilePage() {
         </button>
       </section>
 
-      <section className="mt-4 rounded-[18px] bg-card px-3.5">
+      <section className="mt-4 rounded-[16px] bg-card px-3.5 shadow-card">
         <button className={row} type="button" onClick={signOut}>
           {t('profile:switchUser')}
         </button>
@@ -175,12 +181,12 @@ function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
 
   return (
     <>
-      <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+      <h2 className="mx-1.5 mt-4 mb-2 text-sm font-semibold tracking-normal text-soft">
         {t('profile:avatar.title')}
       </h2>
-      <section className="grid gap-3 rounded-[18px] bg-card p-3.5">
+      <section className="grid gap-3 rounded-[16px] bg-card p-3.5 shadow-card">
         <div className="flex flex-wrap items-center gap-3">
-          <Avatar name={name} avatar={shown} className="size-16 rounded-[18px] text-[20px]" />
+          <Avatar name={name} avatar={shown} className="size-16 rounded-[16px] text-[22px]" />
           <label className={`${button} inline-flex cursor-pointer items-center`}>
             {t('profile:avatar.upload')}
             <input
@@ -207,11 +213,11 @@ function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
             </button>
           )}
         </div>
-        <p className="text-[13px] text-soft">
+        <p className="text-sm text-soft">
           {t('profile:avatar.hint', { size: AVATAR_SIZE, mb: MAX_UPLOAD_MB })}
         </p>
         {fileError && (
-          <p role="alert" className="text-[14px] font-medium text-red">
+          <p role="alert" className="text-sm font-medium text-red">
             {t(`profile:avatar.errors.${fileError}`, { mb: MAX_UPLOAD_MB })}
           </p>
         )}
@@ -229,7 +235,7 @@ function AvatarPicker({ name, avatar }: { name: string; avatar: string }) {
               aria-checked={shown === e}
               aria-label={e}
               onClick={() => pick(e)}
-              className={`press grid size-11 place-items-center rounded-[12px] border text-[22px] ${
+              className={`press grid size-11 place-items-center rounded-[10px] border text-[22px] ${
                 shown === e ? 'border-brand bg-brand-soft' : 'border-line hover:bg-mist'
               }`}
             >

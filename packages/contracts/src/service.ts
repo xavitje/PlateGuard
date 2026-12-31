@@ -227,6 +227,8 @@ export type MenuDish = ResolvedDish & {
   /** Null when the restaurant has not set one; the app then groups by course. */
   category: string | null;
   subcategory: string | null;
+  /** The price as set now, for on the tile; null when the restaurant has not set one. */
+  priceCents: number | null;
 };
 
 /** A drink on the till, with the allergens the owner set on it. */

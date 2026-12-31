@@ -34,14 +34,14 @@ export function AlertsPage() {
     <>
       <PageTitle>{t('alerts:title')}</PageTitle>
       <div className="mx-1.5 mb-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] font-semibold text-soft">
+        <p className="text-sm font-semibold text-soft">
           {isPending ? t('common:loading') : t('alerts:counts', { open: alerts.length, unread })}
         </p>
         <button
           type="button"
           disabled={unread === 0 || markRead.isPending}
           onClick={() => markRead.mutate(undefined)}
-          className="min-h-9 text-[14px] font-semibold text-brand-ink disabled:text-soft disabled:opacity-60"
+          className="min-h-11 text-sm font-semibold text-brand-ink disabled:text-soft disabled:opacity-60"
         >
           {t('alerts:markAll')}
         </button>
@@ -57,7 +57,7 @@ export function AlertsPage() {
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-9 shrink-0 rounded-[10px] px-3.5 text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 ${
+            className={`min-h-11 shrink-0 rounded-[10px] px-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 ${
               filter === f
                 ? 'bg-brand-soft text-brand-ink shadow-[inset_0_0_0_1px_var(--pg-brand-ink)]'
                 : 'bg-card text-ink shadow-[inset_0_0_0_1px_var(--pg-line)]'
@@ -92,7 +92,7 @@ export function AlertsPage() {
             }`}
           >
             <span
-              className={`row-span-2 mt-0.5 grid size-10 place-items-center rounded-[11px] ${KIND_STYLE[a.kind]}`}
+              className={`row-span-2 mt-0.5 grid size-10 place-items-center rounded-[10px] ${KIND_STYLE[a.kind]}`}
               aria-hidden="true"
             >
               <svg
@@ -123,7 +123,7 @@ export function AlertsPage() {
             <span className="row-span-2">
               <OutcomeBadge outcome={a.result.outcome} />
             </span>
-            <span className="text-[13px] text-soft">
+            <span className="text-sm text-soft">
               {a.rejected && (
                 <b className="block font-semibold text-red">
                   {t('alerts:rejected', { reason: a.rejected.reason })}
@@ -142,7 +142,7 @@ export function AlertsPage() {
           </Link>
         ))}
       </section>
-      <p className="mx-1.5 mt-3 text-[13px] text-soft">{t('alerts:fromOrders')}</p>
+      <p className="mx-1.5 mt-3 text-sm text-soft">{t('alerts:fromOrders')}</p>
     </>
   );
 }

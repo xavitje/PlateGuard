@@ -15,6 +15,14 @@
   --color-line: var(--pg-line);
   --color-line-strong: var(--pg-line-strong);
   --color-well: var(--pg-well);
+  --color-line-input: var(--pg-line-input);
+  --color-hover: var(--pg-hover);
+  --color-signal: var(--pg-signal);
+  --color-on-signal: var(--pg-on-signal);
+  --color-green: var(--pg-green);
+  --color-green-hover: var(--pg-green-hover);
+  --color-on-green: var(--pg-on-green);
+  --color-on-green-soft: var(--pg-on-green-soft);
   --color-red: var(--pg-red);
   --color-amber: var(--pg-amber);
   --radius-sm: var(--pg-radius-sm);
@@ -78,15 +86,15 @@ body {
   margin: 0;
   background: var(--pg-mist);
   color: var(--pg-ink);
-  font: 16px/1.55 var(--pg-font);
+  font: 500 16px/1.45 var(--pg-font);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 button {
@@ -97,16 +105,76 @@ button {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
 label:has(> input.sr-only:focus-visible) {
   outline: 3px solid var(--pg-brand-ink);
   outline-offset: 2px;
+}
+
+/* On a green surface the green focus ring would vanish. */
+.on-green :focus-visible {
+  outline-color: var(--pg-signal);
+}
+
+/* On a big screen everything grows along, instead of leaving more empty space. */
+.app {
+  --z: 1;
+  --app-h: calc(100dvh / var(--z));
+  zoom: var(--z);
+}
+@media (min-width: 1560px) and (min-height: 980px) {
+  .app {
+    --z: 1.15;
+  }
+}
+@media (min-width: 1760px) and (min-height: 1060px) {
+  .app {
+    --z: 1.3;
+  }
+}
+@media (min-width: 2300px) and (min-height: 1300px) {
+  .app {
+    --z: 1.6;
+  }
+}
+
+/* A guest is a plate: the seat number on it, with a saffron ring for an allergy. */
+.plate {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: #13201b;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1px #c4d8cc,
+    inset 0 0 0 7px #fff,
+    inset 0 0 0 8.5px #c4d8cc;
+}
+.plate[data-allergy='true'] {
+  outline: 3px solid var(--pg-signal);
+}
+
+/* A paper ticket with a torn bottom edge. */
+.torn {
+  padding-bottom: 40px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+}
+@media print {
+  .torn {
+    mask: none;
+  }
 }
 
 .press {
   transition: transform 120ms var(--pg-ease-out);
 }
 .press:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {

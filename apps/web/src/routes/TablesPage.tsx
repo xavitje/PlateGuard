@@ -1,53 +1,98 @@
 import type { TableSummary } from '@plateguard/contracts';
-import { useState, type CSSProperties } from 'react';
+import { assess, type Outcome } from '@plateguard/domain';
+import { useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFloors } from '../service/ServiceProvider';
+import { useFloors, useMenu, useTable } from '../service/ServiceProvider';
 import { drawnSize, PLAN_AREA } from '../admin/FloorPlanCanvas';
 import { useAdminSave, useCan } from '../admin/hooks';
-import { button, primary, SaveError } from '../admin/ui';
-import { PageTitle } from '../shell/TabsLayout';
+import { button, panel, primary, SaveError } from '../admin/ui';
+import { guestAllergyName } from '../allergens';
+import { OutcomeBadge } from '../components/OutcomeBadge';
+import { Plate } from '../components/Plate';
+import { segmentItem, segmentTrack } from '../components/segment';
+import { euro } from '../money';
+import { PageHeader } from '../shell/TabsLayout';
+import { seatSpots, tableScale } from './table-plan';
+
+const WIDE = '(min-width: 1024px)';
+/** Room for the panel beside the floor. */
+const useWide = () =>
+  useSyncExternalStore(
+    (changed) => {
+      const m = window.matchMedia?.(WIDE);
+      m?.addEventListener('change', changed);
+      return () => m?.removeEventListener('change', changed);
+    },
+    () => window.matchMedia?.(WIDE).matches ?? false,
+  );
 
 /**
  * Tables tab, per floor. A floor whose tables are all placed in admin shows as its drawing;
- * otherwise as a numbered grid.
+ * otherwise as a grid. On a laptop a tap shows the table in the panel beside it and a second tap
+ * opens it; on a phone the first tap opens it.
  */
 export function TablesPage() {
   const { t } = useTranslation();
   const { data: floors = [], isError, isPending } = useFloors();
   const [chosen, setFloor] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const floor = floors.find((f) => f.id === chosen) ?? floors[0];
   const can = useCan();
+  const wide = useWide();
+  const tables = floor?.tables ?? [];
+  const taken = tables.filter((tb) => tb.guests > 0).length;
+  const selected = wide
+    ? (tables.find((tb) => tb.id === picked) ?? tables.find((tb) => tb.guests > 0) ?? tables[0])
+    : undefined;
+  const drawn = tables.every((tb) => tb.position);
+  const scale = drawn ? tableScale(tables, 0.74) : 1;
+  const tile = (tb: TableSummary) => ({
+    table: tb,
+    selected: selected?.id === tb.id,
+    onPick: wide ? () => setPicked(tb.id) : undefined,
+  });
 
   return (
     <>
-      <PageTitle>{t('tables:title')}</PageTitle>
-      {floors.length > 1 && (
-        <div role="tablist" className="scroll-x mb-4 flex gap-6 border-b border-line">
-          {floors.map((f) => (
-            <button
-              key={f.id}
-              role="tab"
-              aria-selected={floor?.id === f.id}
-              onClick={() => setFloor(f.id)}
-              className={`-mb-px min-h-11 shrink-0 border-b-[3px] px-0.5 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 ${floor?.id === f.id ? 'border-brand-ink text-ink' : 'border-transparent text-soft hover:text-ink'}`}
-            >
-              {f.name}
-            </button>
-          ))}
-        </div>
-      )}
-      {isPending && <p className="mx-1.5 text-sm text-soft">{t('common:loading')}</p>}
+      <PageHeader
+        title={t('tables:title')}
+        actions={
+          <>
+            {floors.length > 1 && (
+              <div role="tablist" className={`${segmentTrack} mr-auto`}>
+                {floors.map((f) => (
+                  <button
+                    key={f.id}
+                    role="tab"
+                    aria-selected={floor?.id === f.id}
+                    onClick={() => setFloor(f.id)}
+                    className={segmentItem(floor?.id === f.id)}
+                  >
+                    {f.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {tables.length > 0 && (
+              <p className="text-soft tabular-nums">
+                {t('tables:occupied', { taken, free: tables.length - taken })}
+              </p>
+            )}
+          </>
+        }
+      />
+      {isPending && <p className="text-soft">{t('common:loading')}</p>}
       {isError && (
-        <p role="alert" className="mx-1.5 text-sm text-red">
+        <p role="alert" className="text-red">
           {t('common:loadError')}
         </p>
       )}
       {!isPending && !isError && floors.every((f) => f.tables.length === 0) ? (
         <NoTables />
       ) : floor?.tables.length === 0 ? (
-        <p className="mx-1.5 text-sm text-soft">
+        <p className="text-soft">
           {t('tables:empty.floor')}{' '}
           {can('floorplan.edit') && (
             <Link to="/admin/floor-plan" className="font-semibold text-brand-ink">
@@ -55,50 +100,138 @@ export function TablesPage() {
             </Link>
           )}
         </p>
-      ) : floor && floor.tables.every((tb) => tb.position) ? (
-        <div
-          role="group"
-          aria-label={floor.name}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-well bg-[radial-gradient(var(--pg-line)_1px,transparent_1px)] [background-size:20px_20px] shadow-card"
-        >
-          <div className={PLAN_AREA}>
-            {floor.tables.map((tb) => {
-              const size = drawnSize(tb);
-              return (
-                <TableTile
-                  key={tb.id}
-                  table={tb}
-                  rotation={tb.rotation}
-                  style={{
-                    left: `${tb.position!.x}%`,
-                    top: `${tb.position!.y}%`,
-                    width: `max(${size.w}%, 54px)`,
-                    aspectRatio: `${size.w} / ${size.h}`,
-                    transform: `translate(-50%, -50%) rotate(${tb.rotation}deg)`,
-                  }}
-                  className={`absolute place-content-center justify-items-center p-1 text-center ${
-                    tb.shape === 'ROUND' ? 'rounded-full' : 'rounded-[12px]'
-                  }`}
-                  compact
-                />
-              );
-            })}
-          </div>
-        </div>
       ) : (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {floor?.tables.map((tb) => (
-            <TableTile
-              key={tb.id}
-              table={tb}
-              className="relative min-h-[78px] content-start rounded-2xl p-2.5"
-            />
-          ))}
-        </div>
+        floor && (
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            {/* Never higher than the window: then the floor gets narrower instead. */}
+            <div className="mx-auto w-full lg:max-w-[calc((var(--app-h)-160px)*100/82)]">
+              {drawn ? (
+                <div
+                  role="group"
+                  aria-label={floor.name}
+                  className="relative aspect-[100/82] w-full rounded-[16px] bg-well"
+                >
+                  <div className={PLAN_AREA}>
+                    {tables.map((tb) => {
+                      const size = drawnSize(tb);
+                      return (
+                        <TableTile
+                          key={tb.id}
+                          {...tile(tb)}
+                          rotation={tb.rotation}
+                          style={{
+                            left: `${tb.position!.x}%`,
+                            top: `${tb.position!.y}%`,
+                            width: `max(${size.w * scale}%, 54px)`,
+                            aspectRatio: `${size.w} / ${size.h}`,
+                            transform: `translate(-50%, -50%) rotate(${tb.rotation}deg)`,
+                          }}
+                          className="absolute"
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-3 rounded-[16px] bg-well p-4 sm:grid-cols-4">
+                  {tables.map((tb) => (
+                    <TableTile key={tb.id} {...tile(tb)} className="relative aspect-square" />
+                  ))}
+                </div>
+              )}
+              <p className="mt-3 text-sm text-soft">{t('tables:legend')}</p>
+            </div>
+            {selected && <TablePanel key={selected.id} table={selected} />}
+          </div>
+        )
       )}
     </>
   );
 }
+
+/** The chosen table beside the floor: who sits there, what they ordered and what it costs. */
+function TablePanel({ table: tb }: { table: TableSummary }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'nl' ? 'nl' : 'en';
+  const table = useTable(tb.label).data;
+  const menu = useMenu().data;
+  const can = useCan();
+  const seats = (table?.bySeat ?? [])
+    .filter((s) => s.allergies.length > 0 || s.noAllergy || s.orders.length > 0)
+    .sort((a, b) => a.seat - b.seat);
+  const bill = table?.bill;
+  const to = `/tables/${tb.label}`;
+  return (
+    <section
+      aria-label={t('tables:table', { label: tb.label })}
+      className={`${panel} flex flex-col lg:h-[calc(var(--app-h)-130px)]`}
+    >
+      <div className="p-5">
+        <h2 className="text-[22px] font-bold">{t('tables:table', { label: tb.label })}</h2>
+        <p className="text-soft">
+          {tb.guests > 0
+            ? t('tables:guests', { count: tb.guests })
+            : t('tables:seatsFree', { count: tb.seats })}
+        </p>
+      </div>
+      <ul className="min-h-0 flex-1 overflow-y-auto">
+        {seats.map((s) => {
+          const ordered = s.orders.flatMap((o) => {
+            const dish = menu?.dishes.find((d) => d.id === o.dishId);
+            return dish ? [{ o, dish }] : [];
+          });
+          const outcome =
+            s.allergies.length > 0
+              ? worst(
+                  ordered
+                    .filter(({ o }) => o.status !== 'SERVED')
+                    .map(
+                      ({ o, dish }) =>
+                        assess({ dish, guest: s.allergies, choices: o.choices }).outcome,
+                    ),
+                )
+              : undefined;
+          return (
+            <li key={s.seat} className="flex items-center gap-3 border-t border-line px-5 py-3">
+              <Plate n={s.seat} allergy={s.allergies.length > 0} />
+              <span className="min-w-0 flex-1">
+                <span className="font-semibold">
+                  {s.allergies.length > 0
+                    ? s.allergies.map((a) => guestAllergyName(a, lang)).join(', ')
+                    : t(s.noAllergy ? 'tables:noAllergy' : 'tables:notAsked')}
+                </span>
+                <span className="block text-sm text-soft">
+                  {ordered.map(({ dish }) => dish.name).join(', ') || t('tables:nothingOrdered')}
+                </span>
+              </span>
+              {outcome && <OutcomeBadge outcome={outcome} />}
+            </li>
+          );
+        })}
+      </ul>
+      {bill && (
+        <p className="flex justify-between border-t border-line px-5 py-3 text-[22px] font-bold tabular-nums">
+          <span>{t('tables:bill.title')}</span>
+          <span>{euro(bill.totalCents)}</span>
+        </p>
+      )}
+      <div className="grid gap-3 border-t border-line p-5">
+        <Link to={to} className={primary}>
+          {t(tb.guests > 0 ? 'tables:takeOrder' : 'tables:openTable')}
+        </Link>
+        {bill && bill.totalCents > bill.paidCents && can('bill.pay') && (
+          <Link to={`${to}?pay=1`} className={button}>
+            {t('tables:pay.title')}
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const ORDER: Outcome[] = ['DO_NOT_SERVE', 'UNKNOWN', 'CAUTION', 'ADAPTABLE'];
+/** The outcome a waiter must see first; nothing when every plate is clear. */
+const worst = (all: Outcome[]) => ORDER.find((o) => all.includes(o));
 
 /** No tables anywhere yet: one tap puts a basic layout in place, or set it up by hand. */
 function NoTables() {
@@ -107,12 +240,9 @@ function NoTables() {
   const qc = useQueryClient();
   const starter = useAdminSave((c, l) => c.starterFloors(l));
   return (
-    <section
-      data-tour="tables-empty"
-      className="grid max-w-xl gap-3 rounded-[18px] bg-card p-5 shadow-card"
-    >
+    <section data-tour="tables-empty" className={`${panel} grid max-w-xl gap-3 p-5`}>
       <h2 className="text-lg font-semibold">{t('tables:empty.title')}</h2>
-      <p className="text-[15px] text-soft">
+      <p className="text-base text-soft">
         {can ? t('tables:empty.body') : t('tables:empty.askOwner')}
       </p>
       {can && (
@@ -129,10 +259,7 @@ function NoTables() {
           >
             {t('tables:empty.add')}
           </button>
-          <Link
-            to="/admin/floor-plan"
-            className={`${button} inline-flex items-center no-underline`}
-          >
+          <Link to="/admin/floor-plan" className={button}>
             {t('tables:empty.own')}
           </Link>
         </div>
@@ -146,74 +273,78 @@ function TableTile({
   table: tb,
   className,
   style,
-  compact,
+  selected,
+  onPick,
   rotation = 0,
 }: {
   table: TableSummary;
   className: string;
   style?: CSSProperties;
-  /** On the drawing there is room for the number and the badges only. */
-  compact?: boolean;
+  selected: boolean;
+  /** With a panel beside the floor: the first tap selects, a tap on the selected table opens it. */
+  onPick?: () => void;
   /** The table is turned on the drawing; its text stays upright. */
   rotation?: number;
 }) {
   const { t } = useTranslation();
-  const free = tb.guests === 0;
-  const pill = compact && tb.shape === 'ROUND' && tb.allergyGuests > 0;
+  const taken = tb.guests > 0;
+  const sub = taken ? t('tables:guests', { count: tb.guests }) : t('tables:free');
   return (
     <Link
       to={`/tables/${tb.label}`}
       data-tour={tb.allergyGuests > 0 ? 'table-allergy' : 'table'}
       style={style}
       aria-label={t('tables:table', { label: tb.label })}
-      className={`press grid gap-0.5 text-ink no-underline ${className} ${
-        free
-          ? 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line-strong)]'
-          : tb.allergyGuests > 0
-            ? 'bg-brand-soft shadow-[inset_0_0_0_2px_var(--pg-brand-ink),0_8px_20px_-10px_rgba(0,0,0,0.45)]'
-            : 'bg-card shadow-[inset_0_0_0_2px_var(--pg-line-strong),0_8px_20px_-10px_rgba(0,0,0,0.45)]'
-      }`}
+      aria-description={[
+        sub,
+        tb.allergyGuests > 0 && t('tables:allergyShort', { count: tb.allergyGuests }),
+        tb.openAlerts > 0 && t('tables:flag'),
+      ]
+        .filter(Boolean)
+        .join(', ')}
+      aria-current={selected || undefined}
+      onClick={(e) => {
+        if (!onPick || selected || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        onPick();
+      }}
+      className={`@container-[size] grid place-items-center text-center no-underline ${
+        tb.shape === 'ROUND' ? 'rounded-full' : 'rounded-[16px]'
+      } ${
+        taken
+          ? 'bg-green text-on-green'
+          : 'bg-[light-dark(#fbf8f1,#1b2b23)] text-soft shadow-[inset_0_0_0_1.5px_var(--pg-line-strong)]'
+      } ${selected ? 'outline-4 outline-offset-4 outline-signal' : ''} ${className}`}
     >
-      <span
-        className="grid justify-items-center gap-0.5"
-        style={rotation ? { transform: `rotate(${-rotation}deg)` } : undefined}
-      >
-        <b
-          className={`font-semibold tracking-[-0.02em] ${compact ? 'text-lg leading-none' : 'text-xl'} ${free ? 'text-soft' : ''}`}
-        >
+      {/* The floor knows how many guests have an allergy, not at which seat: those come first. */}
+      {seatSpots(tb.seats, tb.shape).map(([x, y], i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          style={{ left: `${x}%`, top: `${y}%` }}
+          className={`absolute size-[19cqmin] -translate-1/2 rounded-full ${
+            i < tb.guests
+              ? `bg-white ${i < tb.allergyGuests ? 'outline-[max(3px,3cqmin)] outline-offset-[max(1.5px,1.5cqmin)] outline-signal' : ''}`
+              : taken
+                ? 'shadow-[inset_0_0_0_1.5px_#5f8c78]'
+                : 'shadow-[inset_0_0_0_1.5px_var(--pg-line-strong)]'
+          }`}
+        />
+      ))}
+      <span style={rotation ? { transform: `rotate(${-rotation}deg)` } : undefined}>
+        <b className="block text-[max(17px,18cqmin)] leading-[1.05] font-bold tracking-[-0.02em]">
           {tb.label}
         </b>
-        {!compact && (
-          <span className="text-xs text-soft">
-            {free ? t('tables:free') : t('tables:guests', { count: tb.guests })}
-          </span>
-        )}
-        {tb.allergyGuests > 0 && !pill && (
-          <span
-            className={`font-medium text-brand-ink ${compact ? 'text-[10.5px] leading-tight' : 'text-xs'}`}
-          >
-            {compact
-              ? t('tables:allergyShort', { count: tb.allergyGuests })
-              : t('tables:seat.allergyCount', { count: tb.allergyGuests })}
-          </span>
-        )}
+        <small className="hidden text-[clamp(12px,10cqmin,18px)] leading-tight font-semibold @min-[90px]:block">
+          {sub}
+        </small>
       </span>
-      {pill && (
-        // A small round table has no room inside: the count sits on its bottom edge.
-        <span
-          className="absolute top-full left-1/2 rounded-full bg-brand-ink px-1.5 py-px text-[10.5px] leading-tight font-semibold whitespace-nowrap text-card"
-          style={{ transform: `translate(-50%, -60%) rotate(${-rotation}deg)` }}
-        >
-          {t('tables:allergyShort', { count: tb.allergyGuests })}
-        </span>
-      )}
       {tb.openAlerts > 0 && (
         <span
-          className={`absolute grid h-5 min-w-5 place-items-center rounded-full bg-red px-1.5 text-[11.5px] font-bold text-white ${
-            compact ? '-top-1.5 -right-1.5' : 'top-2.5 right-2.5'
-          }`}
+          className="absolute -top-2.5 -right-2 rounded-[6px] bg-[#c62a2f] px-2 py-1 text-[13px] leading-tight font-bold whitespace-nowrap text-white"
+          style={rotation ? { transform: `rotate(${-rotation}deg)` } : undefined}
         >
-          {tb.openAlerts}
+          {t('tables:flag')}
         </span>
       )}
     </Link>

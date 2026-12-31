@@ -46,7 +46,7 @@ export function VisitsPage() {
         title={t('admin:visits.title')}
         description={t('admin:visits.intro')}
         actions={
-          <label className="grid gap-1 text-[13px] font-medium text-soft">
+          <label className="grid gap-1 text-sm font-medium text-soft">
             {t('admin:visits.date')}
             <input
               type="date"
@@ -67,7 +67,7 @@ export function VisitsPage() {
             id: v.id,
             name: t('admin:visits.table', { table: v.table }),
             meta: (
-              <span className="grid shrink-0 justify-items-end text-[12.5px] font-normal text-soft">
+              <span className="grid shrink-0 justify-items-end text-sm font-normal text-soft">
                 {v.incidents > 0 && (
                   <span className="font-semibold text-red">
                     {t('admin:visits.incidents', { count: v.incidents })}
@@ -126,7 +126,7 @@ function Visit({ id }: { id: string }) {
     <div className="grid gap-5">
       <header>
         <h2 className="text-xl font-semibold">{t('admin:visits.table', { table: v.table })}</h2>
-        <p className="text-[13.5px] text-soft tabular-nums">
+        <p className="text-sm text-soft tabular-nums">
           {new Date(v.openedAt).toLocaleDateString(lang, {
             dateStyle: 'medium',
             timeZone: TIME_ZONE,
@@ -135,14 +135,14 @@ function Visit({ id }: { id: string }) {
         </p>
       </header>
       {v.anonymized && (
-        <p className="rounded-[12px] bg-mist px-3.5 py-2.5 text-[14px]">
+        <p className="rounded-[10px] bg-mist px-3.5 py-2.5 text-sm">
           {t('admin:visits.anonymized')}
         </p>
       )}
       {v.incidentList.length > 0 && (
         <Section title={t('admin:visits.incidentsTitle')}>
           {v.incidentList.map((i) => (
-            <Link key={i.id} to={`/admin/incidents?id=${i.id}`} className="text-[14.5px]">
+            <Link key={i.id} to={`/admin/incidents?id=${i.id}`} className="text-base">
               {time(i.reportedAt, lang)} ·{' '}
               {i.seat
                 ? t('admin:visits.seat', { seat: i.seat })
@@ -180,7 +180,7 @@ function Seat({
       {s.allergies.length > 0 ? (
         <Allergies list={s.allergies} />
       ) : (
-        <p className="text-[14.5px] text-soft">
+        <p className="text-base text-soft">
           {s.noAllergy
             ? t('admin:visits.noAllergy')
             : anonymized
@@ -193,7 +193,7 @@ function Seat({
       ))}
       {timeline.length > 0 && (
         <>
-          <h4 className="mt-1 text-[13px] font-semibold text-soft">{t('admin:visits.timeline')}</h4>
+          <h4 className="mt-1 text-sm font-semibold text-soft">{t('admin:visits.timeline')}</h4>
           <ol className="grid gap-1.5">
             {timeline.map(({ e, dish }, i) => (
               <Step key={i} event={e} dish={dish} locale={i18n.language} />
@@ -218,10 +218,10 @@ function Plate({
   const lang = i18n.language === 'nl' ? 'nl' : 'en';
   const blocked = p.outcome === 'DO_NOT_SERVE';
   return (
-    <div className="grid gap-1.5 rounded-[12px] border border-line p-3">
+    <div className="grid gap-1.5 rounded-[10px] border border-line p-3">
       <p className="font-semibold">
         {p.dishName}{' '}
-        <span className="text-[13px] font-normal text-soft">
+        <span className="text-sm font-normal text-soft">
           · {t('admin:visits.course', { course: p.course })} · {time(p.orderedAt, i18n.language)}
         </span>
       </p>
@@ -263,7 +263,7 @@ function Plate({
       {p.override && (
         <Row label={t('admin:visits.field.override')}>
           {p.override.reason || <span className="text-soft">{t('admin:visits.removed')}</span>}
-          <span className="block text-[13px] text-soft">
+          <span className="block text-sm text-soft">
             {t('admin:visits.overrideText', {
               by: p.override.by,
               time: time(p.override.at, i18n.language),
@@ -284,7 +284,7 @@ function Allergies({ list }: { list: { label: string; severity: string }[] }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {list.map((a) => (
-        <li key={a.label} className="rounded-full bg-mist px-2.5 py-1 text-[13.5px]">
+        <li key={a.label} className="rounded-[6px] bg-mist px-2.5 py-1 text-sm">
           {guestAllergenName(a.label, lang)} ·{' '}
           {t(`common:severity.${a.severity}`, { defaultValue: a.severity })}
         </li>
@@ -304,7 +304,7 @@ function Step({
 }) {
   const { t } = useTranslation();
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-[14px]">
+    <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-sm">
       <span className="text-soft tabular-nums">{time(e.at, locale)}</span>
       <span className="grid gap-1">
         <span>

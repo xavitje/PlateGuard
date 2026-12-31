@@ -32,7 +32,7 @@ export function PlatformMonitoring() {
       <h2 className="mb-1 text-[22px] font-bold tracking-[-0.02em]">
         {t('platform:monitoring.title')}
       </h2>
-      <p className="mb-3 text-[13.5px] text-soft">{t('platform:monitoring.privacy')}</p>
+      <p className="mb-3 text-sm text-soft">{t('platform:monitoring.privacy')}</p>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile
           label={t('platform:monitoring.visits')}
@@ -77,14 +77,12 @@ export function PlatformMonitoring() {
         />
       </div>
 
-      <div className="mb-4 rounded-[14px] bg-card p-4 shadow-card">
-        <h3 className="mb-2 text-[13.5px] font-medium text-soft">
-          {t('platform:monitoring.perArea')}
-        </h3>
+      <div className="mb-4 rounded-[10px] bg-card p-4 shadow-card">
+        <h3 className="mb-2 text-sm font-medium text-soft">{t('platform:monitoring.perArea')}</h3>
         {m.areas.length === 0 ? (
-          <p className="text-[14px] text-soft">{t('platform:monitoring.noUse')}</p>
+          <p className="text-sm text-soft">{t('platform:monitoring.noUse')}</p>
         ) : (
-          <ul className="grid gap-1.5 text-[14px]">
+          <ul className="grid gap-1.5 text-sm">
             {m.areas.map((a) => (
               <li key={a.area} className="grid grid-cols-[9rem_1fr_3.5rem] items-center gap-3">
                 <span className="truncate">{area(a.area)}</span>
@@ -101,13 +99,13 @@ export function PlatformMonitoring() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-[14px] bg-card shadow-card">
-        <table className="w-full min-w-[720px] text-[14px]">
-          <caption className="px-4 pt-3 text-left text-[13.5px] font-medium text-soft">
+      <div className="overflow-x-auto rounded-[10px] bg-card shadow-card">
+        <table className="w-full min-w-[720px] text-sm">
+          <caption className="px-4 pt-3 text-left text-sm font-medium text-soft">
             {t('platform:monitoring.errors')}
           </caption>
           <thead>
-            <tr className="border-b border-line text-left text-[12.5px] text-soft">
+            <tr className="border-b border-line text-left text-sm text-soft">
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('platform:monitoring.source')}
               </th>
@@ -144,7 +142,7 @@ export function PlatformMonitoring() {
                   {e.source === 'client' ? (
                     <td className="px-4 py-2">{area(e.area)}</td>
                   ) : (
-                    <td className="px-4 py-2 font-mono text-[12.5px]">
+                    <td className="px-4 py-2 font-mono text-sm">
                       {/* Line breaks after a slash, never inside a word of the route. */}
                       {e.area.split('/').map((part, i) => (
                         <Fragment key={i}>
@@ -162,7 +160,7 @@ export function PlatformMonitoring() {
                     {e.detail ? (
                       <details>
                         <summary className="cursor-pointer break-all">{e.message}</summary>
-                        <pre className="mt-1 overflow-x-auto text-[12px] whitespace-pre text-soft">
+                        <pre className="mt-1 overflow-x-auto text-sm whitespace-pre text-soft">
                           {e.detail}
                         </pre>
                       </details>
@@ -199,8 +197,8 @@ function Bars({
   const { t } = useTranslation();
   const max = Math.max(1, ...days.map(value));
   return (
-    <figure className="rounded-[14px] bg-card p-4 shadow-card">
-      <figcaption className="mb-1 flex justify-between text-[13.5px] font-medium text-soft">
+    <figure className="rounded-[10px] bg-card p-4 shadow-card">
+      <figcaption className="mb-1 flex justify-between text-sm font-medium text-soft">
         <span>{title}</span>
         <span className="tabular-nums">{t('platform:monitoring.max', { max })}</span>
       </figcaption>

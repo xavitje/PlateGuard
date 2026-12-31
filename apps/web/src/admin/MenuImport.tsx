@@ -184,7 +184,7 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
             onChange={(e) => setFiles([...(e.target.files ?? [])])}
           />
         </label>
-        <span className="min-w-0 truncate text-[13.5px] text-soft">
+        <span className="min-w-0 truncate text-sm text-soft">
           {files.length === 0 ? t('admin:import.noFiles') : files.map((f) => f.name).join(', ')}
         </span>
         <button
@@ -196,12 +196,12 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
         </button>
       </div>
       {read.error?.message === 'TOO_LARGE' ? (
-        <p className="text-[13.5px] text-red">{t('admin:import.tooLarge')}</p>
+        <p className="text-sm text-red">{t('admin:import.tooLarge')}</p>
       ) : (
         <SaveError error={read.error} />
       )}
       {save.isSuccess && !dishes && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-green/10 p-3 text-[13.5px]">
+        <div className="flex flex-wrap items-center gap-3 rounded-[10px] bg-green/10 p-3 text-sm">
           <p>
             {t('admin:import.done', { count: save.data.added })}
             {save.data.reused > 0 && ` ${t('admin:import.reused', { count: save.data.reused })}`}
@@ -213,13 +213,13 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
       )}
       {dishes && (
         <>
-          <p className="rounded-lg border border-amber/40 bg-amber/10 p-3 text-[13.5px]">
+          <p className="rounded-[10px] border border-amber/40 bg-amber/10 p-3 text-sm">
             {t('admin:import.check')}
           </p>
           {dishes.length === 0 && <p className="text-soft">{t('admin:import.none')}</p>}
           <ul className="grid gap-3">
             {dishes.map((d, i) => (
-              <li key={i} className="rounded-lg border border-line p-3">
+              <li key={i} className="rounded-[10px] border border-line p-3">
                 <label className="flex items-baseline gap-2 font-semibold">
                   <input
                     type="checkbox"
@@ -231,14 +231,14 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
                     }}
                   />
                   {localName(d, i18n.language)}
-                  <span className="text-[13px] font-normal text-soft">
+                  <span className="text-sm font-normal text-soft">
                     {[d.category, d.priceCents !== null && euro(d.priceCents)]
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
                 </label>
-                {d.description && <p className="mt-1 text-[13px] text-soft">{d.description}</p>}
-                <ul className="mt-2 grid gap-1 text-[13.5px]">
+                {d.description && <p className="mt-1 text-sm text-soft">{d.description}</p>}
+                <ul className="mt-2 grid gap-1 text-sm">
                   {d.components.map((c, j) => (
                     <li key={j}>
                       <span className="font-medium">{localName(c, i18n.language)}:</span>{' '}
@@ -263,7 +263,7 @@ export function MenuImport({ onReview }: { onReview: () => void }) {
             ))}
           </ul>
           {cards.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-[14px]">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <label className="flex flex-wrap items-center gap-2">
                 {t('admin:import.card')}
                 <select

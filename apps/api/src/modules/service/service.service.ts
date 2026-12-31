@@ -81,6 +81,7 @@ export class ServiceService {
         course: placement.get(d.id)?.course ?? 0,
         category: placement.get(d.id)?.category ?? null,
         subcategory: placement.get(d.id)?.subcategory ?? null,
+        priceCents: placement.get(d.id)?.priceCents ?? null,
       })),
       cards: cards.map((c) => ({ ...c, dishIds: c.dishIds.filter((id) => !drinkIds.has(id)) })),
       ingredients,

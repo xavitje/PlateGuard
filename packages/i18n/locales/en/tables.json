@@ -5,8 +5,7 @@
   "guests": "{count, plural, one {# guest} other {# guests}}",
   "table": "Table {label}",
   "seat": {
-    "label": "Seat {seat}",
-    "allergyCount": "{count, plural, =0 {No allergy} one {# allergy} other {# allergies}}"
+    "label": "Seat {seat}"
   },
   "askAllergies": "Ask: any allergies or dietary needs?",
   "noAllergy": "No allergy",
@@ -110,7 +109,9 @@
     "total": "Total",
     "vat": "incl. {rate}% VAT",
     "remove": "Take one {name} off the bill",
-    "mistake": "Rung up by mistake"
+    "mistake": "Rung up by mistake",
+    "live": "What you tap goes straight to the kitchen or the bar.",
+    "empty": "Nothing on the bill yet."
   },
   "drinks": {
     "add": "Add {name} for {price}",
@@ -130,7 +131,18 @@
     "tooMuch": "More than the {due} still to pay",
     "cash": "Cash {amount}",
     "card": "Card {amount}",
-    "cardHint": "Type the amount on the card terminal first, then tap Card once it is approved."
+    "cardHint": "Type the amount on the card terminal first, then tap Card once it is approved.",
+    "back": "Back to table {label}",
+    "who": "Who pays?",
+    "all": "All together",
+    "rest": "The rest",
+    "now": "To pay now",
+    "noTip": "No tip",
+    "tipTo": "Up to {amount}",
+    "exact": "Exact",
+    "short": "Still needed",
+    "keypad": "Digits",
+    "erase": "Erase the last digit"
   },
   "receipt": {
     "title": "Receipt",
@@ -159,7 +171,10 @@
     "drawer": "Open drawer",
     "drawer_open": "The drawer is opening. This is in the till journal.",
     "drawer_none": "No receipt printer with a drawer connected. Add one under Admin > Integrations.",
-    "drawer_error": "The drawer did not open. Check the connection."
+    "drawer_error": "The drawer did not open. Check the connection.",
+    "nothingWaiting": "Nothing is waiting.",
+    "empty": "Tap a drink to start.",
+    "notStored": "Nothing is stored until it is paid."
   },
   "close": {
     "title": "Day close",
@@ -186,7 +201,8 @@
       "vat": "VAT {rate}%",
       "net": "Excl. VAT {rate}%"
     },
-    "waiting": "This device still holds {count, plural, one {# sale} other {# sales}} made without internet. Close the day once {count, plural, one {it is} other {they are}} sent."
+    "waiting": "This device still holds {count, plural, one {# sale} other {# sales}} made without internet. Close the day once {count, plural, one {it is} other {they are}} sent.",
+    "back": "Back to the bar"
   },
   "auditfile": {
     "title": "Auditfile for the tax office",
@@ -195,5 +211,16 @@
     "to": "Up to and including",
     "vatNumber": "VAT number",
     "download": "Download auditfile"
-  }
+  },
+  "occupied": "{taken} taken, {free} free",
+  "legend": "A plate is a guest. A yellow ring is a guest with an allergy.",
+  "flag": "Look out",
+  "seatsFree": "{count, plural, one {Free, # seat} other {Free, # seats}}",
+  "openTable": "Open table",
+  "takeOrder": "Take order",
+  "notAsked": "Not asked yet",
+  "allergyAdd": "Add allergy",
+  "allergyChange": "Change allergy",
+  "allergyDone": "Done, back to the menu",
+  "allergyFor": "What can seat {seat} not have?"
 }

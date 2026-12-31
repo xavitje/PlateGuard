@@ -12,8 +12,11 @@ import { allergyInfo } from '../allergy-info';
 import { AllergyGuide, AllergyInfoDialog, useLongPress } from '../components/AllergyInfo';
 import { AssessmentDetails } from '../components/AssessmentDetails';
 import { DishPicker } from '../components/DishPicker';
-import { ChevronLeft, Plus } from '../components/icons';
-import type { BillResponse } from '@plateguard/contracts';
+import { Plus } from '../components/icons';
+import { Plate } from '../components/Plate';
+import { segmentItem } from '../components/segment';
+import { button, fillScreen, input, panel, primary, primarySoft } from '../admin/ui';
+import type { BillResponse, SeatResponse } from '@plateguard/contracts';
 import { BillSummary } from '../components/BillSummary';
 import { PayPanel } from '../components/PayPanel';
 import { Receipt } from '../components/Receipt';
@@ -24,6 +27,7 @@ import { SeveritySegment } from '../components/SeveritySegment';
 import {
   allergyChoices,
   guestAllergenName,
+  guestAllergyName,
   quickChoices,
   shortName,
   type AllergyChoice,
@@ -57,7 +61,7 @@ function QuickButton({
       onClick={() => {
         if (!consumeLong()) onAdd();
       }}
-      className="press min-h-9 rounded-full bg-mist px-3 shadow-[inset_0_0_0_1px_var(--pg-line-strong)] text-[13px] font-medium select-none [-webkit-touch-callout:none]"
+      className={`${segmentItem(false)} [-webkit-touch-callout:none]`}
     >
       + {label}
     </button>
@@ -84,7 +88,8 @@ export function TableDetailPage() {
   const [receipt, setReceipt] = useState<BillResponse | null>(null);
   const table = tableQuery.data;
   const seats = table?.seats ?? 4;
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const paying = params.has('pay');
   const [seatChoice, setSeat] = useState(() => {
     const s = Number(params.get('seat'));
     return Number.isInteger(s) && s >= 1 ? s : 1;
@@ -97,19 +102,28 @@ export function TableDetailPage() {
   const drinks = menu.data?.drinks ?? [];
   const ingredients = menu.data?.ingredients;
   const [customText, setCustomText] = useState('');
+  // Open by itself until the guest at this seat has answered; the button decides after that.
+  const [choosing, setChoosing] = useState<boolean | null>(null);
+  const answered = current.length > 0 || seatState.noAllergy;
+  const pickAllergies = choosing ?? !answered;
+  const allergyText = (s: Pick<SeatResponse, 'allergies' | 'noAllergy'>) =>
+    s.allergies.length > 0
+      ? s.allergies
+          .map(
+            (a) =>
+              `${guestAllergyName(a, lang)} (${t(`common:severity.${a.severity ?? 'SEVERE'}`).toLowerCase()})`,
+          )
+          .join(', ')
+      : t(s.noAllergy ? 'tables:noAllergy' : 'tables:notAsked');
   const lang = i18n.language === 'nl' ? 'nl' : 'en';
 
-  const nameOf = (a: GuestAllergy) =>
-    a.custom !== undefined
-      ? a.custom
-      : a.ingredient !== undefined
-        ? a.ingredient.name
-        : guestAllergenName(a.allergen, lang);
+  const nameOf = (a: GuestAllergy) => guestAllergyName(a, lang);
 
   const update = (next: GuestAllergy[]) =>
     write.mutate({ kind: 'seat', seat, body: { allergies: next, noAllergy: false } });
   const add = (a: GuestAllergy) => {
     if (current.some((c) => keyOf(c) === keyOf(a))) return;
+    setChoosing(true);
     update([...current, a]);
   };
   const setSeverity = (key: string, severity: Severity) =>
@@ -175,25 +189,43 @@ export function TableDetailPage() {
     })),
   );
 
+  const guests = (table?.bySeat ?? []).filter(
+    (s) => s.allergies.length > 0 || s.noAllergy || s.orders.length > 0,
+  ).length;
+  const bill = table?.bill;
+  const canPay = !!bill && bill.totalCents > bill.paidCents && can('bill.pay');
+
   return (
-    <>
-      <Link
-        to="/tables"
-        className="inline-flex min-h-10 items-center gap-0.5 px-1 font-medium text-brand-ink no-underline"
-      >
-        <ChevronLeft width={20} height={20} />
-        {t('tables:title')}
-      </Link>
-      <h1 className="mx-1 mt-1 mb-3 text-[28px] font-semibold tracking-[-0.03em] lg:text-[30px]">
-        {t('tables:table', { label })}
-      </h1>
+    <div className={fillScreen}>
+      <header className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+        {paying && canPay ? (
+          <>
+            <button type="button" className={button} onClick={() => setParams({})}>
+              {t('tables:pay.back', { label })}
+            </button>
+            <h1 className="text-[32px] leading-[1.1] font-bold tracking-[-0.03em]">
+              {t('tables:pay.title')}
+            </h1>
+          </>
+        ) : (
+          <>
+            <Link to="/tables" className={button}>
+              {t('tables:title')}
+            </Link>
+            <h1 className="text-[32px] leading-[1.1] font-bold tracking-[-0.03em]">
+              {t('tables:table', { label })}
+            </h1>
+            {guests > 0 && <p className="text-soft">{t('tables:guests', { count: guests })}</p>}
+          </>
+        )}
+      </header>
       {(tableQuery.isError || menu.isError) && (
-        <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
+        <p role="alert" className="mb-3 text-red">
           {t('common:loadError')}
         </p>
       )}
       {write.isError && (
-        <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
+        <p role="alert" className="mb-3 text-red">
           {t('common:saveError')}
         </p>
       )}
@@ -205,307 +237,374 @@ export function TableDetailPage() {
         />
       )}
       {!receipt && (!table || !menu.data) && !tableQuery.isError && !menu.isError && (
-        <p className="mx-1.5 text-sm text-soft">{t('common:loading')}</p>
+        <p className="text-soft">{t('common:loading')}</p>
       )}
-      {!receipt && table && menu.data && (
-        <>
-          <div role="tablist" className="scroll-x mb-4 flex gap-1 rounded-[13px] bg-line/60 p-1">
-            {Array.from({ length: seats }, (_, i) => i + 1).map((s) => (
-              <button
-                key={s}
-                role="tab"
-                aria-selected={seat === s}
-                onClick={() => setSeat(s)}
-                className={`grid min-h-12 min-w-11 flex-1 shrink-0 rounded-[11px] py-1 text-xs transition-colors duration-150 ${seat === s ? 'bg-raised shadow-sm' : 'text-soft'}`}
-              >
-                <b
-                  className={`text-base font-semibold ${seat === s ? 'text-brand-ink' : 'text-ink'}`}
-                >
-                  {s}
-                </b>
-                {(seatOf(s)?.allergies.length ?? 0) > 0 && (
-                  <i className={`mx-auto mt-0.5 block size-1.5 rounded-full bg-brand`} />
-                )}
-              </button>
-            ))}
-          </div>
-
-          <section data-tour="allergies" className="mb-3 rounded-[18px] bg-card px-3.5 py-1">
-            {current.length === 0 && (
-              <div className="flex items-center justify-between gap-3 py-3">
-                <p className="text-sm text-soft">{t('tables:askAllergies')}</p>
-                <button
-                  type="button"
-                  aria-pressed={seatState.noAllergy}
-                  onClick={() =>
-                    write.mutate({
-                      kind: 'seat',
-                      seat,
-                      body: { allergies: current, noAllergy: !seatState.noAllergy },
-                    })
-                  }
-                  className={`press min-h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold ${seatState.noAllergy ? 'bg-brand-soft text-brand-ink' : 'bg-mist shadow-[inset_0_0_0_1px_var(--pg-line-strong)]'}`}
-                >
-                  {t('tables:noAllergy')}
-                </button>
-              </div>
-            )}
-            {current.map((a) => {
-              const key = keyOf(a);
+      {!receipt && bill && paying && canPay && (
+        <div className="grid gap-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-rows-[minmax(0,1fr)]">
+          <BillSummary bill={bill} paper />
+          <PayPanel
+            bill={bill}
+            onPay={(body) => pay.mutateAsync(body).then((r) => r.bill)}
+            onPaid={(paid) => {
+              setReceipt(paid);
+              setParams({}, { replace: true });
+            }}
+          />
+        </div>
+      )}
+      {!receipt && table && menu.data && !(paying && canPay) && (
+        <div className="grid gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[230px_minmax(0,1fr)_300px] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)_340px]">
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            className="grid grid-cols-4 gap-1.5 p-0.5 lg:auto-rows-[minmax(84px,1fr)] lg:grid-cols-1 lg:gap-2 lg:overflow-y-auto"
+          >
+            {Array.from({ length: seats }, (_, i) => i + 1).map((s) => {
+              const state = seatOf(s);
               return (
-                <div key={key} className="grid gap-2 border-b border-line py-3 last:border-b-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <b className="font-semibold">{nameOf(a)}</b>
-                    {(() => {
-                      const k = infoKeyOf(a);
-                      return k && allergyInfo(k, lang) ? (
-                        <button
-                          type="button"
-                          onClick={() => setInfoKey(k)}
-                          aria-label={t('tables:info.open', { name: nameOf(a) })}
-                          className="relative mr-auto grid size-6 place-items-center rounded-full border border-line text-[12px] font-semibold text-soft after:absolute after:-inset-2 after:content-['']"
-                        >
-                          i
-                        </button>
-                      ) : null;
-                    })()}
-                    <button
-                      type="button"
-                      onClick={() => remove(key)}
-                      aria-label={`${nameOf(a)} ×`}
-                      className="relative grid size-7 place-items-center rounded-full bg-mist text-soft after:absolute after:-inset-2 after:content-['']"
-                    >
-                      ×
-                    </button>
-                  </div>
-                  <SeveritySegment
-                    value={a.severity ?? 'SEVERE'}
-                    onChange={(s) => setSeverity(key, s)}
-                    label={nameOf(a)}
-                  />
-                  {a.custom !== undefined && (
-                    <span className="text-[12.5px] text-soft">{t('tables:customHint')}</span>
-                  )}
-                  {a.ingredient !== undefined && (
-                    <span className="text-[12.5px] text-soft">
-                      {a.severity === 'SEVERE'
-                        ? t('tables:ingredientHintSevere')
-                        : t('tables:ingredientHint')}
+                <button
+                  key={s}
+                  role="tab"
+                  aria-selected={seat === s}
+                  onClick={() => {
+                    setSeat(s);
+                    setChoosing(null);
+                  }}
+                  className={`press flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 py-2.5 text-center text-sm lg:max-h-[180px] lg:flex-row lg:justify-start lg:gap-3.5 lg:px-3.5 lg:text-left lg:text-base ${
+                    seat === s
+                      ? 'bg-brand-soft shadow-[inset_0_0_0_1.5px_var(--pg-brand-ink)]'
+                      : 'bg-card shadow-[inset_0_0_0_1px_var(--pg-line)] hover:bg-hover'
+                  }`}
+                >
+                  <Plate n={s} allergy={!!state && state.allergies.length > 0} />
+                  <span className="min-w-0">
+                    <span className="font-semibold">{t('tables:seat.label', { seat: s })}</span>
+                    <span className="hidden text-sm text-soft lg:line-clamp-2">
+                      {allergyText(state ?? { allergies: [], noAllergy: false })}
                     </span>
-                  )}
-                </div>
+                    {state && state.orders.length > 0 && (
+                      <span className="mt-1 hidden text-sm lg:line-clamp-2">
+                        {state.orders
+                          .map((o) => dishes.find((d) => d.id === o.dishId)?.name)
+                          .filter(Boolean)
+                          .join(', ')}
+                      </span>
+                    )}
+                  </span>
+                </button>
               );
             })}
-            <div data-tour="quick-allergies" className="flex flex-wrap gap-1.5 pt-2.5 pb-3">
-              {quick.map((c) => (
-                <QuickButton
-                  key={c.key}
-                  label={shortName(c.name)}
-                  onAdd={() => add(c.allergy)}
-                  onInfo={allergyInfo(c.key, lang) ? () => setInfoKey(c.key) : undefined}
-                />
-              ))}
-            </div>
-            <div className="-mt-1 flex flex-wrap items-center gap-x-2 pb-3 text-[12.5px] text-soft">
-              <button
-                type="button"
-                onClick={() => setGuideOpen(true)}
-                className="min-h-8 font-semibold text-brand-ink underline underline-offset-2"
-              >
-                {t('tables:info.guide')}
-              </button>
-              <span aria-hidden="true">{t('tables:info.longPress')}</span>
-            </div>
-            {shownInfo && (
-              <AllergyInfoDialog
-                name={infoChoice?.name ?? guestAllergenName(infoKey ?? '', lang)}
-                info={shownInfo}
-                onAdd={
-                  infoChoice && !chosen(infoChoice)
-                    ? () => {
-                        add(infoChoice.allergy);
-                        setInfoKey(null);
-                      }
-                    : undefined
-                }
-                onClose={() => setInfoKey(null)}
-              />
-            )}
-            {guideOpen && <AllergyGuide items={guideItems} onClose={() => setGuideOpen(false)} />}
-            <div className="pb-3">
-              <label className="sr-only" htmlFor="more-allergies">
-                {t('tables:moreAllergies')}
-              </label>
-              {/* Picking adds it at once; the select always shows its prompt again. */}
-              <select
-                id="more-allergies"
-                value=""
-                onChange={(e) => pickChoice(e.target.value)}
-                className="min-h-11 w-full rounded-full border border-line-strong bg-bg px-3.5 text-base text-soft"
-              >
-                <option value="">{t('tables:moreAllergies')}</option>
-                {(['recipes', 'own', 'byHand'] as OptionGroup[]).map((group) => {
-                  const inGroup = choices
-                    .filter((c) => c.group === group)
-                    .sort((a, b) => a.name.localeCompare(b.name, lang));
-                  return inGroup.length === 0 ? null : (
-                    <optgroup key={group} label={t(`tables:optionGroup.${group}`)}>
-                      {inGroup.map((c) => (
-                        <option key={c.key} value={c.key}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
-              </select>
-            </div>
-            <form onSubmit={submitOther} className="pb-3">
-              <label
-                className="mb-1.5 block px-1 text-[12.5px] font-medium text-soft"
-                htmlFor="custom-allergy"
-              >
-                {t('tables:addCustom')}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="custom-allergy"
-                  value={customText}
-                  onChange={(e) => setCustomText(e.target.value)}
-                  placeholder={t('tables:customPlaceholder')}
-                  maxLength={60}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  enterKeyHint="done"
-                  role="combobox"
-                  aria-expanded={typed.length > 0}
-                  aria-controls="ingredient-suggestions"
-                  className="min-h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-bg px-3.5 text-base"
-                />
-              </div>
-              {typed && (
-                <ul
-                  id="ingredient-suggestions"
-                  aria-label={t('tables:suggestions')}
-                  className="mt-2 grid gap-1 rounded-[14px] border border-line-strong bg-bg p-1"
-                >
-                  {suggestions.map((m) => (
-                    <li key={m.id}>
-                      <button
-                        type="button"
-                        onClick={() => pickIngredient(m.id, m.name)}
-                        className="press flex min-h-10 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-mist active:bg-mist"
-                      >
-                        <span>
-                          <b className="font-semibold">{m.name}</b>
-                          {m.matched !== m.name && (
-                            <span className="text-soft"> · {m.matched}</span>
-                          )}
-                        </span>
-                        <span className="text-[12px] text-soft">{t('tables:inRecipes')}</span>
-                      </button>
-                    </li>
-                  ))}
-                  {!exact && (
-                    <li>
-                      <button
-                        type="button"
-                        onClick={addTyped}
-                        className="press flex min-h-10 w-full items-center gap-1.5 rounded-[10px] px-3 text-left text-sm hover:bg-mist active:bg-mist"
-                      >
-                        <Plus width={16} height={16} />
-                        {t('tables:useTyped', { text: typed })}
-                      </button>
-                    </li>
-                  )}
-                </ul>
-              )}
-            </form>
-            <p className="pb-3 text-[12.5px] text-soft">{t('tables:addAllergenHint')}</p>
-          </section>
+          </div>
 
-          <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
-            {t('tables:orderedForSeat', { seat })}
-          </h2>
-          <section className="rounded-[18px] bg-card px-3.5 py-1">
-            {ordered.length === 0 && (
-              <p className="py-3 text-sm text-soft">{t('tables:nothingOrdered')}</p>
-            )}
-            {ordered.map(({ line, dish, result }) => (
-              <div
-                key={line.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-line py-3 last:border-b-0"
-              >
-                <b className="text-[15px] font-semibold">{dish.name}</b>
-                {current.length > 0 ? <OutcomeBadge outcome={result.outcome} /> : <span />}
-                {line.status === 'ASSESSED' || line.status === 'REJECTED' ? (
+          <div className="grid min-w-0 content-start gap-4 lg:overflow-y-auto lg:p-0.5">
+            <section data-tour="allergies" className={panel}>
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <div className="min-w-0 flex-1 basis-48">
+                  <h2 className="text-[22px] font-bold">
+                    {pickAllergies
+                      ? t('tables:allergyFor', { seat })
+                      : t('tables:seat.label', { seat })}
+                  </h2>
+                  <p className={current.length > 0 ? '' : 'text-soft'}>
+                    {pickAllergies && current.length === 0
+                      ? t('tables:askAllergies')
+                      : allergyText(seatState)}
+                  </p>
+                </div>
+                {answered && (
                   <button
                     type="button"
-                    onClick={() => write.mutate({ kind: 'cancel', plateId: line.id })}
-                    aria-label={t('tables:cancelOrder', { dish: dish.name })}
-                    className="relative grid size-7 place-items-center rounded-full bg-mist text-soft after:absolute after:-inset-2 after:content-['']"
+                    className={pickAllergies ? primarySoft : button}
+                    aria-expanded={pickAllergies}
+                    onClick={() => setChoosing(!pickAllergies)}
                   >
-                    ×
+                    {pickAllergies
+                      ? t('tables:allergyDone')
+                      : t(current.length > 0 ? 'tables:allergyChange' : 'tables:allergyAdd')}
                   </button>
-                ) : (
-                  <span />
-                )}
-                {line.status === 'REJECTED' ? (
-                  <p role="alert" className="col-span-3 text-[13px] font-semibold text-red">
-                    {t('tables:rejected', { reason: line.rejectReason ?? '' })}
-                  </p>
-                ) : (
-                  line.status !== 'ASSESSED' && (
-                    <p className="col-span-3 text-[13px] text-soft">
-                      {t(`tables:status.${line.status}`)}
-                    </p>
-                  )
-                )}
-                {current.length > 0 && line.status !== 'SERVED' && (
-                  <AssessmentDetails result={result} dish={dish} />
-                )}
-                {line.approved && (
-                  <p className="col-span-3 text-[13px] font-semibold">
-                    {t('tables:approvedByKitchen', { reason: line.approved })}
-                  </p>
-                )}
-                {line.note && (
-                  <p className="col-span-3 text-[13px] text-soft">
-                    {t('tables:confirmStop.shown', { note: line.note })}
-                  </p>
-                )}
-                {line.status === 'SERVED' && (
-                  <PlateIncident
-                    label={label}
-                    seats={seats}
-                    plate={{ id: line.id, seat, name: dish.name }}
-                    plates={allPlates}
-                  />
                 )}
               </div>
-            ))}
-          </section>
+              {pickAllergies && (
+                <div className="border-t border-line px-5 pt-1">
+                  {current.map((a) => {
+                    const key = keyOf(a);
+                    return (
+                      <div key={key} className="grid gap-2 border-b border-line py-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <b className="font-semibold">{nameOf(a)}</b>
+                          {(() => {
+                            const k = infoKeyOf(a);
+                            return k && allergyInfo(k, lang) ? (
+                              <button
+                                type="button"
+                                onClick={() => setInfoKey(k)}
+                                aria-label={t('tables:info.open', { name: nameOf(a) })}
+                                className="relative mr-auto grid size-7 place-items-center rounded-full border border-line-strong text-sm font-semibold text-soft after:absolute after:-inset-2 after:content-['']"
+                              >
+                                i
+                              </button>
+                            ) : null;
+                          })()}
+                          <button
+                            type="button"
+                            onClick={() => remove(key)}
+                            aria-label={`${nameOf(a)} ×`}
+                            className="-my-2 -mr-2.5 grid size-11 place-items-center rounded-full text-[22px] text-soft hover:bg-hover"
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <SeveritySegment
+                          value={a.severity ?? 'SEVERE'}
+                          onChange={(s) => setSeverity(key, s)}
+                          label={nameOf(a)}
+                        />
+                        {a.custom !== undefined && (
+                          <span className="text-sm text-soft">{t('tables:customHint')}</span>
+                        )}
+                        {a.ingredient !== undefined && (
+                          <span className="text-sm text-soft">
+                            {a.severity === 'SEVERE'
+                              ? t('tables:ingredientHintSevere')
+                              : t('tables:ingredientHint')}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <div data-tour="quick-allergies" className="flex flex-wrap gap-2 py-3">
+                    {current.length === 0 && (
+                      <button
+                        type="button"
+                        aria-pressed={seatState.noAllergy}
+                        onClick={() => {
+                          write.mutate({
+                            kind: 'seat',
+                            seat,
+                            body: { allergies: current, noAllergy: !seatState.noAllergy },
+                          });
+                          setChoosing(null);
+                        }}
+                        className={segmentItem(seatState.noAllergy)}
+                      >
+                        {t('tables:noAllergy')}
+                      </button>
+                    )}
+                    {quick.map((c) => (
+                      <QuickButton
+                        key={c.key}
+                        label={shortName(c.name)}
+                        onAdd={() => add(c.allergy)}
+                        onInfo={allergyInfo(c.key, lang) ? () => setInfoKey(c.key) : undefined}
+                      />
+                    ))}
+                  </div>
+                  <div className="-mt-2 flex flex-wrap items-center gap-x-2 pb-2 text-sm text-soft">
+                    <button
+                      type="button"
+                      onClick={() => setGuideOpen(true)}
+                      className="min-h-11 font-semibold text-brand-ink underline underline-offset-2"
+                    >
+                      {t('tables:info.guide')}
+                    </button>
+                    <span aria-hidden="true">{t('tables:info.longPress')}</span>
+                  </div>
+                  {shownInfo && (
+                    <AllergyInfoDialog
+                      name={infoChoice?.name ?? guestAllergenName(infoKey ?? '', lang)}
+                      info={shownInfo}
+                      onAdd={
+                        infoChoice && !chosen(infoChoice)
+                          ? () => {
+                              add(infoChoice.allergy);
+                              setInfoKey(null);
+                            }
+                          : undefined
+                      }
+                      onClose={() => setInfoKey(null)}
+                    />
+                  )}
+                  {guideOpen && (
+                    <AllergyGuide items={guideItems} onClose={() => setGuideOpen(false)} />
+                  )}
+                  <div className="grid items-end gap-3 pb-3 xl:grid-cols-2">
+                    <div>
+                      <label className="sr-only" htmlFor="more-allergies">
+                        {t('tables:moreAllergies')}
+                      </label>
+                      {/* Picking adds it at once; the select always shows its prompt again. */}
+                      <select
+                        id="more-allergies"
+                        value=""
+                        onChange={(e) => pickChoice(e.target.value)}
+                        className={input}
+                      >
+                        <option value="">{t('tables:moreAllergies')}</option>
+                        {(['recipes', 'own', 'byHand'] as OptionGroup[]).map((group) => {
+                          const inGroup = choices
+                            .filter((c) => c.group === group)
+                            .sort((a, b) => a.name.localeCompare(b.name, lang));
+                          return inGroup.length === 0 ? null : (
+                            <optgroup key={group} label={t(`tables:optionGroup.${group}`)}>
+                              {inGroup.map((c) => (
+                                <option key={c.key} value={c.key}>
+                                  {c.name}
+                                </option>
+                              ))}
+                            </optgroup>
+                          );
+                        })}
+                      </select>
+                    </div>
+                    <form onSubmit={submitOther} className="relative">
+                      <label
+                        className="mb-1.5 block text-sm font-semibold"
+                        htmlFor="custom-allergy"
+                      >
+                        {t('tables:addCustom')}
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="custom-allergy"
+                          value={customText}
+                          onChange={(e) => setCustomText(e.target.value)}
+                          placeholder={t('tables:customPlaceholder')}
+                          maxLength={60}
+                          autoComplete="off"
+                          autoCorrect="off"
+                          enterKeyHint="done"
+                          role="combobox"
+                          aria-expanded={typed.length > 0}
+                          aria-controls="ingredient-suggestions"
+                          className={input}
+                        />
+                      </div>
+                      {typed && (
+                        <ul
+                          id="ingredient-suggestions"
+                          aria-label={t('tables:suggestions')}
+                          className="mt-2 grid gap-1 rounded-[10px] border border-line-strong bg-bg p-1"
+                        >
+                          {suggestions.map((m) => (
+                            <li key={m.id}>
+                              <button
+                                type="button"
+                                onClick={() => pickIngredient(m.id, m.name)}
+                                className="press flex min-h-11 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-mist active:bg-mist"
+                              >
+                                <span>
+                                  <b className="font-semibold">{m.name}</b>
+                                  {m.matched !== m.name && (
+                                    <span className="text-soft"> · {m.matched}</span>
+                                  )}
+                                </span>
+                                <span className="text-sm text-soft">{t('tables:inRecipes')}</span>
+                              </button>
+                            </li>
+                          ))}
+                          {!exact && (
+                            <li>
+                              <button
+                                type="button"
+                                onClick={addTyped}
+                                className="press flex min-h-11 w-full items-center gap-1.5 rounded-[10px] px-3 text-left text-sm hover:bg-mist active:bg-mist"
+                              >
+                                <Plus width={16} height={16} />
+                                {t('tables:useTyped', { text: typed })}
+                              </button>
+                            </li>
+                          )}
+                        </ul>
+                      )}
+                    </form>
+                  </div>
+                  <p className="pb-4 text-sm text-soft">{t('tables:addAllergenHint')}</p>
+                </div>
+              )}
 
-          <div data-tour="menu">
-            <DishPicker
-              title={t('tables:menuForSeat', { seat })}
-              dishes={dishes}
-              cards={menu.data.cards}
-              judged={current.length > 0}
-              verdictOf={(id) => verdicts.find((v) => v.dish.id === id)!.result}
-              guest={current}
-              onOrder={(dish, note, choices) =>
-                write.mutate({ kind: 'order', seat, dishId: dish.id, note, choices })
-              }
-              drinks={drinks}
-              onDrink={(dishId) => write.mutate({ kind: 'drink', seat, dishId })}
-              layout={menu.data.layout}
-            />
+              <div className="border-t border-line px-5 py-2">
+                <h3 className="sr-only">{t('tables:orderedForSeat', { seat })}</h3>
+                {ordered.length === 0 && (
+                  <p className="py-1.5 text-soft">{t('tables:nothingOrdered')}</p>
+                )}
+                {ordered.map(({ line, dish, result }) => (
+                  <div
+                    key={line.id}
+                    className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-line py-3 last:border-b-0"
+                  >
+                    <b className="text-base font-semibold">{dish.name}</b>
+                    {current.length > 0 ? <OutcomeBadge outcome={result.outcome} /> : <span />}
+                    {line.status === 'ASSESSED' || line.status === 'REJECTED' ? (
+                      <button
+                        type="button"
+                        onClick={() => write.mutate({ kind: 'cancel', plateId: line.id })}
+                        aria-label={t('tables:cancelOrder', { dish: dish.name })}
+                        className="-my-2 -mr-2.5 grid size-11 place-items-center rounded-full text-[22px] text-soft hover:bg-hover"
+                      >
+                        ×
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    {line.status === 'REJECTED' ? (
+                      <p role="alert" className="col-span-3 text-sm font-semibold text-red">
+                        {t('tables:rejected', { reason: line.rejectReason ?? '' })}
+                      </p>
+                    ) : (
+                      line.status !== 'ASSESSED' && (
+                        <p className="col-span-3 text-sm text-soft">
+                          {t(`tables:status.${line.status}`)}
+                        </p>
+                      )
+                    )}
+                    {current.length > 0 && line.status !== 'SERVED' && (
+                      <AssessmentDetails result={result} dish={dish} />
+                    )}
+                    {line.approved && (
+                      <p className="col-span-3 text-sm font-semibold">
+                        {t('tables:approvedByKitchen', { reason: line.approved })}
+                      </p>
+                    )}
+                    {line.note && (
+                      <p className="col-span-3 text-sm text-soft">
+                        {t('tables:confirmStop.shown', { note: line.note })}
+                      </p>
+                    )}
+                    {line.status === 'SERVED' && (
+                      <PlateIncident
+                        label={label}
+                        seats={seats}
+                        plate={{ id: line.id, seat, name: dish.name }}
+                        plates={allPlates}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <div data-tour="menu">
+              <DishPicker
+                title={t('tables:menuForSeat', { seat })}
+                dishes={dishes}
+                cards={menu.data.cards}
+                judged={current.length > 0}
+                verdictOf={(id) => verdicts.find((v) => v.dish.id === id)!.result}
+                guest={current}
+                onOrder={(dish, note, choices) =>
+                  write.mutate({ kind: 'order', seat, dishId: dish.id, note, choices })
+                }
+                drinks={drinks}
+                onDrink={(dishId) => write.mutate({ kind: 'drink', seat, dishId })}
+                layout={menu.data.layout}
+              />
+            </div>
+            <p className="text-sm text-soft">{t('tables:menuGuidance')}</p>
+            <IncidentReport label={label} seats={seats} seat={seat} plates={allPlates} />
           </div>
-          <p className="mx-1.5 mt-2 text-[12.5px] text-soft">{t('tables:menuGuidance')}</p>
-          {table.bill && (
+          {bill ? (
             <BillSummary
-              bill={table.bill}
+              bill={bill}
               removable={new Set(drinks.map((d) => d.id))}
               onRemove={(l) =>
                 write.mutate({
@@ -515,20 +614,25 @@ export function TableDetailPage() {
                   reason: t('tables:bill.mistake'),
                 })
               }
-            />
+            >
+              {canPay && (
+                <button
+                  type="button"
+                  className={`${primary} min-h-16 w-full text-[19px]`}
+                  onClick={() => setParams({ pay: '1' })}
+                >
+                  {t('tables:pay.title')}
+                </button>
+              )}
+            </BillSummary>
+          ) : (
+            <div className={`${panel} p-5 max-lg:hidden`}>
+              <p className="text-[22px] font-bold">{t('tables:bill.title')}</p>
+              <p className="text-soft">{t('tables:bill.empty')}</p>
+            </div>
           )}
-          {table.bill && table.bill.totalCents > table.bill.paidCents && can('bill.pay') && (
-            <PayPanel
-              bill={table.bill}
-              onPay={(body) => pay.mutateAsync(body).then((r) => r.bill)}
-              onPaid={setReceipt}
-            />
-          )}
-          <IncidentReport label={label} seats={seats} seat={seat} plates={allPlates} />
-        </>
+        </div>
       )}
-    </>
+    </div>
   );
 }
-
-/** The changes and manual checks for one dish, under its name. */

@@ -75,53 +75,53 @@ export function BarPage() {
         <div className="mx-1.5 mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link
             to="/bar/close"
-            className="inline-flex min-h-10 items-center font-medium text-brand-ink no-underline"
+            className="inline-flex min-h-11 items-center font-medium text-brand-ink no-underline"
           >
             {t('tables:close.title')} ›
           </Link>
           <button
             type="button"
             onClick={() => void openDrawer()}
-            className="min-h-10 font-medium text-brand-ink"
+            className="min-h-11 font-medium text-brand-ink"
           >
             {t('tables:bar.drawer')}
           </button>
           {drawer && (
-            <span role="status" className="text-[13.5px] text-soft">
+            <span role="status" className="text-sm text-soft">
               {t(`tables:bar.drawer_${drawer}`)}
             </span>
           )}
         </div>
       )}
       {waiting.length > refused && (
-        <p role="status" className="mx-1.5 mb-3 text-[14px] text-soft">
+        <p role="status" className="mx-1.5 mb-3 text-sm text-soft">
           {t('tables:bar.waiting', { count: waiting.length - refused })}
         </p>
       )}
       {refused > 0 && (
-        <p role="alert" className="mx-1.5 mb-3 text-[14px] text-red">
+        <p role="alert" className="mx-1.5 mb-3 text-sm text-red">
           {t('tables:bar.refused', { count: refused })}
         </p>
       )}
       {(queue.data ?? []).length > 0 && (
         <>
-          <h2 className="mx-1.5 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+          <h2 className="mx-1.5 mb-2 text-sm font-semibold tracking-normal text-soft">
             {t('tables:bar.fromTables')}
           </h2>
           <section
             aria-label={t('tables:bar.fromTables')}
-            className="mb-4 rounded-[18px] bg-card px-3.5 py-1"
+            className="mb-4 rounded-[16px] bg-card px-3.5 py-1 shadow-card"
           >
             {queue.data!.map((q) => (
               <div
                 key={q.lineId}
-                className="flex items-center justify-between gap-2 border-b border-line py-2 text-[15px] last:border-b-0"
+                className="flex items-center justify-between gap-2 border-b border-line py-2 text-base last:border-b-0"
               >
                 <span>
                   <b className="font-semibold">
                     {q.quantity}× {q.name}
                   </b>
-                  <span className="text-[13px] text-soft">
+                  <span className="text-sm text-soft">
                     {' '}
                     · {t('tables:table', { label: q.table })}
                     {q.seat !== null && ` · ${t('tables:bill.seat', { seat: q.seat })}`}
@@ -132,7 +132,7 @@ export function BarPage() {
                   disabled={pour.isPending}
                   onClick={() => pour.mutate(q.lineId)}
                   aria-label={t('tables:bar.poured', { name: q.name, table: q.table })}
-                  className="min-h-10 rounded-full bg-brand px-4 text-[14px] font-semibold text-white"
+                  className="min-h-11 rounded-[10px] bg-brand px-4 text-sm font-semibold text-white"
                 >
                   {t('tables:bar.done')}
                 </button>
@@ -154,17 +154,17 @@ export function BarPage() {
       )}
       {lines.length > 0 && (
         <>
-          <h2 className="mx-1.5 mt-4 mb-2 text-[13px] font-semibold tracking-normal text-soft">
+          <h2 className="mx-1.5 mt-4 mb-2 text-sm font-semibold tracking-normal text-soft">
             {t('tables:bar.order')}
           </h2>
           <section
             aria-label={t('tables:bar.order')}
-            className="rounded-[18px] bg-card px-3.5 py-1"
+            className="rounded-[16px] bg-card px-3.5 py-1 shadow-card"
           >
             {lines.map((l) => (
               <div
                 key={l.dishId}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-b border-line py-2 text-[14.5px] last:border-b-0"
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-b border-line py-2 text-base last:border-b-0"
               >
                 <span className="tabular-nums text-soft">{l.quantity}×</span>
                 <span>{l.name}</span>

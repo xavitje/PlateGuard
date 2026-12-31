@@ -8,12 +8,12 @@ export function AssessmentDetails({ result, dish }: { result: Assessment; dish?:
   return (
     <>
       {blocking.length > 0 && (
-        <span className="col-span-full text-[12.5px] text-soft">
+        <span className="col-span-full text-sm text-soft">
           {t('kitchen:blockedBy', { names: blocking.join(', ') })}
         </span>
       )}
       {result.modifications.length > 0 && (
-        <span className="col-span-full text-[12.5px] text-soft">
+        <span className="col-span-full text-sm text-soft">
           {result.modifications
             .map((m) =>
               m.action === 'SUBSTITUTE'
@@ -24,7 +24,7 @@ export function AssessmentDetails({ result, dish }: { result: Assessment; dish?:
         </span>
       )}
       {result.manualChecks.length > 0 && (
-        <span className="col-span-full text-[12.5px] text-soft">
+        <span className="col-span-full text-sm text-soft">
           {result.manualChecks
             .map((m) =>
               m.kind === 'CUSTOM'

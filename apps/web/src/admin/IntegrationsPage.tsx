@@ -25,18 +25,18 @@ export function IntegrationsPage() {
 
       <section
         aria-labelledby="printers"
-        className="grid gap-4 rounded-[18px] bg-card p-4 shadow-card sm:p-5"
+        className="grid gap-4 rounded-[16px] bg-card p-4 shadow-card sm:p-5"
       >
         <div>
           <h2 id="printers" className="text-lg font-semibold">
             {t('admin:printers.title')}
           </h2>
-          <p className="text-[14px] text-soft">{t('admin:printers.how')}</p>
+          <p className="text-sm text-soft">{t('admin:printers.how')}</p>
         </div>
         {printers === undefined ? (
           <p className="text-soft">{t('common:loading')}</p>
         ) : printers.length === 0 ? (
-          <p className="text-[14.5px]">{t('admin:printers.none')}</p>
+          <p className="text-base">{t('admin:printers.none')}</p>
         ) : (
           <ul className="grid gap-2">
             {printers.map((p) => (
@@ -68,7 +68,7 @@ export function IntegrationsPage() {
               onChange={(e) => setName(e.target.value)}
             />
           </Field>
-          <label className="flex min-h-11 items-center gap-2 text-[14.5px]">
+          <label className="flex min-h-11 items-center gap-2 text-base">
             <input
               type="checkbox"
               checked={receipt}
@@ -116,17 +116,17 @@ function PrinterRow({
             }).format(seen),
           });
   return (
-    <li className="grid gap-2 rounded-[12px] border border-line p-3">
+    <li className="grid gap-2 rounded-[10px] border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-semibold">
             {p.name}
-            <span className="text-[13px] font-normal text-soft">
+            <span className="text-sm font-normal text-soft">
               {' · '}
               {t(p.receipt ? 'admin:printers.receiptTag' : 'admin:printers.kitchenTag')}
             </span>
           </p>
-          <p className="flex items-center gap-1.5 text-[13.5px] text-soft">
+          <p className="flex items-center gap-1.5 text-sm text-soft">
             <i
               aria-hidden
               className={`size-2 rounded-full ${p.fault ? 'bg-red' : online ? 'bg-brand' : 'bg-line'}`}
@@ -168,7 +168,7 @@ function PrinterRow({
         </span>
       </div>
       {tested && (
-        <p role="status" className="text-[13.5px] text-soft">
+        <p role="status" className="text-sm text-soft">
           {t('admin:printers.tested')}
         </p>
       )}
@@ -183,9 +183,9 @@ function Address({ address, onClose }: { address: PrinterAddress; onClose: () =>
   const url = `${window.location.origin}${address.path}`;
   const [copied, setCopied] = useState(false);
   return (
-    <div role="status" className="grid gap-2 rounded-[12px] bg-brand-soft p-3">
+    <div role="status" className="grid gap-2 rounded-[10px] bg-brand-soft p-3">
       <p className="font-semibold">{t('admin:printers.addressTitle')}</p>
-      <ol className="grid list-decimal gap-1 pl-5 text-[14px]">
+      <ol className="grid list-decimal gap-1 pl-5 text-sm">
         <li>{t('admin:printers.step1')}</li>
         <li>{t('admin:printers.step2')}</li>
         <li>{t('admin:printers.step3')}</li>
@@ -194,7 +194,7 @@ function Address({ address, onClose }: { address: PrinterAddress; onClose: () =>
         <input
           readOnly
           aria-label={t('admin:printers.address')}
-          className={`${input} font-mono text-[13px]`}
+          className={`${input} font-mono text-sm`}
           value={url}
           onFocus={(e) => e.currentTarget.select()}
         />
@@ -214,7 +214,7 @@ function Address({ address, onClose }: { address: PrinterAddress; onClose: () =>
           {t('admin:printers.done')}
         </button>
       </div>
-      <p className="text-[13px] text-soft">{t('admin:printers.once')}</p>
+      <p className="text-sm text-soft">{t('admin:printers.once')}</p>
     </div>
   );
 }

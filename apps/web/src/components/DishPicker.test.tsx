@@ -14,6 +14,7 @@ const dish = (id: string, name: string): MenuDish => ({
   course: 1,
   category: null,
   subcategory: null,
+  priceCents: null,
 });
 
 describe('DishPicker cards', () => {

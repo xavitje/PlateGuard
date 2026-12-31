@@ -57,7 +57,7 @@ export function GuestMenuPage() {
               key={l.code}
               onClick={() => void i18n.changeLanguage(l.code as Locale)}
               aria-pressed={i18n.language === l.code}
-              className={`min-h-9 rounded-full px-3 text-sm font-semibold uppercase ${i18n.language === l.code ? 'bg-brand text-white' : 'bg-mist'}`}
+              className={`min-h-11 rounded-[10px] px-3 text-sm font-semibold uppercase ${i18n.language === l.code ? 'bg-brand text-white' : 'bg-mist'}`}
             >
               {l.code}
             </button>
@@ -72,7 +72,7 @@ export function GuestMenuPage() {
             key={code}
             onClick={() => toggle(code)}
             aria-pressed={avoid.includes(code)}
-            className={`press min-h-9 rounded-full px-3.5 text-sm font-medium ${avoid.includes(code) ? 'bg-brand text-white' : 'bg-mist'}`}
+            className={`press min-h-11 rounded-[10px] px-3.5 text-sm font-medium ${avoid.includes(code) ? 'bg-brand text-white' : 'bg-mist'}`}
           >
             {ALLERGEN_NAMES[code]?.[lang] ?? code}
           </button>
@@ -93,7 +93,7 @@ export function GuestMenuPage() {
               role="tab"
               aria-selected={c.id === card?.id}
               onClick={() => setCardId(c.id)}
-              className={`press min-h-10 rounded-full px-4 text-[15px] font-semibold ${c.id === card?.id ? 'bg-ink text-bg' : 'bg-mist'}`}
+              className={`press min-h-11 rounded-[10px] px-4 text-base font-semibold ${c.id === card?.id ? 'bg-ink text-bg' : 'bg-mist'}`}
             >
               {c.name}
             </button>
@@ -102,13 +102,13 @@ export function GuestMenuPage() {
       )}
       <ul className="grid gap-2">
         {dishes.map((dish) => (
-          <li key={dish.id} className="grid gap-1 rounded-2xl border border-line bg-card p-4">
+          <li key={dish.id} className="grid gap-1 rounded-[16px] border border-line bg-card p-4">
             <div className="flex items-center justify-between gap-3">
               <b className="font-semibold">{dish.name}</b>
               {avoid.length > 0 && dish.outcome && <OutcomeBadge outcome={dish.outcome} />}
             </div>
             {avoid.length > 0 && dish.changes && dish.changes.length > 0 && (
-              <p className="text-[13px] text-soft">
+              <p className="text-sm text-soft">
                 {dish.changes
                   .map((c) =>
                     c.action === 'SUBSTITUTE'
@@ -123,7 +123,7 @@ export function GuestMenuPage() {
       </ul>
       {menu.data?.published && (
         <a
-          className="mt-5 inline-flex min-h-10 items-center text-[14px] font-medium text-brand-ink"
+          className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-brand-ink"
           href={`/api/public/locations/${encodeURIComponent(slug)}/allergen-card.pdf?locale=${lang}`}
           target="_blank"
           rel="noreferrer"
@@ -131,7 +131,7 @@ export function GuestMenuPage() {
           {t('guest:card')}
         </a>
       )}
-      <p className="mt-6 text-[13px] text-soft">{t('guest:disclaimer')}</p>
+      <p className="mt-6 text-sm text-soft">{t('guest:disclaimer')}</p>
       <LegalLinks className="mt-3" />
     </div>
   );

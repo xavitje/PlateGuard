@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { createMemoryClient } from '../api/memory-client';
@@ -42,8 +42,8 @@ describe('App frame', () => {
   });
 });
 
-describe('Admin in the sidebar', () => {
-  it('shows the groups, folds away on a click, and puts the sections of a group above the screen', async () => {
+describe('Admin', () => {
+  it('shows the groups and the sections of the open group above the screen', async () => {
     const { AdminLayout } = await import('../routes/AdminPage');
     const router = createMemoryRouter(
       [
@@ -68,21 +68,13 @@ describe('Admin in the sidebar', () => {
       </I18nProvider>,
     );
     expect(await screen.findByText('Menus screen')).toBeTruthy();
-    const sidebar = (await screen.findAllByRole('navigation', { name: 'Main menu' }))[0]!;
-    // The Admin entry waits for the user's permissions, which can land after the screen.
-    const toggle = await within(sidebar).findByRole('button', { name: 'Admin' });
-    const group = await within(sidebar).findByRole('link', { name: 'Menu' });
-    expect(group.getAttribute('aria-current')).toBe('page');
-    expect(within(sidebar).queryByRole('link', { name: 'Webhooks' })).toBeNull();
+    const groups = await screen.findByRole('navigation', { name: 'Admin' });
+    const group = await within(groups).findByRole('link', { name: 'Menu' });
+    expect(group.getAttribute('aria-current')).toBeTruthy();
+    expect(within(groups).queryByRole('link', { name: 'Webhooks' })).toBeNull();
 
     const tabs = screen.getByRole('navigation', { name: 'Menu' });
     expect(within(tabs).getByRole('link', { name: 'Recipes' })).toBeTruthy();
     expect(within(tabs).getByRole('link', { name: 'Allergies' })).toBeTruthy();
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(within(sidebar).queryByRole('link', { name: 'Menu' })).toBeNull();
-    fireEvent.click(toggle);
-    expect(within(sidebar).getByRole('link', { name: 'Menu' })).toBeTruthy();
   });
 });
